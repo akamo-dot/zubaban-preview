@@ -1426,12 +1426,20 @@
     $("num").textContent = Math.floor(dist) + " m";
     $("place").textContent = course.boss?"落ち武者":ZONE[zone];
   }
-  const zoneAt = (d) => d>=4700?14:d>=4100?13:d>=3500?12:d>=2900?11:d>=2300?10:d>=1700?9:d>=1000?8:Math.floor(d/125);
+  const zoneAt=d=>{
+    const block=dashRoute.find(r=>d<r.end)||dashRoute.at(-1);
+    return block.key==="lantern"?4+Math.floor((d-block.start)/125):
+      block.key==="city"?Math.floor(d/125):ZONE.indexOf(block.name)
+  };
+  function relocate(station){
+    const r=dashRoute.find(r=>station>=r.source&&station<r.source+r.length);
+    return r.start+station-r.source
+  }
 
   // Course balance. Distances in metres, times in seconds. Each schedule
   // entry is [activation, encounter station, targets with x and depth offsets].
   const rules = {
-    gates:[1000,1700,2300,2900,3500,4100,4700,5000], end: 5000, duel:1000, bossLife:9, bossCycle:3.28, counterWindow:1.45, hitsPerOpening:3, hitLine:.855,
+    gates:dashRoute.map(r=>r.end), end:dashRoute.at(-1).end, quiet:50, bossLife:9, bossCycle:3.28, counterWindow:1.45, hitsPerOpening:3, hitLine:.855,
     speeds: [7, 7, 10, 12, 14, 14, 14, 14.5, 15, 15, 14,14.5,15,15,15.5,15.5,16,16,16.5,17,17,17,17,17.5,17.5,17.5,18,18,18,18,18,18,18,18,18,18.2,18.4,18.6,18.8,19,19,19.2,19.3,19.4,19.5,19.6,19.7,19.8,19.9,20].map(v=>v*.91),
     ramp: 24,
 
@@ -1556,8 +1564,12 @@
       ].map(([at,n])=>[at-39,at,n])
     ],
   };
+  rules.loot=rules.loot.map(([at,n,x])=>[relocate(at),n,x]).sort((a,b)=>a[0]-b[0]);
+  // Keep one single encounter in the first 50 m after each jump.
+  const introductions=new Set();
   const waves = rules.schedule
     .map(([start, at, names]) => {
+      at=relocate(at);
       const entries = names.split(" ").map((s) => {
         const [n, x = 0, z = 0] = s.split(":");
         return { n, x: +x, z: +z };
@@ -1569,7 +1581,14 @@
         at,
       ];
     })
-    .sort((a, b) => a[0] - b[0]);
+    .sort((a, b) => a[0] - b[0])
+    .filter(row=>{
+      const r=dashRoute.find(r=>row[3]<r.end);
+      if(!r.start||row[0]>=r.start+rules.quiet)return true;
+      if(row[3]<r.start+rules.quiet||introductions.has(r))return false;
+      introductions.add(r);row[1].length=row[2].length=1;
+      return true
+    });
   const airborne = new Set(["scope","comet","capsule","banana","watermelon","milkBox","sugarStar","cocoa","floss","berryRing","prize","radish","pants", "test", "flyer", "pot", "vase", "bucket","parasol","paperLamp","kettle","saya","kimono","geta","fork","spoon","butterknife","dishes","bowls","eraser","protractor","ballpen","pencil","notebook","chalk","wallclock","bell","files","landline","solar","meteor","spacehat","saucer"]);
   const enemies = new Set(["fruitCart","berryRing","grabber","fallpole", "mailbeast", "dispenser","oniLamp","kasa","soulmirror","tubspirit","curry","speaker","copier","saucer"]);
   const course = {};
@@ -1590,7 +1609,7 @@
   };
   function releaseRow([start, , entries, at], prev) {
     const row=entries.slice(),first=row[0];
-    if(arcade.tier&&first&&!enemies.has(first.n)&&!["fallpole","piano","fridge","bath"].includes(first.n)&&row.length<3&&next%(arcade.tier===2?2:3)===0){
+    if((!course.era||start>=dashRoute[course.era].start+rules.quiet)&&arcade.tier&&first&&!enemies.has(first.n)&&!["fallpole","piano","fridge","bath"].includes(first.n)&&row.length<3&&next%(arcade.tier===2?2:3)===0){
       row.push({...first,x:first.x>0?-1:1,z:first.z+3.8})
     }
     for(const {n,x:lane,z} of row){
@@ -1603,7 +1622,7 @@
         enemy: enemies.has(n),
         air: airborne.has(n),
         age0: 0,
-        health: ["fruitCart","berryRing","grabber"].includes(n)?(at>=4900?3:2):n === "dispenser" ? rules.vendingHealth : ["oniLamp","kasa","soulmirror","tubspirit","curry","speaker","copier","saucer"].includes(n)?(at===1995?3:2):1,
+        health: ["fruitCart","berryRing","grabber"].includes(n)?(at>=4900?3:2):n === "dispenser" ? rules.vendingHealth : ["oniLamp","kasa","soulmirror","tubspirit","curry","speaker","copier","saucer"].includes(n)?(at===relocate(1995)?3:2):1,
         lastStrike: -10,
       });
 
@@ -1862,7 +1881,7 @@
     g.restore()
   }
   function safeHit(q) {
-    if (safe > 0) return;
+    if (course.warp || safe > 0) return;
     safe = rules.immunity;
     if (course.lid) {
       course.lid = false;
@@ -2178,20 +2197,24 @@
   const bossDistance=()=>Math.max(contactDepth()+1,F*3.46/(H*.56),F*2.45/(W*.83));
   function advance(dt) {
     course.recovery=Math.max(0,course.recovery-dt);
-    if(!over && !course.warp && ((course.era===0&&dist>=rules.duel)||(course.era>0&&course.era<rules.gates.length-1&&dist>=rules.gates[course.era]))){
-      course.warp={next:course.era+1,age:0};clearInput();
-      nz("lowpass",2600,95,.8,.64,.64);
+    const cap=rules.gates[course.era];
+    if(!over&&!course.warp&&dist>=cap&&course.era+1<dashRoute.length){
+      const next=course.era+1;
+      course.warp={next,age:0};clearInput();big=mask=null;
+      nz("lowpass",2600,95,.8,.64,dashRoute[next].key==="school"?.24:.64);
     }
     if(course.warp){
-      const w=course.warp;w.age+=dt;
+      const w=course.warp,target=dashRoute[w.next];w.age+=dt;
       if(w.age>=.32&&course.era!==w.next){
-        course.era=w.next;items=[];fx=[];trail=[];big=null;
+        course.era=w.next;items=[];fx=[];trail=[];stagePool=[];
+        course.boss=null;course.lastX=null;course.pulse=0;course.wires.clear();
+        shake=flash=stickT=0;glassHit=null;cam.x=cam.y=0;
         zone=zoneAt(dist);hud();
+        if(target.key==="school")schoolChime();
       }
-      if(w.age>.78){course.warp=null;say(ZONE[zone])}
-      return 0;
+      if(w.age>.78){course.warp=null;say(target.name)}
+      return null;
     }
-    const cap=rules.gates[course.era];
     const adv = over||course.recovery>0 ? 0 : Math.min(speed * dt,cap-dist);
     const prev = dist;
     dist += adv;
@@ -2418,6 +2441,7 @@
     speed*=[1,1.12,1.26][arcade.tier];
     if(!course.boss && ((dist>=357&&dist<380)||(dist>=472&&dist<498)))speed*=.69;
     const adv = advance(dt);
+    if(adv===null||(!over&&course.era+1<dashRoute.length&&dist>=rules.gates[course.era]))return;
     for (const q of items) {
       if (q.life) {
         q.age += dt0;
@@ -2778,8 +2802,62 @@
     }
     g.restore();
   }
+  function schoolChime(){
+    if(mute||!ac)return;
+    for(const [hz,at] of [[784,0],[587,.42]]){
+      osc("sine",hz*1.003,hz,1.85,.42,at,true);
+      osc("sine",hz*2.013,hz*2.01,.65,.11,at,true);
+      osc("sine",hz*3.16,hz*3.15,.28,.043,at)
+    }
+  }
+  function torii(z){
+    const scale=F/Math.max(.4,z);
+    g.save();g.translate(...toS(0,0,Math.max(.4,z)));g.scale(scale*.89,scale*.75);
+    g.globalAlpha=easeIn((20-z)/6);
+    for(const s of [-1,1]){
+      const shadow=g.createRadialGradient(s*2.15,0,0,s*2.15,0,.63);
+      shadow.addColorStop(0,"#090317cf");shadow.addColorStop(1,"#09031700");
+      g.fillStyle=shadow;g.save();g.scale(1,.26);g.fillRect(s*2.15-.65,-.64,1.3,1.28);g.restore()
+    }
+    const red="#cb2914",shade="#4c0e08",iron="#19151c",gold="#eca755";
+    for(const s of [-1,1]){
+      g.save();g.scale(s,1);g.transform(1,0,.059,1,0,0);
+      const coat=g.createLinearGradient(1.98,0,2.32,0);
+      [shade,red,"#ff7742","#a2180c",shade].forEach((color,i)=>coat.addColorStop(i/4,color));
+      g.fillStyle=coat;g.fillRect(1.98,-4.36,.34,4.36);
+      for(const [y,w,h,color] of [[-.64,.38,.64,iron],[-.68,.38,.04,gold],[-4.32,.48,.16,iron],[-3.51,.37,.06,shade]]){
+        g.fillStyle=color;g.fillRect(2.15-w/2,y,w,h)
+      }
+      g.restore()
+    }
+    g.fillStyle=shade;g.fillRect(-2.67,-3.78,5.34,.27);
+    g.fillStyle=red;g.fillRect(-2.67,-3.78,5.34,.2);
+    for(const [y,h,color] of [[-4.47,.26,shade],[-4.53,.22,red],[-4.65,.15,iron],[-4.67,.025,gold]]){
+      g.fillStyle=color;g.beginPath();g.moveTo(-3,y-.28);g.quadraticCurveTo(0,y+.28,3,y-.28);
+      g.lineTo(2.87,y+h-.23);g.quadraticCurveTo(0,y+h+.23,-2.87,y+h-.23);g.fill()
+    }
+    g.fillStyle=gold;g.fillRect(-.24,-4.36,.48,.84);g.fillStyle=iron;g.fillRect(-.213,-4.33,.426,.78);
+    g.strokeStyle="#ca985e";g.lineWidth=.055;g.beginPath();g.moveTo(-2,-3.48);g.quadraticCurveTo(0,-2.69,2,-3.48);g.stroke();
+    for(const x of [-1.44,-.51,.51,1.44]){
+      g.save();g.translate(x,-3.085-.099*x*x);g.rotate(x*.08);
+      g.fillStyle="#ffefd0";g.beginPath();g.moveTo(0,0);
+      for(const [a,b] of [[.09,0],[.03,.14],[.12,.14],[0,.37],[.025,.21],[-.08,.21]])g.lineTo(a,b);
+      g.fill();g.restore()
+    }
+    g.restore()
+  }
   function gate() {
-    const gateAt = dist < 500 ? 500 : rules.gates[course.era];
+    const gateAt=rules.gates[course.era];
+    if(dashRoute[course.era+1]?.key==="lantern"){
+      const z=gateAt-dist;
+      if(z<20){
+        g.save();
+        g.fillStyle="rgba(16,8,16,"+(.87*easeIn((9-z)/8))+")";
+        g.fillRect(-12,0,W+24,H);g.restore();
+        torii(z)
+      }
+      return
+    }
     if(dist<gateAt-11)return;
     const z = Math.max(0.46, gateAt - dist),
       k = sc(z),
@@ -2787,17 +2865,18 @@
       r = 2.49 * k;
     g.save();
     g.translate(...p);
+    const school=dashRoute[course.era+1]?.key==="school";
     g.globalAlpha = easeIn((dist - gateAt+11) / 8);
     const color = g.createRadialGradient(0, 0, r * 0.24, 0, 0, r);
     color.addColorStop(0, "#1c113e22");
-    color.addColorStop(0.82, "#6730b298");
-    color.addColorStop(1, "#e1ceffbb");
+    color.addColorStop(0.82, school?"#fae6bc82":"#6730b298");
+    color.addColorStop(1, school?"#fff4ccbb":"#e1ceffbb");
     g.fillStyle = color;
     g.beginPath();
     g.arc(0, 0, r, 0, TAU);
     g.fill();
     g.shadowBlur = 18;
-    g.shadowColor = "#b482ff";
+    g.shadowColor = school?"#ffd881":"#b482ff";
     g.strokeStyle = "#f1ebff";
     g.lineWidth = 3;
     g.stroke();
@@ -2807,7 +2886,7 @@
       g.beginPath();
       g.arc(0, 0, r * 1.06, 0.05, 0.405);
       g.lineWidth = 1.5;
-      g.strokeStyle = i % 2 ? "#d7acff" : "#96ecff";
+      g.strokeStyle = school?"#fff5cc":i % 2 ? "#d7acff" : "#96ecff";
       g.stroke();
     }
     g.restore();
@@ -3130,16 +3209,17 @@
       g.fillRect(-40, -40, W + 80, H + 80);
     }
     if(course.warp){
+      const key=dashRoute[course.warp.next].key,bright=key==="school",red=key==="lantern";
       const a=course.warp.age;
       const v=1-easeIn((Math.abs(a-.35)-.05)/.30);
-      g.save();g.globalAlpha=v;g.fillStyle="#060d22";g.fillRect(0,0,W,H);
+      g.save();g.globalAlpha=v;g.fillStyle=bright?"#ecdabb":red?"#100810":"#060d22";g.fillRect(0,0,W,H);
       g.translate(W/2,H/2);
       for(let i=0;i<24;i++){
         const radius=Math.hypot(W,H)*.56*((i/24+(calm?0:a*.92))%1);
-        g.strokeStyle="rgba(114,202,255,"+(.03+.23*radius/Math.hypot(W,H))+")";
+        g.strokeStyle=(bright?"rgba(255,255,255,":red?"rgba(240,81,40,":"rgba(114,202,255,")+(.03+.23*radius/Math.hypot(W,H))+")";
         g.lineWidth=.8+i%3;g.beginPath();g.arc(0,0,radius,0,TAU);g.stroke()
       }
-      g.font="900 38px serif";g.textAlign="center";g.fillStyle="#ffedc0";g.fillText(ZONE[7+course.warp.next],0,10);g.restore()
+      g.font="900 38px serif";g.textAlign="center";g.fillStyle=bright?"#492f23":"#ffedc0";g.fillText(dashRoute[course.warp.next].name,0,10);g.restore()
     }
     g.restore();drawHit();
   }

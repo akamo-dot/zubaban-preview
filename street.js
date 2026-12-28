@@ -1,6 +1,17 @@
 "use strict";
 // World units are metres. All vertices including the road markings have
 // absolute station coordinates. Only the camera moves between frames.
+// Old station numbers anchor the hand-authored encounters and art sets.
+const dashRoute=[
+  ["city",0,500,"住宅街"],["office",2300,600,"オフィス"],
+  ["lantern",500,500,"妖怪街"],["school",1700,600,"学校"],
+  ["kitchen",1000,700,"台所"],["space",2900,600,"宇宙"],
+  ["market",3500,600,"スーパー"],["rainbow",4100,600,"虹の国"],
+  ["arcade",4700,300,"ゲームセンター"]
+].map(([key,source,length,name],i,list)=>{
+  const start=list.slice(0,i).reduce((sum,row)=>sum+row[2],0);
+  return {key,source,length,name,start,end:start+length,bay:Math.floor(start/8)}
+});
 function streetScene(canvas) {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
@@ -106,14 +117,14 @@ function streetScene(canvas) {
      rgb=mix(rgb,vec3(.94,.93,.86),max(line,center)*(.42+.55*wear));
      float crosswalk=(1.-smoothstep(1.64,1.7,min(abs(mod(z+4.,125.)-121.),min(abs(z-285.),abs(z-350.)))))*(1.-smoothstep(.166,.18,abs(mod(pos.x+.28,.56)-.28)))*(1.-smoothstep(2.12,2.18,x));
      rgb=mix(rgb,vec3(.89,.885,.81),crosswalk*(.31+.51*wear));
-     if(z>496.){
+     if(curse.x>1.5){
        vec2 stone=pos.xz*vec2(1.55,2.46);
        stone.x+=.48*mod(floor(stone.y),2.);
        vec2 joint=abs(fract(stone)-.5);
        float tile=fract(sin(dot(floor(stone),vec2(36.1,19.7)))*321.17);
        float gap=smoothstep(.46,.495,max(joint.x,joint.y))*(1.-smoothstep(6.,17.,depth));
        vec3 granite=mix(wet,small,.24)*(.75+.31*tile)*(1.-.46*gap);
-       rgb=mix(rgb,granite,smoothstep(496.,502.,z));
+       rgb=granite;
      }
      float trees=smoothstep(.03,.085,abs(mod(z+pos.x*.46,16.)-1.));
      float wire=smoothstep(.002,.035,abs(mod(z+pos.x*.46,16.)-1.64));
@@ -143,18 +154,18 @@ function streetScene(canvas) {
        float rune=min(abs(glyph.x-.5),abs(glyph.y-fract(glyph.x+floor(uv.y*6.)*.23)));
        rgb=mix(vec3(.09,.06,.13),vec3(.79,.5,1.),1.-smoothstep(.024,.085,rune));
      }
-     if(pos.z<1016.)rgb=mix(rgb,rgb*vec3(1.,.77,1.07),.68);
+     rgb=mix(rgb,rgb*vec3(1.,.77,1.07),.68);
    }
    if(id>=59.&&id<69.)rgb*=1.22;
-   if(pos.z>496. && id==36.) {
+   if(curse.x>1.5 && id==36.) {
      float edge=pow(clamp(abs(pos.x)/2.5,0.,1.),3.);
      rgb+=edge*vec3(.33,.104,.02)*pow(max(0.,cos(pos.z*.785-2.7)),3.);
    }
-   if(pos.z>=1016. && id==37.){
+   if(curse.x<.5 && id==37.){
      float x=abs(pos.x);
      if(pos.y<.01){
        vec2 grid=pos.xz*vec2(1.65,1.42);
-       bool wood=pos.z>=1696. && curse.x==0.;
+       bool wood=curse.x==0.;
        if(wood){grid*=vec2(3.4,.54);grid.y+=fract(sin(floor(grid.x)*1.67)*46.);}
        vec2 joint=abs(fract(grid)-.5);
        float gap=smoothstep(.465,.5,max(joint.x,joint.y))*(1.-smoothstep(5.,17.,depth));
@@ -313,14 +324,14 @@ function streetScene(canvas) {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
   }
-  function block(z, j, s) {
+  function block(z, j, s, lantern) {
     const i = j + (s > 0 ? 7 : 0),
       v = rand(i + 51),
       v2 = rand(i - 5);
     const scene = Math.min(3, Math.max(0, Math.floor((z + 4) / 125)));
-    const id = (z>=496?59:8 * scene) + ((j * 5 + (s > 0 ? 3 : 0) + 48) % 8);
+    const id = (lantern?59:8 * scene) + ((j * 5 + (s > 0 ? 3 : 0) + 48) % 8);
     const x = s * (4.08 + v * 0.68),
-      h = (z>=496?5.4:[5.45, 6.8, 10.4, 9.5][scene]) + v2 * 1.6;
+      h = (lantern?5.4:[5.45, 6.8, 10.4, 9.5][scene]) + v2 * 1.6;
     const d = 0.26 + v2 * 0.72,
       B = z + 8 - d;
     const light = (s > 0 ? 0.88 : 1.04) * (0.94 + v * 0.09);
@@ -415,7 +426,7 @@ function streetScene(canvas) {
       front(b + s * 0.085, z, 0.11, 0.17, H, m, 0.56, [0, 0, 0.07, 1]);
     }
 
-    if (z >= 496) {
+    if (lantern) {
       const row = (j+(s>0?1:0))%3;
       const dp=z+2.8+v*1.6;
       const lamp=row!==0, key=lamp?67:68, H=lamp?1.18:1.12;
@@ -520,11 +531,11 @@ function streetScene(canvas) {
   const extensions=[];
   function build() {
     quad([-1, 1, 0], [1, 1, 0], [1, -1, 0], [-1, -1, 0], 200);
-    function bay(j,tail=0){
-      const z = j * 8;
-      if(z>=1000 && tail!==1){
-        const region=tail?tail-5:z>=4696?2:z>=4096?1:z>=3496?0:-1;
-        const school=z>=1696&&tail!==2, office=z>=2296&&tail!==3,space=z>=2896&&tail!==4;
+    function bay(j,section=dashRoute.findLast(r=>j>=r.bay)||dashRoute[0]){
+      const z=j*8,key=section.key;
+      if(key!=="city"&&key!=="lantern"){
+        const region=["market","rainbow","arcade"].indexOf(key);
+        const school=key==="school",space=key==="space",office=key==="office"||space;
         // Side bays, recessed light strips, skirting, ceiling and floor all share camera depth.
         ground(-3.24,3.24,z,z+8,0,37,.96);
         ground(-3.24,3.24,z,z+8,3.75,37,1.16);
@@ -589,13 +600,14 @@ function streetScene(canvas) {
             [0, 0.16, 1, 0.23],
           );
         }
-        block(z, j, s);
+        block(z, j, s, key==='lantern');
       }
     }
     for(let j=-3;j<640;j++){range(j*8);bay(j)}
     range(5120);
     // The old street continues beyond the gate, but contains no live targets.
-    for(const [first,kind] of [[125,1],[212,2],[287,3],[362,4],[437,5],[512,6],[587,7]]){
+    for(let i=1;i<dashRoute.length;i++){
+      const first=dashRoute[i].bay,kind=dashRoute[i-1];
       const save=props.length,from=data.length/7;
       for(let j=first;j<first+13;j++)bay(j,kind);
       extensions.push({at:first*8,cut:ranges[first+3][1],from,count:data.length/7-from});
@@ -647,7 +659,8 @@ function streetScene(canvas) {
     era = 0,
   ) {
     gl.uniform1f(pull, magnet);
-    gl.uniform2f(curse, haunted ? 1 : era===1 ? -1 : era>=5?2-era:era>=3?-2:0, time);
+    const key=dashRoute[era].key;
+    gl.uniform2f(curse, haunted?1:({lantern:2,kitchen:-1,office:-2,space:-2,market:-3,rainbow:-4,arcade:-5}[key]||0),time);
     const a = Math.max(0, Math.min(3, (D + 21) / 125)),
       i = Math.floor(a);
     let u = Math.min(1, ((a - i) * 125) / 42);
@@ -665,11 +678,11 @@ function streetScene(canvas) {
       let night=Math.min(1,(D-473)/35);
       w[2]=night; w[3]=1-night;
     }
-    if(era>=1){w[2]=0;w[0]=1}
+    if(era>=1){w.fill(0);w[key==="lantern"?2:0]=1}
     const tint = mix(grades, w),
       haze = mix(fogColors, w);
-    if(era===7)haze.splice(0,3,.12,.045,.19);
-    if(era===6)haze.splice(0,3,.91,.76,.97);
+    if(key==="arcade")haze.splice(0,3,.12,.045,.19);
+    if(key==="rainbow")haze.splice(0,3,.91,.76,.97);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(...haze, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -688,7 +701,7 @@ function streetScene(canvas) {
     const start = Math.max(0, Math.floor(D / 8) + 2),
       end = Math.min(ranges.length - 1, start + 12);
 
-    const extension=extensions[era],lo=ranges[start][1],hi=ranges[end][1];
+    const extension=extensions[era],lo=ranges[Math.max(start,dashRoute[era].bay+3)][1],hi=ranges[end][1];
     const clipped=extension&&hi>extension.cut;
     gl.drawArrays(gl.TRIANGLES,lo,Math.max(0,(clipped?extension.cut:hi)-lo));
     if(clipped)gl.drawArrays(gl.TRIANGLES,extension.from,extension.count);
