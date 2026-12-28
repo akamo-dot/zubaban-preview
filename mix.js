@@ -138,11 +138,11 @@ const mix=(()=>{
    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
    drum=await new Offline(2,1,44100).decodeAudioData(bytes.slice(0))
  }).catch(()=>{});
- function dodon(){
+ let drumTo=0;function dodon(){
    if(!ctx||!drum||ctx.state!=="running"||document.hidden||!out.gain.value)return false;
    const src=ctx.createBufferSource(),amp=ctx.createGain();
    src.buffer=drum;amp.gain.value=.68;src.connect(amp).connect(out);
-   track(src,10,"dodon");arcadeMusic.duck(drum.duration);src.start();return true
+   drumTo=performance.now()+1000*drum.duration;track(src,10,"dodon");arcadeMusic.duck(drum.duration);src.start();return true
  }
  function end(best,failed=false){
    if(result)return;
@@ -159,7 +159,7 @@ const mix=(()=>{
  function title(){if(!boot&&ctx&&mode==="home"){boot=true;start("zuba")}}
  addEventListener("pagehide",flush);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
- return {dodon,drumReady,primeEdge:()=>load(['katana']),reverb(v){wet=v;amount=v.gain.value},play,attach,track,enter,start,title,end,setPhase,flush,chop,db,gain,
+ return {get drumBusy(){return performance.now()<drumTo},dodon,drumReady,primeEdge:()=>load(['katana']),reverb(v){wet=v;amount=v.gain.value},play,attach,track,enter,start,title,end,setPhase,flush,chop,db,gain,
    get beat(){return old?silence:ring+silence},get synth(){return gain(synthDb[mode]||0)*(phase==="cut"?.5:1)},get old(){return old},get phase(){return phase},get mode(){return mode},
    get count(){return voices.length},get cuts(){return voices.filter(v=>v.cut).length},
    get music(){return result?gain(db.music-3):phase||stage.startsWith("suite_")?0:gain(db.music+(trim[mode]||0))},

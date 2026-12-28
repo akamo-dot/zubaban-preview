@@ -112,16 +112,7 @@ function trainScene(base,host,id){
  }
  function step(dt){
    if(!s){
-     base.step(dt);const {count,K}=base.state;
-     if(K?.ph==="fall"&&K!==lastK){
-       lastK=K;post={n:K.cuts.length,time:0,lines:K.cuts};seen=count
-     }
-     if(post&&(post.time+=dt)>1.55&&!base.locked){if(!host.loan?.())pathA.complete(id,post.n,true,post.lines);post=null}
-     if(!ken&&count>seen){
-       if(!host.loan?.())pathA.record(id==="maki"&&mode==="katana"?"katana":"practice",count-seen);seen=count;since=0
-     }
-
-     return
+     base.step(dt);return
    }
    s.age+=dt;s.t+=dt;
    if(s.ph==="stuck"&&s.age>1.55){s.mark=null;s.ph="idle";$("read").textContent="包丁"}

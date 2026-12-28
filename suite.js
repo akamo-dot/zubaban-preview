@@ -232,7 +232,7 @@ function makeSuite(t,images,host){
    }
  }
  function tally(n=count){
-   $("read").textContent=sky?popped+" 個":n+" 太刀"
+   $("read").textContent=sky?popped+" 個":matGame.swings+" 太刀"
  }
  function balloonThread(q){
    const dog=sky&&original.findIndex(o=>o.art===q.art)%4===2;
@@ -501,7 +501,7 @@ function makeSuite(t,images,host){
  function finish(){
    if(phase==="end")return;
    pid=null;blades.beamOff();mix.flush();mix.setPhase("");phase="end";playStats.finish(true);
-   end.querySelector("small").textContent=t.name+"　"+(sky?popped+" 個":count+" 太刀");
+   end.querySelector("small").textContent=t.name+"　"+(sky?popped+" 個":matGame.swings+" 太刀");
    end.querySelector("h2").textContent="試し斬り";
    end.querySelector("p").textContent=!sky&&done.has(0)?stars():"";
    end.hidden=false
@@ -899,7 +899,7 @@ function makeSuite(t,images,host){
      for(const [a,b,key] of marks){if(sword==="claw")seen.clear();if(prior!==key){seen.clear();scored=false;prior=stroke=key}strike(a,b)}
      const falling=pieces.filter(q=>!before.has(q)&&q.gen);
      falling.forEach((q,i)=>q.wait=i*Math.min(.009,.055/falling.length));
-     tally();phase="release";age=0;marks=[]
+     host.release();tally();phase="release";age=0;marks=[]
    }
 
 

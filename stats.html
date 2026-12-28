@@ -22,7 +22,7 @@ article{padding:14px 0;border-bottom:1px solid #263951}strong{font-size:17px}.tr
 <p>再挑戦率は、ホームを挟まず同じモードで続けて遊んだ回数の割合。斬る物や武器も前回と同じ場合に加算します。早期離脱は開始10秒未満で結果を待たずに一覧やホームへ戻った割合です。疾走斬りでは10秒未満で「やめる」を押すか、一時停止からホームに戻った場合を含みます。ブラウザーを閉じた場合は離脱に含みません。</p>
 <p>試し斬りは対象を開くかリセットすると1回。途中で持ち替えた武器はそれぞれ1回と数え、時間と斬った数は使用中の武器に割り振ります。疾走斬りの復活は同じプレイです。斬った数は各モードの成功判定で、空振りを含みません。</p></details>
 <p>名前や指の軌跡は保存しません。端末内に日別の合計を最長90日分残し、自動送信はしません。</p>
-<details><summary>ショップ・お試し券・復活</summary><div id="commerce"></div></details><footer><button id="save">この端末を書き出す</button><label class="pick">ファイルを集計<input type="file" id="files" multiple accept=".json" hidden></label><button id="reset" hidden>端末に戻る</button></footer>
+<details><summary>腕前・案内・ショップ・お試し券・復活</summary><div id="commerce"></div></details><footer><button id="save">この端末を書き出す</button><label class="pick">ファイルを集計<input type="file" id="files" multiple accept=".json" hidden></label><button id="reset" hidden>端末に戻る</button></footer>
 <p id="note"></p><p>複数台を比べるときは各端末から最新のファイルを1つずつ選択してください。選択した分だけ一時的に合算します。</p>
 <button id="erase">この端末の集計を消す</button>
 <script src="playstats.js"></script>
@@ -73,6 +73,6 @@ for(const k of Object.keys(previewLocal))if(k.startsWith("zubaban.store.events."
  for(const [event,count] of Object.entries(s.read(k,{})))commerce[event]=(commerce[event]||0)+count
 }
 for(const [event,count] of Object.entries(commerce)){
- const row=document.createElement("p");row.textContent=event+"　"+count+"回";$("commerce").append(row)
+ const row=document.createElement("p");row.textContent=event+"　"+(event.endsWith(" 秒")?count.toFixed(2)+"秒":count+"回");$("commerce").append(row)
 }
 </script></html>

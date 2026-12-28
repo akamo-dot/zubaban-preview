@@ -31,6 +31,7 @@ window.matGame = (() => {
     $("matSound").textContent = mute ? "音 なし" : "音 あり";
   }
   function close() {
+    guide129.hide();
     if(scene)gear.settle();
     ledger.leave();playStats.finish();
     if(scene)blades.beamOff();
@@ -99,6 +100,7 @@ window.matGame = (() => {
         effect: blade.effect,
         loan:()=>t.id==="desk"&&blade.id==="katana"&&!gear.available(blade),
         noteSwing,
+        release(){if(!this.loan())pathA.release(t.id)},
         startSwings,
         beginSwing() {
           direction = null;
@@ -114,7 +116,7 @@ window.matGame = (() => {
       if(catalog.item(blade.id)&&!gear.all&&!catalog.activate(blade.id))throw Error("ticket");
       if(mix.old)arrivalSound(1.2);
       storage.set("target", t.id);
-      trialRoom=catalog.can(t.id);currentTarget=t.name;beginPractice();
+      trialRoom=catalog.can(t.id);currentTarget=t.name;beginPractice();guide129.start(ken?"ken":"practice");
     } catch (e) {
       if (id === epoch) {
         close();
@@ -159,7 +161,7 @@ window.matGame = (() => {
   };
   $("ken").onclick = () => {
     if (scene.locked||!pathA.allowed(5)) return;
-    ken = !ken;
+    ken = !ken;if(ken)guide129.start("ken");
     scene.ken(ken);playStats.config(blade.name,ken);
     settings();
   };
@@ -208,14 +210,18 @@ window.matGame = (() => {
     $("read").removeAttribute("data-result");
   }
   function noteSwing(a, b) {
-    playStats.cut();
     const delta = a && [b[0] - a[0], b[1] - a[1]];
     if (
       !delta ||
       !direction ||
       delta[0] * direction[0] + delta[1] * direction[1] <= 0
     ) {
-      ledger.next();ledger.cut();if (!swings++) $("read").dataset.result = subject + "を、ズバった。";
+      ledger.next();ledger.cut();playStats.cut();
+      if(currentTarget!=="仕事机"||gear.available(blade)){
+        const event=currentTarget==="きゅうり"?"kyuri":currentTarget==="大根"?"root":currentTarget==="巻藁"&&blade.id==="katana"?"katana":"practice";
+        pathA.record(event)
+      }
+      if (!swings++) $("read").dataset.result = subject + "を、ズバった。";
     }
     direction = delta;
   }

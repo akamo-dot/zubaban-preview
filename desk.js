@@ -646,7 +646,7 @@ function makeDesk(target, images, host) {
     }
     react(q.o, A, Z);
     feedback.emit("cut", target.id==="desk"&&sword==="kitchen"?"chop":sword, Z[0]-A[0], Z[1]-A[1]);
-    $("read").textContent = count + "つ斬った";
+    $("read").textContent = matGame.swings + " 太刀";
     return h;
   }
   function trim() {
@@ -711,7 +711,7 @@ function makeDesk(target, images, host) {
     host.noteSwing?.(A, Z);
     cutSnd(q);
     feedback.emit("cut", target.id==="desk"&&sword==="kitchen"?"chop":sword, Z[0]-A[0], Z[1]-A[1]);
-    $("read").textContent = K.cuts.length + "つ斬った";
+    $("read").textContent = matGame.swings + " 太刀";
   }
   function kEnd() {
     if (!K || K.ph !== "cut") return;
@@ -745,7 +745,7 @@ function makeDesk(target, images, host) {
     }
   }
   function kFall() {
-    K.ph = "fall";
+    K.ph = "fall";host.release();
     K.t = 0;
     let i = 0;
     for (const q of parts) {
@@ -775,7 +775,7 @@ function makeDesk(target, images, host) {
     if (K.ph === "cut") {
       if (!K.over && K.t >= LIM) {
         K.over = true;
-        $("read").textContent = K.cuts.length + "つ斬った　指を離す";
+        $("read").textContent = matGame.swings + " 太刀　指を離す";
       }
     } else if (K.ph === "beat") {
       kSplit(Math.max(5,Math.ceil(K.todo.length/Math.max(1,(BEAT-K.t)*45))));
@@ -1397,7 +1397,7 @@ function makeDesk(target, images, host) {
       $("read").textContent = count + " 突き";
       return;
     }
-    $("read").textContent = kengo ? "なぞって離す" : count + "つ斬った";
+    $("read").textContent = kengo ? "なぞって離す" : matGame.swings + " 太刀";
   }
   function cancel() {
     inp.on = false;

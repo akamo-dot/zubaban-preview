@@ -42,7 +42,7 @@ const ledger=(()=>{
  function end(v,combo=0,aborted=false){
    if(!run||run.done)return;
    const {k,m,weapon,cuts,pops,base}=run;
-   run.done=true;data=read(key,data);best(k);const r=row(k);
+   friendTest.score(v);run.done=true;data=read(key,data);best(k);const r=row(k);
    if(!run.revived)r.plays++;
    data.total+=cuts-(run.saved||0);r.cuts+=cuts-(run.saved||0);run.saved=cuts||0;
    if(m==="practice"){
@@ -130,7 +130,7 @@ const ledger=(()=>{
    return (fresh?"自己新記録　":"自己最高まで ")+format(k,Math.abs(v-base))+(fresh?"更新":"")
  }
  return {eligible(v){return !!run&&!run.revived&&run.base!=null&&v>=run.base*.6},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
- cut(){if(run&&!run.done&&run.seq!==seq){run.cuts++;run.seq=seq}},
+ cut(){if(run&&!run.done&&run.seq!==seq){run.cuts++;run.seq=seq;return true}return false},
  next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){data=read(key,data);row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;return true}return false},
  get dev(){return new URLSearchParams(location.search).get("dev")==="1"}}
 })();

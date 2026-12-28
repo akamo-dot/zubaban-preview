@@ -90,10 +90,10 @@ function ready() {
     beat: 0.4,
   };
   duelMat.setupDuel(W, H, S, dpr, Z.x, Z.y, w, h,base);
-  document.body.classList.add("draw102");say("構え", "指を離して待ち、「斬れ！」で斬る", 1.1);
+  document.body.classList.add("draw102");say("構え","",1.1);
 }
 function foul() {
-  mix.end(false,true);ledger.end(false);playStats.finish(true);
+  guide129.result("setsuna",true);mix.end(false,true);ledger.end(false);playStats.finish(true);
   Z.phase = "foul";
   Z.t = 0;
   nz("lowpass", 500, 80, 1, 0.3, 0.9, 0, false, 0.003, true);
@@ -170,7 +170,7 @@ function duelStep(dt) {
       say("", "");
     }
   } else if (q.phase === "go" && q.t > 4) {
-    q.phase = "foul";mix.end(false,true);ledger.end(false);playStats.finish(true);
+    q.phase = "foul";guide129.result("setsuna",true);mix.end(false,true);ledger.end(false);playStats.finish(true);
     nz("lowpass",500,80,1,.3,.9,0,false,.003,true);say("遅い！", "もう一度");
     brand.show();
     $("end").hidden = false;
@@ -401,11 +401,9 @@ function trial() {
       bad: null,
     };
     $("senActions").hidden = false;
-    say("千枚斬り", "端から薄く。同じ所を二度切るな", 1.6);
   } else {
     X = {firstTarget:trialChoice, n: 0, phase: "next", t: 0.3, good: 0 };
     if(mode==="point"){life=3;Object.assign(X,{total:0,bonus:0,hits:0,swings:0,precision:0})}
-    if(mode==="spot")say("指定斬り","水色の線の間をひと太刀で",1.5);
   }
 }
 function nextTarget() {

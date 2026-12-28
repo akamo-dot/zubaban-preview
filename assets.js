@@ -15,7 +15,7 @@ const assets99=(()=>{
          return await read(r)
        }catch(e){
          console.warn("読み込み失敗",url.pathname,i+1,String(e));
-         if(i===2)throw e
+         if(i===2){if(typeof friendTest!=="undefined")friendTest.load();throw e}
        }finally{clearTimeout(timer)}
        await wait(380*(i+1))
      }

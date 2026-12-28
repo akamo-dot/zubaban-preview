@@ -7,7 +7,7 @@ const gear = (() => {
     unlocked = false, trueMaster = false, changeMaster,
     onUse = null;
 
-  const available = o=>catalog.can(o.id)|| (o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id));
+  const available = o=>catalog.can(o.id)|| (o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)&&pathA.p?.legacyStages||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id));
   const icons = new Map();
   function icon(id) {
     if (icons.has(id)) return icons.get(id);
@@ -202,8 +202,8 @@ const gear = (() => {
         b.setAttribute("aria-label",name.textContent+" 鍵付き "+price+" お試し");
         status.innerHTML=lock+" "+price+"　お試し";
       }else if (locked) {
-        status.innerHTML=lock+" 腕前 "+o.level;
-        b.setAttribute("aria-label", o.name + "　腕前 "+o.level+"で開く");
+        status.innerHTML=lock+" "+pathA.lock(o.id);
+        b.setAttribute("aria-label", o.name+"　"+pathA.lock(o.id));
       } else
         status.textContent =
           o === selected
@@ -221,7 +221,7 @@ const gear = (() => {
       b.onclick = () => {
         audio();
         if(locked&&catalog.item(o.id))return catalog.offer(o.id,()=>action(o));
-        if (o!==loan&&!available(o)) status.textContent="腕前 "+o.level+" で開く";
+        if (o!==loan&&!available(o)) status.textContent=pathA.lock(o.id);
         else action(o);
       };
       rail.append(b);

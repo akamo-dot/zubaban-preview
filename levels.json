@@ -1,119 +1,216 @@
-[
-  {
-    "level": 1,
-    "name": "見習い",
-    "event": "kyuri",
-    "goal": 20,
-    "label": "包丁できゅうり",
-    "reward": "称号・台所番",
-    "opens": [
-      "root"
+{
+  "levels": [
+    {
+      "level": 1,
+      "name": "見習い",
+      "event": "kyuri",
+      "goal": 10,
+      "label": "きゅうりを10太刀",
+      "reward": "千枚斬りが開く",
+      "pic": "cabbage_out",
+      "opens": [
+        "sen",
+        "root"
+      ],
+      "action": "kyuri",
+      "play": "sen",
+      "unit": "太刀",
+      "lock": "きゅうりを10太刀斬ると開く"
+    },
+    {
+      "level": 2,
+      "name": "台所番",
+      "event": "root",
+      "goal": 10,
+      "label": "大根を10太刀",
+      "reward": "巻藁に挑戦できる",
+      "pic": "card_maki",
+      "opens": [
+        "maki"
+      ],
+      "action": "root",
+      "play": "challenge",
+      "unit": "太刀",
+      "lock": "大根を10太刀斬ると開く"
+    },
+    {
+      "level": 3,
+      "name": "素振り",
+      "event": "challenge",
+      "goal": 1,
+      "label": "包丁で巻藁に挑む",
+      "reward": "日本刀がもらえる",
+      "pic": "sword",
+      "opens": [
+        "katana"
+      ],
+      "action": "challenge",
+      "play": "katana",
+      "unit": "回",
+      "lock": "包丁で巻藁に挑むと開く"
+    },
+    {
+      "level": 4,
+      "name": "門下生",
+      "event": "katana",
+      "goal": 15,
+      "label": "日本刀で巻藁を15太刀",
+      "reward": "剣豪と刹那斬りが開く",
+      "pic": "clock_out",
+      "opens": [
+        "ken",
+        "setsuna"
+      ],
+      "action": "katana",
+      "play": "ken",
+      "unit": "太刀",
+      "lock": "日本刀で巻藁を15太刀斬ると開く"
+    },
+    {
+      "level": 5,
+      "name": "剣士",
+      "event": "ken",
+      "goal": 3,
+      "label": "剣豪で3回斬る",
+      "reward": "指定斬りが開く",
+      "pic": "daruma_out",
+      "opens": [
+        "spot"
+      ],
+      "action": "ken",
+      "play": "spot",
+      "unit": "回",
+      "lock": "剣豪で3回斬ると開く"
+    },
+    {
+      "level": 6,
+      "name": "腕利き",
+      "event": "normal",
+      "goal": 40,
+      "label": "斬り放題で一度に40太刀",
+      "reward": "部屋お試し券 1枚",
+      "pic": "room", "ticket":"room",
+      "opens": [],
+      "action": "normal",
+      "play": "rooms",
+      "unit": "太刀",
+      "fallback": 3,
+      "alternate": "または斬り放題を3回"
+    },
+    {
+      "level": 7,
+      "name": "達人",
+      "event": "trials",
+      "goal": 5,
+      "label": "千枚斬り・指定斬りで計5回",
+      "reward": "武器お試し券 1枚",
+      "pic": "weapon", "ticket":"weapon",
+      "opens": [],
+      "action": "sen",
+      "play": "weapons",
+      "unit": "回"
+    },
+    {
+      "level": 8,
+      "name": "師範",
+      "event": "desk",
+      "goal": 3,
+      "label": "剣豪で仕事机を3回",
+      "reward": "刃の光の色が選べる",
+      "pic": "light",
+      "opens": [
+        "light"
+      ],
+      "action": "desk",
+      "play": "light",
+      "unit": "回"
+    },
+    {
+      "level": 9,
+      "name": "剣豪",
+      "event": "total",
+      "goal": 3000,
+      "label": "合計3,000太刀",
+      "reward": "免許皆伝",
+      "pic": "seal",
+      "opens": [],
+      "action": "normal",
+      "play": "normal",
+      "unit": "太刀"
+    },
+    {
+      "level": 10,
+      "name": "剣聖",
+      "event": "total",
+      "goal": 10000,
+      "label": "合計10,000太刀",
+      "reward": "金の刀",
+      "pic": "gold",
+      "opens": [
+        "gold"
+      ],
+      "action": "normal",
+      "play": "katana",
+      "unit": "太刀"
+    }
+  ],
+  "guide": {
+    "dash": [
+      "疾走斬り",
+      "ぶつかる前に斬れ"
+    ],
+    "normal": [
+      "斬り放題",
+      "光っている物を、小さくなるまで斬れ"
+    ],
+    "practice": [
+      "試し斬り",
+      "好きなだけ斬れ"
+    ],
+    "ken": [
+      "剣豪",
+      "なぞって、指を離せ"
+    ],
+    "setsuna": [
+      "刹那斬り",
+      "『斬れ！』が出たら斬れ"
+    ],
+    "sen": [
+      "千枚斬り",
+      "薄く、同じ幅で斬れ"
+    ],
+    "spot": [
+      "指定斬り",
+      "水色の帯の中を斬れ"
+    ],
+    "daily": [
+      "今日の一太刀",
+      "半分に斬れ"
+    ],
+    "hard": [
+      "ハード・修羅",
+      "ドクロは斬るな"
     ]
   },
-  {
-    "level": 2,
-    "name": "台所番",
-    "event": "root",
-    "goal": 30,
-    "label": "大根",
-    "reward": "称号・素振り",
-    "opens": [
-      "maki"
-    ]
-  },
-  {
-    "level": 3,
-    "name": "素振り",
-    "event": "challenge",
-    "goal": 1,
-    "label": "包丁で巻藁に挑む",
-    "reward": "日本刀",
-    "opens": [
-      "katana"
-    ]
-  },
-  {
-    "level": 4,
-    "name": "門下生",
-    "event": "katana",
-    "goal": 40,
-    "label": "日本刀で巻藁",
-    "reward": "剣豪モード",
-    "opens": [
-      "ken",
-      "beam"
-    ]
-  },
-  {
-    "level": 5,
-    "name": "剣士",
-    "event": "ken",
-    "goal": 3,
-    "label": "剣豪で解放",
-    "reward": "称号・腕利き",
-    "opens": [
-      "desk",
-      "normal"
-    ]
-  },
-  {
-    "level": 6,
-    "name": "腕利き",
-    "event": "normal",
-    "goal": 80,
-    "label": "斬り放題で一度に",
-    "reward": "千枚斬り・指定斬り",
-    "fallback": 10,
-    "opens": [
-      "sen",
-      "spot"
-    ]
-  },
-  {
-    "level": 7,
-    "name": "達人",
-    "event": "trials",
-    "goal": 5,
-    "label": "千枚斬り・指定斬り",
-    "reward": "刹那斬り",
-    "opens": [
-      "setsuna",
-      "point"
-    ]
-  },
-  {
-    "level": 8,
-    "name": "師範",
-    "event": "desk",
-    "goal": 3,
-    "label": "剣豪で仕事机",
-    "reward": "称号・剣豪",
-    "opens": [
-      "hard",
-      "catalog"
-    ]
-  },
-  {
-    "level": 9,
-    "name": "剣豪",
-    "event": "total",
-    "goal": 3000,
-    "label": "累計",
-    "reward": "免許皆伝",
-    "opens": [
-      "light"
-    ]
-  },
-  {
-    "level": 10,
-    "name": "剣聖",
-    "event": "total",
-    "goal": 10000,
-    "label": "累計",
-    "reward": "金の刀身・剣聖",
-    "opens": [
-      "gold"
-    ]
+  "text": {
+    "level": "腕前",
+    "path": "腕前の道",
+    "road": "道",
+    "now": "次の目標",
+    "start": "目標をやる",
+    "later": "あとで",
+    "nowPlay": "すぐ遊ぶ",
+    "help": "遊び方", "replay":"選ぶと次のプレイで案内をもう一度表示します。",
+    "close": "閉じる",
+    "left": "あと",
+    "join": "で、",
+    "all": "全目標達成",
+    "done": "達成",
+    "room": "部屋",
+    "weapon": "武器",
+    "alternative": "か", "fallbackReward":"で、部屋券1枚",
+    "times": "回",
+    "seal": "皆伝",
+    "back": "戻る"
   }
-]
-
+}

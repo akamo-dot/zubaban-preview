@@ -263,7 +263,6 @@ function makeStraw(target, images, host) {
     }
     parts.splice(i, 1, ...(p.b - q.tip >= 0 ? [L, U] : [U, L]));
     count++;
-    if(veg&&!kengo)pathA.record(sword==="kitchen"||heavy?target.id:"practice");
     host.noteSwing?.(A, Z);
     scar = null;
     const D = hyp(Z[0] - A[0], Z[1] - A[1]) || 1,
@@ -304,7 +303,7 @@ function makeStraw(target, images, host) {
       drop(k);
       parts.splice(parts.indexOf(k), 1);
     }
-    $("read").textContent = count + " 太刀";
+    $("read").textContent = matGame.swings + " 太刀";
     return h;
   }
   let scrapeAt = 0;
@@ -431,7 +430,7 @@ function makeStraw(target, images, host) {
         l: rnd(0.12, 0.35),
       });
     }
-    $("read").textContent = K.cuts.length + " 太刀";
+    $("read").textContent = matGame.swings + " 太刀";
   }
   function kEnd() {
     if (!K || K.ph !== "cut") return;
@@ -476,7 +475,7 @@ function makeStraw(target, images, host) {
   }
   function kFall() {
     K.ph = "fall";
-    if(veg)pathA.complete(target.id,K.cuts.length,true);
+    host.release();
     K.t = 0;
     let i = 0;
     for (const q of parts) {
@@ -519,7 +518,7 @@ function makeStraw(target, images, host) {
       for (const c of K.cuts)
         if (c.L.length > 1) smoke(c.L[0], c.L[c.L.length - 1], 1);
     }
-    $("read").textContent = K.cuts.length + " 太刀";
+    $("read").textContent = matGame.swings + " 太刀";
   }
   function kStep(dt) {
     K.t += dt;
@@ -534,7 +533,7 @@ function makeStraw(target, images, host) {
     if (K.ph === "cut") {
       if (!K.over && K.t >= LIM) {
         K.over = true;
-        $("read").textContent = K.cuts.length + " 太刀　指を離す";
+        $("read").textContent = matGame.swings + " 太刀　指を離す";
         if (!inp.on) kEnd();
       }
     } else if (K.ph === "beat") {
@@ -989,7 +988,7 @@ function makeStraw(target, images, host) {
       $("read").textContent = count + " 突き";
       return;
     }
-    $("read").textContent = kengo ? "なぞって離す" : count + " 太刀";
+    $("read").textContent = kengo ? "なぞって離す" : matGame.swings + " 太刀";
   }
   function cancel() {
     inp.on = false;

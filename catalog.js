@@ -121,6 +121,10 @@ const catalog=(()=>{
    if(typeof window.adBreak!=="function"){cb();return}
    let ok=false;window.adBreak({type:"reward",name:mode+"-continue",beforeReward:go=>go(),adViewed:()=>ok=true,adBreakDone:()=>{if(ok)cb()}})
  }
- return {ready,read,migrate,shop,offer,price,item,award,reward,activate,end,can,sessionDash,dashWeapon,event,revival,
+ function pathTicket(kind){
+   const d=read(),id="growth-"+kind;if(d.earned[id])return;
+   d.earned[id]=true;d[kind]++;save(d);event("獲得",id)
+ }
+ return {pathTicket,ready,read,migrate,shop,offer,price,item,award,reward,activate,end,can,sessionDash,dashWeapon,event,revival,
    public:id=>config.free.includes(id)||!!item(id),get title(){const e=read().earned;return e.dash2?config.titles.dash:e.slice2?config.titles.slice:""}}
 })();

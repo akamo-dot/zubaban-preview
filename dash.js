@@ -1091,7 +1091,7 @@
       combo++;
       comboT = rules.comboTime;
       best1 = Math.max(best1, combo);
-      cuts++;ledger.cut();playStats.cut();
+      cuts++;if(ledger.cut()){playStats.cut();dashSwing()}
       strokeN++;
       hud();
     }
@@ -1339,7 +1339,7 @@
         say("間一髪！");
       }
     }
-    cuts++;ledger.cut();playStats.cut();
+    cuts++;if(ledger.cut()){playStats.cut();dashSwing()}
     combo++;
     comboT = rules.comboTime;
     strokeN++;
@@ -1363,7 +1363,7 @@
       $("dashName").hidden =
       $("dashShare").hidden =
         true;
-    newRun();lastWarning=-1;ledger.begin("dash",null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash");
+    guide129.start("dash");newRun();lastWarning=-1;ledger.begin("dash",null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash");
     $("revive").hidden=true;
     $("bar").value = 0;
 
@@ -1688,7 +1688,7 @@
     if (tone) tone.frequency.setTargetAtTime(21000, ac.currentTime, 0.06);
     let best = 0;
     const m = Math.floor(dist);
-    ledger.end(m,best1);
+    guide129.result("dash",m<60);ledger.end(m,best1);friendTest.finish(true);
     try {
       const key = arcade.dashKey;
       const prev=Number(previewLocal.getItem(key))||0;best=Math.max(m,prev);mix.end(m>prev);
@@ -1770,7 +1770,9 @@
       if (e.name !== "AbortError") prompt("共有", text + " " + url);
     }
   };
-  document.querySelector('a[href="./?home=1"]').addEventListener("click",()=>playStats.finish(phase==="result"));
+  const back125=document.querySelector('a[href="./?home=1"]');
+  back125.addEventListener("click",()=>{playStats.finish(phase==="result");back125.href=friendTest.url("./?home=1")});
+  friendTest.paint();
   if(ledger.dev)document.querySelector("nav a").href+="&dev=1";
   $("pause").onclick = pause;
   $("quit").onclick = $("quit2").onclick = () => {
@@ -2288,6 +2290,10 @@
     }
     inp.l = p;
   }
+  function dashSwing(){
+    const key="kirihodai-path-v1",p=playStats.read(key,null);
+    if(p){p.total=(p.total||0)+1;try{previewLocal.setItem(key,JSON.stringify(p))}catch{}}
+  }
   function move(e) {
     const p = toW(e);
     trail.push({ x: p[0], y: p[1], l: 0.075 });
@@ -2299,6 +2305,11 @@
       d = hyp(p[0] - l[0], p[1] - l[1]),
       n = Math.max(1, Math.ceil(d / 2.5)),
       sx = Math.sign(p[0] - l[0]);
+    if(d>2){
+      const dir=[p[0]-l[0],p[1]-l[1]];
+      if(inp.dir&&dir[0]*inp.dir[0]+dir[1]*inp.dir[1]<0)ledger.next();
+      inp.dir=dir
+    }
     if (sx && d > 2 && sx !== inp.sx) {
       trail = trail.slice(-2);
       inp.sx = sx;
@@ -2317,7 +2328,7 @@
   cv.addEventListener("pointerdown", (e) => {
     if (course.warp || phase !== "run" || inp.on || mode < 0 || over) return;
     audio();
-    inp.on = true;
+    ledger.next();inp.dir=null;inp.on = true;
     inp.id = e.pointerId;
     inp.l = null;
     inp.len = 0;

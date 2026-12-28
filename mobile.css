@@ -77,3 +77,22 @@ body #practice #matActions{bottom:calc(9px + var(--bottom118))}
 body #practice #read{top:calc(10px + var(--top118))}
 body #practice #picker{padding-top:calc(56px + var(--top118));padding-bottom:calc(12px + var(--bottom118))}
 body #menu#menu #modes#modes :is(#maki,#runCity):not([hidden]){background-size:var(--photoSize,cover)!important;background-position:var(--photoOrigin,center)!important}
+
+#menu#menu #players125{order:-6;flex:none;width:min(94vw,610px);display:flex;align-items:center;gap:6px;color:#ffedca;background:#0b182bef;padding:5px 8px;border:1px solid #887656;border-radius:12px;font:bold clamp(11px,3.4vw,16px) sans-serif}
+#players125 span{flex:1}
+body #menu#menu #players125 button,.friend125 button,#test125{background:#203853;color:white;border-radius:9px;border:1px solid #7592b5;height:auto;min-height:38px;padding:6px 13px;width:auto;font:bold 15px/1.4 sans-serif;margin:0}
+body #menu#menu #players125 button[aria-pressed=true],.friend125 button[aria-pressed=true],.store99 button[aria-pressed=true]{background:#ffda91;color:#231608}
+dialog.friend125{background:linear-gradient(145deg,#1a324f,#071426);color:#fff;border:1px solid #cfab69;border-radius:20px;width:min(92vw,400px);padding:22px 16px;max-height:84dvh;overflow:auto;touch-action:pan-y}
+.friend125 h2{margin:0 0 12px;color:#ffe6b9;font:900 24px serif}
+.friend125 p{font:15px/1.75 sans-serif}
+.friend125>button{display:block;width:100%;margin-top:9px;min-height:45px}
+.friend125 strong{font:bold 19px sans-serif}
+.votes125{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.votes125 button{padding:6px 1px;font-size:13px;background:#344b62}
+.votes125 i{display:block;filter:brightness(0);font:30px sans-serif}
+.friend125 textarea{width:100%;font-size:16px;min-height:66px}
+.young125 .store99 article button{white-space:normal!important;height:auto!important;line-height:1.4!important;font-size:14px!important;min-height:42px}
+.young125 #shop99 .pack99 [hidden],.young125 .store99 article [hidden]{display:none!important}
+.young125 #editMe{opacity:1}
+#poll125{width:100%;margin:6px auto 12px;color:#ffdf96;background:#192d48;border:1px solid #c99258;border-radius:10px}
+#test125{width:100%;margin:8px auto}

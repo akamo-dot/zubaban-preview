@@ -138,7 +138,7 @@ cv.addEventListener("pointerdown", (e) => {
   trail = [];
   stroke = null;
   if(state==="trial"&&mode==="point"&&X)X.tip=null;
-  hold++;
+  ledger.next();hold++;
   holdN = 0;
   if (Z) Z.last = Z.in = null;
   if (

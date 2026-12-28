@@ -33,21 +33,21 @@ const playStats=(()=>{
  function tick(now=performance.now()){
    if(!run)return;
    const ms=paused?0:Math.max(0,Math.round(Math.min(activeUntil,now)-clock));
-   if(ms){add(run.keys,1,ms);run.ms+=ms}
+   if(ms){add(run.keys,1,ms);run.ms+=ms;friendTest.time(ms)}
    clock=now
  }
  function pulse(){if(run&&!paused){tick();activeUntil=clock+15000}}
  function pause(on){tick();paused=on||document.hidden;if(!paused)pulse();else flush()}
  function finish(complete=false){
    if(!run)return;
-   tick();
+   tick();friendTest.finish(complete);
    if(!complete&&run.ms<10000)add([...run.seen],4);
    last=[...run.seen];run=null;flush()
  }
- function config(blade,ken){
+ function config(blade,ken,initial=false){
    if(!run)return;
-   tick();
-   run.keys=[...run.fixed];
+   if(!initial)tick();
+   if(!initial)friendTest.config(blade,ken);run.keys=[...run.fixed];
    if(blade)run.keys.push("b/"+blade);
    if(ken!=null)run.keys.push("k/"+(ken?"剣豪":"通常"));
    for(const name of run.keys)if(!run.seen.has(name)){
@@ -62,9 +62,9 @@ const playStats=(()=>{
    run={key:prefix+day(),ms:0,fixed:["m/"+mode],seen:new Set()};
    if(target)run.fixed.push("t/"+target);
    clock=performance.now();paused=document.hidden;activeUntil=clock+15000;
-   config(blade,ken)
+   friendTest.begin(mode,target,blade,ken);config(blade,ken,true)
  }
- function cut(n=1){if(run)add(run.keys,2,n)}
+ function cut(n=1){if(run){add(run.keys,2,n);friendTest.cut(n)}}
  function menu(){finish();last=[];held=false}
  for(const type of ["pointerdown","pointerup","keydown"])document.addEventListener(type,pulse,{passive:true,capture:true});
  document.addEventListener("pointermove",e=>{if(e.buttons&&activeUntil-performance.now()<14000)pulse()},{passive:true,capture:true});

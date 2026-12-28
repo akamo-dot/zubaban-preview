@@ -84,7 +84,7 @@ async function launch(k,target="") {
     }
   }
   size();
-  start(k);
+  start(k);pathA.play(k);
   $("hint").textContent = "";
   try {
     previewLocal.setItem("kirihodai-hint", "1");
@@ -278,6 +278,7 @@ async function boot() {
   function loop(n) {
     const dt = clamp((n - last) / 1000, 0, 0.04);
     last = n;
+    if(guide129.waiting){render();requestAnimationFrame(loop);return}
     if ($("stop96")?.open||pathA.freeze){requestAnimationFrame(loop);return}
     if(document.body.classList.contains("opening")||state==="menu"&&!matGame.active&&!musou.active){requestAnimationFrame(loop);return}
     if (musou.active) musou.frame(n);

@@ -141,13 +141,10 @@ function start(m = "normal") {
     return;
   }
   state = "play";
-  if(m==="hard")say(
-    arcade.name,
-    m === "hard" ? "白い光は斬れ。ドクロは斬るな" : "光が消えるまで斬る",
-    0.95,
-  );
+
 }
 function toMenu() {
+  guide129.hide();
   ledger.leave();gear.settle();playStats.menu();
   clean();
   state = "menu";
@@ -411,8 +408,7 @@ function sound(o) {
   slash(Math.min(12, holdN), ["bulb","beads"].includes(o.t)?"glass":o.photo?.sound);
 }
 function tally(n) {
-  cnt += n;ledger.cut();playStats.cut(n);
-  pathA.record(mode,n);
+  cnt += n;if(ledger.cut()){playStats.cut();pathA.record('normal')}
   holdN += n;
   combo += n;
   maxc = Math.max(maxc, combo);
@@ -644,7 +640,7 @@ function miss(q) {
 function finish() {
   if(state==="over")return;
   if(life<=0)shatterScreen(false);
-  if(mode==="normal")pathA.finishRun();
+  if(mode==="normal"||mode==="hard")pathA.finishRun();
   const rec = recs[mode];
   for (const q of q0) keepBit(q);
   q0 = [];

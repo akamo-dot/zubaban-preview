@@ -1,11 +1,11 @@
 "use strict";
 // Daily challenge uses the same object outlines and section sprites as 指定斬り.
 const daily=(()=>{
- const key="zubaban.daily.",today=playStats.day();
- const first=playStats.read(key+"seen","")!==today&&playStats.read(key+"done",null)?.date!==today;
+ const key=()=>friendTest.dailyKey,today=playStats.day();
+ const first=()=>playStats.read(key()+"seen","")!==today&&playStats.read(key()+"done",null)?.date!==today;
  let last;
- const read=()=>last||playStats.read(key+"done",null);
- const save=(k,v)=>{try{previewLocal.setItem(key+k,JSON.stringify(v))}catch{}};
+ const read=()=>last?.role===friendTest.role?last.data:playStats.read(key()+"done",null);
+ const save=(k,v)=>{try{previewLocal.setItem(key()+k,JSON.stringify(v))}catch{}};
  let intro=false,heard=false,flash=false,quietUntil=0;
  const day=Math.floor(Date.parse(today)/86400000);
  const subject=["apple","melon","pumpkin","onion","pine","cake","cabbage"][day%7];
@@ -18,13 +18,14 @@ const daily=(()=>{
      const update=()=>{badge.textContent=({interrupted:"中断",running:"再生中"})[ac?.state]||"停止"};
      update();setInterval(update,250)
    }
-   if(first)prepare();
-   if(!intro){controls()}else shatterScreen(true);
+   if(first())prepare();
+   if(!intro){friendTest.start().then(controls)}else shatterScreen(true);
  }
  function enable(){if(!mute){audio();arcadeMusic.wake()}}
- function after(){
+ async function after(){
+   await friendTest.start();
    intro=false;
-   if(first){save("seen",today);present()}
+   if(first()){save("seen",today);present()}
    else {if(!heard)flash=true;controls()}
  }
  function homeInput(e){
@@ -43,7 +44,7 @@ const daily=(()=>{
  const ratio=r=>(r.first??r.pct).toFixed(2)+"% ／ "+(100-(r.first??r.pct)).toFixed(2)+"%";
  function controls(){
    let card=$("later111");
-   if(!card){card=document.createElement("button");card.id="later111";$("journey").before(card)}
+   if(!card){card=document.createElement("button");card.id="later111";$("goal129").before(card)}
    const r=read();
    card.innerHTML="<b>今日の一太刀</b><span></span>";
    card.lastChild.textContent=r?.date===today?ratio(r)+"　"+points(r)+"点 ›":"まだ斬っていない ›";
@@ -55,7 +56,7 @@ const daily=(()=>{
    d.innerHTML='<h2>今日の記録</h2><div class="plate118"><img alt=""><b></b><strong></strong><span></span></div><div class="days118"></div><div class="stats118"></div><footer><button>共有</button><button>ホームへ</button></footer><button class="again118">記録なしで練習</button>';
    if(badge)d.append(badge);
    const days=d.querySelector(".days118"),plate=d.querySelector(".plate118");
-   const list=playStats.read(key+"week",[]).filter(r=>r.date!==today);
+   const list=playStats.read(key()+"week",[]).filter(r=>r.date!==today);
    list.push(read());
    const played=[];
    let selected;
@@ -106,16 +107,16 @@ const daily=(()=>{
    function leave(){controls();if($("audioState"))document.body.append($("audioState"));d.close();d.remove();mix.setPhase("");finger=null}
    d.oncancel=e=>{e.preventDefault();if(["covered","done","week","ready"].includes(phase))leave()};
    if(!practice&&read()?.date===today){week(d,leave,false);return}
-   later.onclick=leave;
+   later.onclick=()=>{friendTest.daily("あとで");leave()};
    function show(){
      if(!d.open)return;
-     title.textContent="半分に斬れ";hint.textContent="剣豪　指を離すと斬れる";
+     guide129.show("daily");title.textContent=guide129.caption("daily");hint.textContent="";
      phase="ready";d.classList.add("reveal");paint()
    }
    open.onclick=async()=>{
      if(phase==="done"){leave();return}
      if(phase!=="covered")return;
-     phase="loading";enable();
+     phase="loading";enable();friendTest.daily("開ける");
      let ok=false;
      const ready=Promise.all([ac?.resume(),mix.drumReady]).then(()=>{ok=true}).catch(()=>{});
      try{await Promise.all([loading,mute?null:Promise.race([ready,new Promise(r=>setTimeout(r,200))])])}
@@ -159,8 +160,8 @@ const daily=(()=>{
      d.onpointermove(e);finger=null;
      const l=swipe.line;
      if(l)bits=chop(object,180-object.w/2,180-object.h/2,[l],true);
-     if(!l||bits.length!==2){swipe=null;mix.setPhase("");paint();hint.textContent="端まで斬り抜いてください";return}
-     phase="beat";feedback.emit("lift","katana");blades.sheathe();hint.textContent="";
+     if(!l||bits.length!==2){swipe=null;mix.setPhase("");paint();hint.textContent="";return}
+     pathA.record("practice");friendTest.cut();phase="beat";feedback.emit("lift","katana");blades.sheathe();hint.textContent="";
      const vertical=Math.abs(l.dy)>Math.abs(l.dx)+.001;
      const a=bits.slice().sort((u,v)=>vertical?u.x-v.x:u.y-v.y).map(o=>area(o.p));
      const first=Math.round(10000*a[0]/(a[0]+a[1]))/100,pct=Math.min(first,Math.round(100*(100-first))/100);
@@ -187,8 +188,8 @@ const daily=(()=>{
          const thumb=document.createElement("canvas");thumb.width=thumb.height=320;
          thumb.getContext("2d").drawImage(c,0,0,320,320);
          r.image=thumb.toDataURL("image/webp",.91);
-         save("week",[...playStats.read(key+"week",[]).filter(x=>x.date!==today).slice(-6),r]);
-         last=r;save("done",r);controls();
+         save("week",[...playStats.read(key()+"week",[]).filter(x=>x.date!==today).slice(-6),r]);
+         last={role:friendTest.role,data:r};friendTest.daily("割合",pct);save("done",r);controls();
          function advance(){
            if(!d.open||phase!=="done")return;
            d.onclick=null;week(d,leave,true)

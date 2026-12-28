@@ -1,0 +1,63 @@
+#goal129{display:flex;flex:none;order:-2;width:min(94vw,610px);position:relative;align-items:stretch;overflow:hidden;border:1px solid #d9b574;border-radius:13px;background:linear-gradient(110deg,#3d2c22,#182638 75%);color:white}
+body #menu#menu:has(#identity) #goal129 #journey{display:flex;order:0;flex:1;width:auto;height:68px;margin:0;background:none;border:0;padding:4px 9px 7px;justify-content:space-between;text-align:left}
+body #menu#menu:has(#identity) #goal129 #journey:before{content:none}
+#journey section{display:grid;gap:4px;padding:0;background:none;text-align:left;white-space:normal}
+body #menu#menu #goal129 #journey section b{font:900 clamp(14px,4.2vw,20px)/1.3 sans-serif;color:#fff1d1}
+body #menu#menu #goal129 #journey section small{font:bold clamp(11px,3.2vw,15px)/1.3 sans-serif;color:#ffdc96}
+#journey meter{position:absolute;bottom:0;left:0;width:100%;height:6px;border:0;background:#0a1422}
+#journey meter::-webkit-meter-bar{background:#101929;border:0;height:100%}
+#journey meter::-webkit-meter-optimum-value{background:#ffc053}
+#goal129>button:last-child{flex:none;width:46px;height:auto;color:#ffe5a5;background:#182136;border-left:1px solid #ba9958;font:900 20px serif}
+body #menu #identity button#level96{padding:0 4px;height:42px;cursor:pointer;border-bottom:1px solid #c29d5f77;border-radius:0}
+.start129{animation:glow129 1.7s ease-in-out 3}
+@keyframes glow129{50%{box-shadow:0 0 16px #ffbf55aa}}
+body #menu#menu #modes#modes button.sealed{cursor:pointer;filter:grayscale(1);opacity:.77;pointer-events:auto!important}
+body #menu#menu #modes#modes button.sealed small{white-space:normal!important;line-height:1.5!important;max-width:95%}
+body #menu#menu #modes#modes button.just129{border:2px solid #ffdc83;animation:glow129 2s ease-in-out infinite}
+.art129,.ticket129,.seal129{width:44px;height:44px;object-fit:contain;display:grid;place-items:center;flex:none;filter:drop-shadow(0 3px 4px #0007)}
+.art129.light{filter:drop-shadow(0 0 6px #41ebff)}
+.ticket129,.seal129{background:#ffe1a0;color:#4a2b11;font:bold 13px serif;transform:rotate(-9deg);border:3px double #593e21;border-radius:5px;height:32px}
+.seal129{background:#95382d;color:#fff2c8;border-color:#ffd58a;height:42px}
+dialog.path129{width:min(94vw,410px);max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:linear-gradient(160deg,#1c314c,#071322);color:#f7f4ec;border:1px solid #c7a774;border-radius:20px;padding:16px;overflow-y:auto;touch-action:pan-y;box-shadow:0 12px 50px #01071699}
+.path129::backdrop{background:#030813c9}
+.path129 h2{font:900 clamp(21px,6vw,30px)/1.4 serif;color:#ffe1a1;margin:4px 0 14px}
+.path129 button{width:100%;height:auto;min-height:44px;font:bold 16px/1.45 sans-serif;margin:5px 0 0;padding:9px;background:#203551;color:#fff;border:1px solid #607999;border-radius:10px}
+.path129 button:first-of-type:not(#help129 button){background:linear-gradient(#e75630,#a21e14);border-color:#ffa77b}
+.path129 strong,.path129 small{display:block}
+.path129 strong{font-size:19px;margin-top:6px}
+.path129 p{color:#ffdf92;font:bold 15px sans-serif}
+.steps129{position:relative;overflow-y:auto;touch-action:pan-y;height:min(55dvh,530px);overscroll-behavior:contain;background:linear-gradient(#071426,#102131);border-radius:12px}
+.steps129>div{display:grid;grid-template-columns:24% 1fr 46px;gap:4px;text-align:left;align-items:center;min-height:72px;border-bottom:1px solid #ffffff20;padding:6px;line-height:1.5;font-size:clamp(12px,3.35vw,15px)}
+.steps129 strong{font:900 clamp(13px,3.6vw,16px) serif;color:#ffdf9b;margin:0}
+.steps129 .future{opacity:.6}
+.steps129 .now{background:linear-gradient(105deg,#654021,#26384d);border:1px solid #ffd590;border-radius:10px;box-shadow:0 0 12px #d2893255}
+.steps129 small{font:bold 12px/1.6 sans-serif;color:#ffdb8e}
+.reward129{display:grid;justify-items:center;gap:14px;margin:20px 0;font:900 22px serif}
+.reward129>:first-child{width:min(52vw,22dvh);height:min(52vw,22dvh);font-size:32px;filter:drop-shadow(0 0 22px #ffca766e)}
+.reward129 .ticket129{height:90px}
+#award129[open]{animation:award129 .28s ease-out}
+@keyframes award129{from{transform:scale(.83);opacity:.3}}
+#help129 small{font:12px/1.5 sans-serif;color:#c7daf0}
+#coach129{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 23%);transform:translateX(-50%);z-index:200;white-space:nowrap;pointer-events:none;text-align:center}
+#coach129 b{display:block;background:#061222eb;border:1px solid #eac782;color:#fff0c8;padding:10px 14px;border-radius:24px;font:900 clamp(13px,4.1vw,22px)/1.45 serif;box-shadow:0 5px 15px #0006}
+#coach129 div{margin:50px auto 0;width:min(52vw,220px);border-top:2px solid #fff;transform:rotate(-18deg);box-shadow:0 0 10px cyan}
+#coach129 svg{width:43px;position:absolute;top:-6px;left:-16px;animation:swipe129 1.45s ease infinite;filter:drop-shadow(0 2px 4px black)}
+#coach129.sen div{transform:rotate(80deg);margin-top:108px}
+#coach129.sen svg{transform:rotate(-80deg)}
+#coach129.mini b{font-size:13px}#coach129.mini div{display:none}
+@keyframes swipe129{0%,10%{opacity:0}20%{opacity:1}80%{opacity:1;left:90%}100%{opacity:0;left:90%}}
+@media(max-width:360px){#goal129 .art129,#goal129 i{width:33px}#goal129>button:last-child{width:40px}.steps129>div{grid-template-columns:25% 1fr 40px}}
+
+body #menu #goal129 #journey section{position:static;display:grid;width:auto;flex:1;min-width:0;gap:4px;margin:0;padding:0;align-content:center}
+body #menu #goal129 #journey :is(img,i){position:static;max-width:14%;width:44px!important;height:44px!important;transform:none;object-fit:contain;flex:none}
+body #menu #goal129 #journey :is(b,small){display:block;width:auto;white-space:normal;text-align:left;letter-spacing:0}
+.steps129 small{display:block}
+
+.steps129 aside{display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(ellipse,#234566,transparent 74%);color:#ffdfab;font:700 14px serif}
+.steps129 aside img.art129{width:auto;height:clamp(52px,10dvh,95px)}
+#help129 small{font-size:13px;color:#facf90}
+#help129 button[aria-pressed]{border-color:#ffcf73}
+#help129>small{margin-bottom:12px}
+#coach129.spot div{transform:rotate(14deg);margin-top:100px}
+#coach129.ken div svg{animation-duration:1s}
+@media(max-width:370px){body #progress{font-size:9px}body #progress strong{font-size:14px}}

@@ -172,7 +172,7 @@
 #revive[hidden]{display:none}#revive:not([hidden])+#go{font-size:16px;height:44px;background:#273c50;border-color:#66869e}
 #dashName{color:#ffcf99;letter-spacing:.15em;font-weight:800}#dashShare{display:block;width:100%;margin-top:8px;background:#183145;border:1px solid #7792ab66;border-radius:10px;font-size:15px;height:42px}#dashShare{background:#122336}section{border-radius:18px!important}#go{background:linear-gradient(110deg,#e04324,#af2114);border:1px solid #ff996e;border-radius:11px}#dashShare[hidden]{display:none}@media(max-height:520px){#menu{overflow:auto;align-items:safe center}section{padding:8px!important}#ttl{font-size:30px!important;margin:4px}#dashShare{height:33px;margin:3px auto}}
 #menu,#hud{z-index:8}#tag{margin-top:6px}#dashName{font-size:15px;color:#fff1d0}#dashShare{height:39px}#sub{font-size:15px;line-height:1.6}#menu:has(#dashShare:not([hidden])) section{background:#071421f5}#ttl{font-size:clamp(36px,min(9vh,14vw),72px);white-space:nowrap}#menu #tag{letter-spacing:.06em}</style>
-  <link rel="stylesheet" href="./arcade.css"><link rel="stylesheet" href="mobile.css"><script src="viewport.js"></script></head>
+  <link rel="stylesheet" href="./arcade.css"><link rel="stylesheet" href="mobile.css"><script src="viewport.js"></script><link rel="stylesheet" href="growth.css"></head>
   <body>
     <canvas id="street" aria-hidden="true" style="pointer-events:none"></canvas>
     <canvas id="c" aria-label="迫る物を指でなぞって斬る"></canvas>
@@ -217,7 +217,7 @@
         go.onclick = () => location.reload();
       }
       window.addEventListener("error", failedStart, { once: true });
-      ["assets","impact","glass","combo","swipe-guard","arcade","playstats","records","catalog","screens","mix","music","flair","street","dash"].reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
+      ["assets","impact","glass","combo","swipe-guard","arcade","playstats","friends","guide","records","catalog","screens","mix","music","flair","street","dash"].reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
     </script>
   </body>
 </html>
