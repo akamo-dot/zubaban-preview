@@ -505,8 +505,10 @@ body:has(#senActions:not([hidden])) #playHome {
 }
 body #senActions:not([hidden]) {
   bottom: calc(var(--b) + 10px);
-  left: max(90px, calc(var(--l) + 90px));
-  right: calc(var(--r) + 7px);
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
   transform: none;
   justify-content: center;
   gap: 7px;
@@ -520,7 +522,12 @@ body #senActions #senFinish {
   padding: 0 7px;
 }
 body #senActions #senFinish {
-  flex-basis: 74px;
+  flex: none;
+  width: 96px;
+  display: grid;
+  place-items: center;
+  font: normal 700 16px/1 system-ui, 'Hiragino Sans', sans-serif;
+  -webkit-text-stroke: 0;
 }
 body:has(#senActions:not([hidden])) #bg,
 body:has(#end:not([hidden])) #snd {
