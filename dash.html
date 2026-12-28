@@ -183,9 +183,9 @@
     </header>
     <main id="menu">
       <section>
-        <small id="dashName" hidden>ズバババーン</small><button id="runOwner" hidden style="font-size:14px;padding:6px 14px;height:auto;width:auto;min-height:36px"></button><div id="tag">街からゲームセンターまで　0 — 5000 m</div>
+        <small id="dashName" hidden>ズバババーン</small><button id="runOwner" hidden style="font-size:14px;padding:6px 14px;height:auto;width:auto;min-height:36px"></button><div id="tag">街からゲームセンターまで　5,000 m</div>
         <h1 id="ttl">疾走斬り</h1>
-        <p id="sub">破片も斬って連斬を伸ばそう。<br>ライフは3つ。光る物を斬って進もう。</p>
+        <p id="sub">破片も斬って連斬を伸ばそう。<br>ライフは3つ。光る物を斬ろう。</p>
         <div id="guide"><span><img src="./city/heart.svg" alt="ハート">斬ってライフを1つ回復</span><span><img src="./city/guard.svg" alt="盾">斬って次の衝突を1回防ぐ</span></div>
         <button id="revive" hidden>無料で続きから（1回だけ）</button>
         <button id="go" disabled>準備中…</button>
@@ -195,11 +195,11 @@
         </nav>
       </section>
     </main>
-<link rel="stylesheet" href="screens.css"><script>
+<link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="design151.css"><script>
       function loadScript(file, attempts = 0) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = file + "?rev=odachi142" + (attempts ? "&retry=" + attempts : "");
+          script.src = file + "?rev=design151" + (attempts ? "&retry=" + attempts : "");
           script.onload = resolve;
           script.onerror = () => {
             if (attempts === 2) return reject(new Error(file));

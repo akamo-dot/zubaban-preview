@@ -47,7 +47,7 @@ const guide129=(()=>{
      const s=document.createElement("small");s.textContent=caption;b.append(s);
      b.onclick=()=>{delete data[id];save();b.setAttribute("aria-pressed","true");b.firstChild.textContent="✓ "+name};d.append(b)
    }
-   const end=document.createElement("button");end.textContent=settings.text.close;end.onclick=()=>d.close();d.append(end);
+   const end=document.createElement("button");end.textContent=settings.text.close;end.onclick=()=>d.close();end.className="exit132";h.prepend(end);
    document.body.append(d);d.onclose=()=>d.remove();d.showModal()
  }
  return {caption:id=>settings.guide[id][1],ready,start,show,hide,menu,result,get waiting(){return !!tip&&current==="setsuna"}}
