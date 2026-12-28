@@ -833,18 +833,18 @@
     await prepareSides(0);
   }
   const extras=["bike car aid lid","pole post soda letters dispenser","swivel brief files","paperLamp cask wisp","speaker schooldesk echo","kettle ricepot stew","meteor solar wisp","basket milkBox","sugarStar cocoa sugarShot","cabinet prize","flyer test pants vase bucket pot"];
-  async function loadGroup(i){
+  async function loadGroup(i,entry){
     const route=dashRoute[Math.max(0,i-1)],names=new Set(extras[i].split(" "));
     if(i&&i!==10)for(const row of waves)if(row[3]>=route.start&&row[3]<route.end)
       for(const n of row[1])names.add(n==="fallpole"?"pole":n);
     sets.set(i,names);
-    const todo=[...names].filter(n=>!DEF[n]);
-    await Promise.all([world.load(image,streetIDs[i],i===0),
+    const todo=[...names].filter(n=>!DEF[n]);let done=0;const total=todo.length+2;
+    await Promise.all([world.load(image,streetIDs[i],i===0).then(()=>{if(entry)entry.fraction=++done/total}),
       ...Array.from({length:i?2:4},async()=>{
         while(todo.length){
           const n=todo.shift();
           if(i)await delay(12);
-          await loadObject(source[n])
+          await loadObject(source[n]);if(entry)entry.fraction=++done/total;
         }
       })]);
     if(i===1){DEF.fallpole=DEF.pole;TEX.fallpole=TEX.pole}
@@ -853,7 +853,7 @@
   function requestGroup(i){
     if(i>10||jobs.has(i))return;
     const entry={ready:false};jobs.set(i,entry);
-    loadGroup(i).then(()=>{
+    loadGroup(i,entry).then(()=>{
       entry.ready=true;
       if(i===10&&course.era===0)requestGroup(1);
       else if(i>1&&i!==10&&course.era===0&&dist<100)retireGroup(i)
@@ -901,6 +901,78 @@
   dialog.oncancel=e=>e.preventDefault();
   again.onclick=()=>{if(!blocking)return;const i=blocking.i;jobs.delete(i);requestGroup(i);blocking.elapsed=3};
   quitStream.onclick=()=>{dialog.close();blocking=null;course.warp=null;hp=1;finish(false)};
+  const tea=$("tea156"),teaStops=new Set([2200,4100]);
+  let sceneLoading=false,teaTimer=0;
+  function loadTea(){
+    if(sceneLoading)return;
+    sceneLoading=true;
+    const photo=new Image();photo.onload=()=>tea.style.setProperty("--scene",'url("./city/tea156.webp")');photo.onerror=()=>{setTimeout(()=>{sceneLoading=false;if(phase==="tea")loadTea()},3500)};photo.src="./city/tea156.webp";
+  }
+  function teaLabel(){
+    const j=jobs.get(course.era+2),b=$("teaNext");
+    b.disabled=!j?.error&&!j?.ready;
+    b.textContent=j?.error?"もう一度読み込む":j?.ready?"先へ進む":"準備中　"+Math.floor(100*(j?.fraction||0))+"%";
+  }
+  function teaBreak(){
+    loadTea();clearInput();guide129.hide();phase="tea";ledger.clock(true);playStats.pause(true);mix.flush();arcadeMusic.pause();
+    $("hud").hidden=true;$("quit").hidden=true;
+    const prev=hp;if(hp===rules.lives)course.lid=true;hp=Math.min(rules.lives,hp+1);
+    $("teaM").textContent=dist.toLocaleString("ja-JP")+"m";
+    $("teaC").textContent=String(combo);
+    $("teaB").textContent=(+previewLocal.getItem(arcade.dashKey)||0).toLocaleString("ja-JP")+"m";
+    $("teaLife").textContent="♥ ".repeat(hp)+(prev===hp?"　盾 × 1":" ライフを1回復");
+    teaLabel();tea.style.setProperty("--time","1");tea.showModal();
+    teaAge=0;teaSkip=false;windAndWater();
+    teaTimer=setInterval(teaLabel,200)
+  }
+  tea.oncancel=e=>e.preventDefault();
+  function teaChoice(action){
+    hushTea();
+    clearInterval(teaTimer);
+    if(!ledger.dev)catalog.event(action,"峠の茶屋"+dist);
+    audio()
+  }
+  $("teaEnd").onclick=()=>{
+    if(phase!=="tea")return;
+    teaChoice("ここで終わる");tea.close();playStats.finish();mine=cuts;result()
+  };
+  $("teaNext").onclick=()=>{
+    if(phase!=="tea")return;
+    const i=course.era+2,j=jobs.get(i);
+    if(j?.error){jobs.delete(i);requestGroup(i);teaLabel();return}
+    teaSkip=true;if(!j?.ready)return;
+    depart(true);
+  };
+  let teaAge=0,teaSkip=false,hushTea=()=>{};
+  function windAndWater(){
+    if(!ac||mute)return;
+    const out=ac.createGain(),wind=ac.createBufferSource(),filter=ac.createBiquadFilter();
+    wind.buffer=noise;wind.loop=true;filter.type="bandpass";filter.frequency.value=470;filter.Q.value=.65;
+    wind.connect(filter).connect(out).connect(master);
+    out.gain.value=.001;out.gain.linearRampToValueAtTime(.13,ac.currentTime+.38);wind.start();
+    const bubble=setInterval(()=>{
+      if(ac.state!=="running")return;
+      const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+      const f=rnd(260,660);s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*1.55,t+.045);
+      g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(rnd(.04,.14),t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.07);
+      s.connect(g).connect(out);s.start();s.stop(t+.08)
+    },119);
+    hushTea=()=>{clearInterval(bubble);out.gain.cancelScheduledValues(ac.currentTime);out.gain.setTargetAtTime(0,ac.currentTime,.012);wind.stop(ac.currentTime+.07);hushTea=()=>{}}
+  }
+  function teaFrame(dt){
+    if(document.hidden)return;
+    teaAge+=dt;
+    tea.style.setProperty("--time",Math.max(0,1-teaAge/3.5));
+    if((teaSkip||teaAge>=3.5)&&jobs.get(course.era+2)?.ready)depart(teaSkip)
+  }
+  tea.onclick=e=>{if(phase==="tea"&&!e.target.closest("button"))$("teaNext").click()};
+  function depart(tapped){
+    teaChoice(tapped?"先へ進む":"自動出発");tea.close();
+    course.warp={next:course.era+1,age:.79};course.quietTime=2;
+    if(combo)comboT=rules.comboTime;
+    $("quit").hidden=false;resume();drawSnd()
+  }
+
   let sideCursor = 0,focusRow = -1;
   const cleared = new Set();
   async function prepareSides(group) {
@@ -1745,7 +1817,7 @@
   function newRun() {
     odachi.clear();
     Object.assign(course, {
-      era:0,warp:null,boss:null, clearedBoss:false, recovery:0,
+      quietTime:0,era:0,warp:null,boss:null, clearedBoss:false, recovery:0,
       lid: false,
       lootIndex: 0,
       revived:false,token:Symbol(),
@@ -1863,7 +1935,7 @@
     try {
       const key = arcade.dashKey+(["odachi","shuriken"].includes(visualSword)?"-special":"");
       const prev=Number(previewLocal.getItem(key))||0;best=Math.max(m,prev);mix.end(m>prev);
-      previewLocal.setItem(key, best);
+      if(!teaPreview)previewLocal.setItem(key, best);
     } catch {}
     panel(
       "result",
@@ -1939,6 +2011,28 @@
   back125.addEventListener("click",()=>{playStats.finish(phase==="result");back125.href=friendTest.url("./?home=1")});
   friendTest.paint();
   if(ledger.dev)document.querySelector("nav a").href+="&dev=1";
+  const teaPreview=ledger.dev&&new URLSearchParams(location.search).get("tea")==="1";
+  if(teaPreview){
+    previewSession.removeItem("dashGo");
+    for(const m of teaStops){
+      const b=document.createElement("button");b.textContent=m+"m 茶屋の直前から";b.id="test"+m;
+      b.style.cssText="display:block;margin:6px auto;min-height:44px;font-size:16px;width:90%";
+      $("go").before(b);
+      b.onclick=async()=>{
+        if(phase!=="title")return;
+        $("go").disabled=true;unlockSound();phase="prepare";loadTea();
+        const era=rules.gates.indexOf(m);
+        b.textContent="準備中…";
+        try{await loadGroup(era+1)}catch{$("go").disabled=false;phase="title";b.textContent="再試行 "+m+"m";return}
+        $("go").disabled=false;document.querySelectorAll('[id^="test"]').forEach(x=>x.remove());
+        start();guide129.hide();course.era=era;dist=m-33;stepN=dist;
+        zone=zoneAt(dist);hp=m===2200?2:3;combo=17;comboT=8;
+        next=waves.findIndex(w=>w[0]>=m);focusRow=next-1;
+        course.lootIndex=rules.loot.findIndex(row=>row[0]>m);
+        sideCursor=world.props.findIndex(o=>o.z>=m);hud();last=performance.now();
+      }
+    }
+  }
   $("pause").onclick = pause;
   $("quit").onclick = $("quit2").onclick = () => {
     playStats.finish();
@@ -2352,10 +2446,12 @@
   function advance(dt) {
     course.recovery=Math.max(0,course.recovery-dt);
     const cap=rules.gates[course.era];
+    if(!over&&teaStops.has(cap)&&cap-dist<480&&!sceneLoading)loadTea();
     if(!over&&course.era===0&&dist>=48&&!gateReady(10,dt,0))return null;
     if(!over&&course.era===0&&dist>=165&&!gateReady(1,dt,0))return null;
     if(!over&&course.era<dashRoute.length-1&&cap-dist<=305)requestGroup(course.era+2);
     if(!over&&!course.warp&&dist>=cap&&course.era+1<dashRoute.length){
+      if(teaStops.has(cap)){teaBreak();return null}
       const next=course.era+1;
       course.warp={next,age:0};clearInput();big=mask=null;
       nz("lowpass",2600,95,.8,.64,dashRoute[next].key==="school"?.24:.64);
@@ -2380,6 +2476,7 @@
     dist += adv;
 
 
+    if(course.quietTime>0){course.quietTime=Math.max(0,course.quietTime-dt);$("num").textContent=Math.floor(dist)+" m";$("bar").value=dist;return adv}
     while (!over && course.lootIndex < rules.loot.length) {
       const [at, n, x] = rules.loot[course.lootIndex];
       if (dist < at - 31) break;
@@ -2571,6 +2668,7 @@
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
   function step(dt0) {
+    if(phase==="tea")return;
     if(blocking&&!gateReady(blocking.i,dt0))return;
     t += dt0;
     if(glassHit)glassHit.age+=dt0;shake *= Math.exp(-8 * dt0);
@@ -2615,7 +2713,7 @@
       }
       safe = Math.max(0, safe - dt0);
       if (mask && (mask.l -= dt0) <= 0) mask = null;
-      comboT -= dt0;
+      if(!course.quietTime)comboT -= dt0;
       if (comboT <= 0) combo = 0;
     }
     hitT += dt0;
@@ -3451,9 +3549,11 @@
 
   let last = performance.now(),
     slow = 0;
+
   function loop(n) {
-    const dt = Math.min(0.04, (n - last) / 1000);
+    const elapsed = Math.max(0,(n-last)/1000),dt = Math.min(.04,elapsed);
     last = n;
+    if(phase==="tea")teaFrame(Math.min(.2,elapsed));
     if (phase === "run") {
       slow = clamp(slow + (dt > 0.026 ? 2 : -0.4), 0, 60);
       limit = slow > 22 ? 32 : 92;
