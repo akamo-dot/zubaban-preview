@@ -58,7 +58,7 @@ function pt(x, y) {
     if (dot < F.turnCos && hyp(...d) >= 12) {
       flush(q);
       if (!stroke) return;
-      stroke = newS(...q);
+      ledger.next();stroke = newS(...q);
       stroke.pts.push([x, y]);
       stroke.dir = d;
       for (const o of targets()) if (inside(o, ...q)) stroke.on.set(o, q);

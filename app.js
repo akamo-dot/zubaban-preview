@@ -195,7 +195,7 @@ async function boot() {
 
   size();
   toMenu();
-  if (new URLSearchParams(location.search).has("dev")) {
+  if (ledger.dev) {
     const panel = $("tune");
     panel.hidden = false;
     for (const key of Object.keys(F)) {
@@ -277,7 +277,7 @@ async function boot() {
   function loop(n) {
     const dt = clamp((n - last) / 1000, 0, 0.04);
     last = n;
-    if (pathA.freeze){requestAnimationFrame(loop);return}
+    if ($("stop96")?.open||pathA.freeze){requestAnimationFrame(loop);return}
     if(document.body.classList.contains("opening")||state==="menu"&&!matGame.active&&!musou.active){requestAnimationFrame(loop);return}
     if (musou.active) musou.frame(n);
     else if (matGame.active) {

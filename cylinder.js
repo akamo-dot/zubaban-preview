@@ -414,6 +414,21 @@ function cylinder({
     arc.push(atX(left));
     return a<b?arc.reverse():arc
   }
+  let roast;
+  function burnLayer(){
+    if(roast)return roast;
+    const c=document.createElement("canvas");c.width=c.height=256;
+    const ctx=c.getContext("2d"),im=ctx.createImageData(256,256);
+    let seed=475;
+    const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    for(let j=0;j<65536;j++){
+      const x=j%256-128,y=(j>>8)-128,r=Math.hypot(x,y)/128;
+      const ash=Math.sin(x*.22+Math.sin(y*.37))*Math.cos(y*.13+x*.09)*.13+random()*.26;
+      const k=Math.max(.07,.97-r**4*.88-ash-(random()<.045?.32:0));
+      im.data.set([Math.min(255,200*k+20),148*k**1.15+7,99*k**1.3+4,255],j*4)
+    }
+    ctx.putImageData(im,0,0);return roast=c
+  }
   function produceBake(q,T,B){
     const boundary=[],backing=[],faces=[],planes=T.concat(B).filter(p=>!p.end),P=q.cutOutline;
     const joints=new Map();
@@ -466,9 +481,10 @@ function cylinder({
       if(images.veg.root)daikonFlesh(b,p.section.cy);
       else b.drawImage(face,-1.01,-1.01,2.02,2.02);
       const glow=b.createRadialGradient(0,0,.02,0,0,1);
-      glow.addColorStop(0,p.beam?"#492206b0":"#ffffff08");
-      glow.addColorStop(1,p.beam?"#0d0301fe":images.veg.root?"#a9975d24":"#4c340f46");
+      glow.addColorStop(0,"#ffffff08");
+      glow.addColorStop(1,images.veg.root?"#a9975d24":"#4c340f46");
       b.fillStyle=glow;b.fillRect(-1,-1,2,2);
+      if(p.beam){b.globalCompositeOperation="multiply";b.drawImage(burnLayer(),-1,-1,2,2)}
       b.restore();
       if(p.beam&&p.h){b.save();b.clip(path);b.globalAlpha=p.h;b.strokeStyle="#ff530b";b.lineWidth=2;b.stroke(path);b.restore()}
     }

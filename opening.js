@@ -21,8 +21,8 @@ function setupHome() {
   $("musouStart").hidden = true;
   menu.querySelector("nav").prepend($("mr"));
   $("roomRow").hidden = true;
-  $("runBest").textContent =
-    "自己最高 " + read("zubaban-dash-city-best", "0") + " m";
+  ledger.home(true);
+  addEventListener("pageshow",e=>{if(e.persisted)ledger.home(true)});
   $("hint").textContent = "";
   box.insertBefore($("chooseGear"), $("begin"));
   $("cancelMode").onclick = () => box.close();
@@ -49,7 +49,7 @@ function setupHome() {
   };
   let enter = $("maki").onclick;
   $("maki").onclick = () => go(enter);
-  arcade.setup();
+  arcade.setup();reviewUI();
   if(!new URLSearchParams(location.search).has("home"))shatterScreen(true);
   $("m0").onclick=()=>arcade.choose("normal",i=>window.modeReady(i?"hard":"normal","斬り放題 ・ "+arcade.name,i?"白い光を斬る。ドクロは避ける":"光が消えるまで斬る"));
   prime.onclick = () =>arcade.choose("dash",()=>
@@ -58,7 +58,7 @@ function setupHome() {
         previewSession.setItem("dashGo", "yes");
         previewSession.setItem("dashMuted", mute?"yes":"no");
       } catch {}
-      location.href = "./dash.html";
+      location.href = "./dash.html"+(ledger.dev?"?dev=1":"");
     }));
 }
 

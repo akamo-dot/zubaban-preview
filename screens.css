@@ -1,0 +1,75 @@
+body #homeMaster[hidden],#practiceHome,#playHome,#matSound,body:has(#menu[hidden]) #bg,body:has(#menu[hidden]) #snd:not(.runner96 #snd),#senAgain,#retryGear,#retryTarget,#quit{display:none!important}
+body #menu:has(#identity) #journey{order:-1;display:flex;align-items:center;justify-content:space-between;position:relative;inset:auto;width:min(94vw,610px);min-height:48px;height:auto;padding:11px 15px;border:1px solid #dbb879;border-radius:12px;background:linear-gradient(105deg,#524128,#192337);color:#fff1c5;box-shadow:0 4px 14px #0006;transform:none}
+#menu #journey span{display:none}
+#menu #journey:before{content:"次の目標";font:bold 14px sans-serif;color:#ffdb84}
+#menu #journey b{font:900 clamp(15px,4vw,21px) sans-serif}
+#menu #identity #level96{font:bold 14px sans-serif;color:#ffd982}
+body #menu #modes #maki:not([hidden]){background:linear-gradient(0deg,#030915f5,transparent),url(public/art/card_desk.webp) right top/auto 95% no-repeat,#66432a}
+body #menu #modes button[id]:not([hidden]) small{display:block;font:700 clamp(10px,2.68vw,13px)/1.5 sans-serif!important;color:#fff6dd;white-space:normal;text-align:left;letter-spacing:0}
+body #menu #modes button[id]:not([hidden]){padding-left:8px;padding-bottom:8px}
+#modes small i{background:#ce2d24;padding:1px 3px;border-radius:3px;font-size:9px}
+body #menu nav button:is(#share,#mr,#shop96){min-width:26%;font:bold 15px sans-serif}
+#feelDialog #install{display:block;color:#fff;width:100%;background:#233452;border:1px solid #7b98ac;padding:9px;border-radius:9px}
+#install svg{display:none}
+#cards .tile em{font:600 11px/1.4 sans-serif;color:#d4dfef}
+body #cards .trial96,body #cards .trial96 *{opacity:1!important;filter:none!important}
+body #cards .trial96 small{color:#ffd285}
+.sheet96{box-sizing:border-box;width:min(92vw,404px);max-height:87dvh;overflow:auto;touch-action:pan-y;background:linear-gradient(145deg,#1e344d,#091527 60%);color:white;border:1px solid #738ba4;border-radius:20px;padding:20px;text-align:center;font:16px/1.6 sans-serif}
+.sheet96::backdrop{background:#020919bd}
+.sheet96 h2{margin:0 0 12px;font:900 25px serif}
+.sheet96 button,#rank #logButton{display:block;min-height:42px;width:100%;margin:6px auto;color:#fff;background:#263e58;border:1px solid #688698;border-radius:10px;font:bold 16px sans-serif}
+.sheet96 button:first-of-type,#rank #logButton{background:#aa3024;border-color:#e37559}
+#history96{text-align:left}
+#history96 strong{font:900 32px serif;color:#ffdc93}
+#history96 h3{font-size:16px;color:#ffe2a4;border-bottom:1px solid #967b54;padding-bottom:3px;margin:16px 0 4px}
+#history96 section{font-size:15px;border-bottom:1px solid #ffffff1c;padding:6px 0}
+#history96 small{display:block;color:#acc6dc}
+#log96 button{position:sticky;bottom:0}
+body #pause96,body #hud #pause{position:fixed;top:calc(8px + env(safe-area-inset-top));left:9px;right:auto;width:auto;height:36px;padding:5px 11px;z-index:15;font:bold 13px sans-serif;color:white;background:#091628c9;border:1px solid #b2cee381;border-radius:20px}
+body:has(#menu:not([hidden]),#end:not([hidden]),#practice:not([hidden]) #picker:not([hidden]),#suiteEnd:not([hidden]),#rank:not([hidden])) #pause96{display:none}
+body.shade96 :is(#mat,canvas){filter:brightness(.78)}
+body #arena #read{left:50%;right:auto;transform:translateX(-50%);max-width:43vw}
+body.triumph #end:not([hidden]),body.triumph.runner96 #menu section{position:fixed;inset:auto auto max(5svh,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:10px;padding:18px;width:min(92vw,430px);border-radius:21px;border:1px solid #dbc18c99;background:linear-gradient(#101c32bf,#08162aef);max-height:90dvh;overflow:auto;touch-action:pan-y}
+body.triumph #end #medal{position:static;grid-column:1/-1;transform:none;gap:10px;text-align:center}
+body.triumph #detail87,body.triumph #menu #sub{font:700 14px/1.7 sans-serif;white-space:normal;color:#edf3ff}
+body.triumph #end button:not([hidden]),body.triumph.runner96 #menu section :is(button,a):not([hidden]){position:static;box-sizing:border-box;transform:none;min-width:0;width:100%;margin:0;min-height:44px;padding:8px 0;font:bold 16px sans-serif;color:white;border:1px solid #617d9c;border-radius:12px;background:#203652;grid-column:auto}
+body.triumph #end #again:not([hidden]),body.triumph.runner96 #menu section #go:not([hidden]){grid-column:1/-1;min-height:57px;background:linear-gradient(#de4930,#aa241b);border-color:#fd946d;font:900 clamp(18px,5vw,25px) serif}
+body.triumph.runner96 #menu section>*{grid-column:1/-1}
+body.triumph.runner96 #menu section nav{display:contents}
+body.triumph.runner96 #menu section :is(#revive,#runOwner):not([hidden]){grid-column:1/-1}
+body.triumph.runner96 #menu section :is(#dashBg96,#snd,#dashName),body:not(.triumph) #dashRank96,body:not(.paused96) #dashBg96,.paused96 #guide{display:none!important}
+.runner96 #hud{padding-left:92px}
+.paused96 #menu nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.paused96 #menu nav :is(a,button){position:static;width:auto;font-size:15px}
+@media(max-height:670px){body #menu #modes:has(#runCity){height:43svh;gap:5px}body #menu #modes button[id]:not([hidden]) span{font-size:19px}body #menu:has(#identity) #journey{min-height:38px;padding:6px 12px}}
+
+body.triumph #end:not([hidden]){grid-template-rows:auto auto auto;height:auto}
+body.triumph #end #medal #owner89:not([hidden]){font:700 13px sans-serif;height:auto;min-height:30px;width:auto;padding:6px 16px;border-radius:20px}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;font-size:clamp(9px,2.6vw,12px)!important;text-align:center}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small em{font-style:normal;border-left:1px solid #ffffff30}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small em:first-child{border:0}
+#modes small b{display:block;color:white;font-size:1.22em}
+#modes small u{grid-column:1/-1;text-decoration:none;margin-top:3px;color:#ffdfa1}
+body #menu #modes :is(#runCity,#m0):not([hidden]){padding:5px}
+body #menu #modes :is(#runCity,#m0):not([hidden]) span{margin-left:6px}
+#log96{padding-bottom:10px}
+#log96 button{position:static}
+@media(max-height:690px){body #menu #modes :is(#runCity,#m0):not([hidden]){gap:0}body #menu #modes :is(#runCity,#m0):not([hidden]) small{line-height:1.19!important}}
+
+#modes small em{position:relative}
+#modes small em i{position:absolute;top:-15px;right:0;line-height:13px;box-shadow:0 1px 3px #000}
+@media(max-width:370px){body #menu #modes :is(#runCity,#m0):not([hidden]) span{font:900 20px/1.1 serif!important;align-self:flex-start}body #menu #modes :is(#runCity,#m0):not([hidden]){padding-bottom:3px}#modes small em i{top:auto;bottom:-4px;right:0;font-size:8px;line-height:10px;transform:translateY(50%)}body #menu #modes :is(#runCity,#m0):not([hidden]) small u{margin-top:10px}}
+body #menu #modes :is(#runCity,#m0):not([hidden]) span{align-self:flex-start}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small em i{position:static;display:block;line-height:10px;width:max-content;margin:auto;transform:none}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small:has(i) em:not(:has(i)){padding-top:10px}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small u{margin-top:2px}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small:has(i){line-height:1.16!important}
+body #menu #modes button[id]:not([hidden]){background-color:#142239}
+body #menu #modes #maki:not([hidden]){background-size:cover,auto 105%;background-position:center,right center}
+
+#log96 h2{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-20px;margin:-20px -20px 10px;padding:12px 20px;background:#192e46;z-index:2;border-bottom:1px solid #405878}
+#log96 #close96{margin:0;width:76px;min-height:36px;background:#243e5d;border:1px solid #6c839f;font-size:14px}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small em{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small em i{order:2}
+body #menu #modes :is(#runCity,#m0):not([hidden]) small:has(i) em:not(:has(i)){padding:0 0 10px}
+body #arena #read{font-size:clamp(13px,4vw,18px)}

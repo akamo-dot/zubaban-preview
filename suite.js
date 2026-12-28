@@ -684,7 +684,7 @@ function makeSuite(t,images,host){
      if(q.i===t.whisky)startFlow(q,pair);
      if(first&&id==="wedding"&&q.i===1)pair=cupTower(q,h);
      if(q.stock.voice==="cake")crumbs(q,h);
-     if(q.balloon){pop(q,h);if(sky){popped++;tally()}}
+     if(q.balloon){pop(q,h);if(sky){ledger.pop();popped++;tally()}}
      if(first&&!q.i)pair=hero(pair);
      if(first&&id==="staff"&&q.i===2)sheets(q);
      if(pair.length===2){

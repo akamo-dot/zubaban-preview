@@ -193,15 +193,14 @@ const gear = (() => {
         status = document.createElement("small");
       b.type = "button";
       b.dataset.id = o.id;
-      name.textContent = o.name;
+      name.textContent = o.id==="suite_tv"?"リビング":o.name;
       const locked = o!==loan&&!available(o);
       b.className =
         "tile" + (locked ? " locked" : "") + (o === selected ? " chosen" : "");
       if(locked && o.type==="suite"){
-        b.disabled=true;
-        const access=o.id==="suite_balloon"?"マスター":"真のマスター";
-        b.setAttribute("aria-label",o.name+"　"+access+"で開く");
-        status.innerHTML=lock+" "+access+"限定";
+        b.classList.add("trial96");
+        b.setAttribute("aria-label",name.textContent+" 鍵付き ¥120 お試し");
+        status.innerHTML=lock+" ¥120　お試し";
       }else if(locked && o.access==="paid"){b.classList.add("paid");b.disabled=true;b.setAttribute("aria-label",o.name+" 有料・未購入");status.innerHTML=lock+" 有料"}else if (locked) {
         status.innerHTML=lock+" 腕前 "+o.level;
         b.setAttribute("aria-label", o.name + "　腕前 "+o.level+"で開く");
@@ -215,8 +214,12 @@ const gear = (() => {
       if (!locked) status.textContent = (o===selected?"✓ ":"")+(o.access==="future"?"使用可":o.practice&&!onUse?"試し斬りへ":o===selected?"選択中":"使用可");
       if(o===loan)status.textContent="仕事机で貸出中";
       b.append(picture(o), name, status);
+      if(id==="cards"){
+        const n=document.createElement("em");n.textContent=ledger.stat(o.name);b.append(n)
+      }
       b.onclick = () => {
         audio();
+        if(locked&&o.type==="suite")return ticketInfo(name.textContent);
         if (o!==loan&&!available(o)) status.textContent="腕前 "+o.level+" で開く";
         else action(o);
       };
@@ -259,7 +262,7 @@ const gear = (() => {
     $("armory").classList.toggle("training", !!cb&&!standard);
     $("armory").querySelector("h2").textContent = cb&&!standard
       ? "武器を選ぶ"
-      : "刃物を選ぶ";
+      : "武器を選ぶ";
     row(
       "weapons",
       choices,
@@ -298,9 +301,9 @@ const gear = (() => {
     use(list[0]);
     $("chooseGear").onclick = () => choose(null);
     $("gearClose").onclick = () => $("armory").close();
-    const switches=[$("homeMaster")];
+    $("homeMaster").hidden=!ledger.dev;const switches=ledger.dev?[$("homeMaster")]:[];
     const setMaster = (level) => {
-      unlocked = level>0;
+      level=ledger.dev?level:0;unlocked = level>0;
       trueMaster = level===2;
       for (const button of switches) {
         button.setAttribute("aria-pressed", String(unlocked));
@@ -319,7 +322,7 @@ const gear = (() => {
     };
     let initial=false;
     try {
-      initial=(previewLocal.getItem("kirihodai.master") ?? previewSession.getItem("kirihodai.master"))==="on";
+      initial=ledger.dev&&(previewLocal.getItem("kirihodai.master") ?? previewSession.getItem("kirihodai.master"))==="on";
     } catch {}
     setMaster(initial?1:0);
     changeMaster = level => {
@@ -370,7 +373,7 @@ const gear = (() => {
   };
 })();
 
-// 短い音を刃物別に合成。連続入力では同時に重なる余韻を抑える。
+// 短い音を武器別に合成。連続入力では同時に重なる余韻を抑える。
 let edgeWhen = -1;
 function edgeSound(id) {
   if(!mute&&!mix.old&&id!=="beam"&&recording("edge",id==="kitchen"?1.08:1,.73))return;

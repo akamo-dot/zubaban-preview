@@ -31,7 +31,9 @@ window.matGame = (() => {
     $("matSound").textContent = mute ? "音 なし" : "音 あり";
   }
   function close() {
-    playStats.finish();
+    const invite=currentTarget==="仕事机"&&ledger.active&&swings>0;
+    if(invite)queueMicrotask(()=>living96());
+    ledger.leave();playStats.finish();
     if(scene)blades.beamOff();
     mix.enter("practice");
     feedback.emit("reset");
@@ -54,7 +56,7 @@ window.matGame = (() => {
     blade = gear.practiceItem;
     $("stageBlade").textContent = "武器　" + blade.name + "　›";
     $('stageRack').scrollTop=0;
-    const order = ["kyuri","root","maki","suite_balloon"];
+    const order = ["desk","maki","root","kyuri","suite_tv","suite_pantry","suite_museum","suite_balloon"];
     const priority=o=>order.includes(o.id)?order.indexOf(o.id):10;
     gear.stages(
       targets.filter(o=>gear.full||!["suite_garage","suite_treasure","suite_wedding","suite_staff"].includes(o.id)).sort(
@@ -122,7 +124,7 @@ window.matGame = (() => {
     }
   }
   let currentTarget;
-  function beginPractice(){playStats.begin("practice",blade.name,currentTarget,ken)}
+  function beginPractice(){ledger.begin("practice",blade.name,currentTarget);playStats.begin("practice",blade.name,currentTarget,ken)}
   $("armory").addEventListener("close",()=>playStats.pause(false));
   $("suiteFinish").onclick=()=>scene?.finish?.();
   $("suiteRetry").onclick=()=>{beginPractice();scene.reset()};
@@ -210,7 +212,7 @@ window.matGame = (() => {
       !direction ||
       delta[0] * direction[0] + delta[1] * direction[1] <= 0
     ) {
-      if (!swings++) $("read").dataset.result = subject + "を、ズバった。";
+      ledger.next();ledger.cut();if (!swings++) $("read").dataset.result = subject + "を、ズバった。";
     }
     direction = delta;
   }

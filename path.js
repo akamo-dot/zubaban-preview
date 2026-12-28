@@ -24,6 +24,7 @@ const pathA=(()=>{
     }
     const badge=p.gold?"剣聖":p.mastered?"免許皆伝":r.name;
     $("journey").innerHTML="<span>腕前 "+p.level+"　"+badge+"</span><b>"+(p.gold?"試し斬り":goal+"　›")+"</b>";
+    if($("level96"))$("level96").textContent="腕前 "+p.level+" ・ "+badge;
     $("journey").title=r.reward;
     $("progressText").textContent=p.gold?"剣聖":goal+" → "+r.reward;
     $("remain").innerHTML=p.gold?"皆伝":'あと <strong>'+ left+'</strong> '+(r.event==="total"||r.event==="normal"?"太刀":"回")+"！";
@@ -32,6 +33,7 @@ const pathA=(()=>{
     $("lightChoice").hidden=!p.mastered&&!all();
     $("goldTitle").hidden=!p.gold;
     modeAt.forEach((n,i)=>{const b=$("m"+i);b.disabled=i!==0&&!allowed(n);b.classList.toggle("sealed",b.disabled);b.querySelector("small").textContent=b.disabled?"腕前 "+n+" で開く":i?MODES[i][2]:"自己最高 "+recs.normal.n+" 斬"});
+    if(document.querySelector("#maki small")&&$("menu").hidden)ledger.home();
     $("ken").disabled=!allowed(5);
     $("ken").title=allowed(5)?"":"腕前5で開く";
     $("levelPick").value=p.level;
@@ -78,8 +80,8 @@ const pathA=(()=>{
   function resume(){
     const map=[null,["kyuri","kitchen"],["root","kitchen"],["maki","kitchen"],["maki","katana"],["maki","katana",true]];
     if(map[p.level])return matGame.direct(...map[p.level]);
-    if(p.level===6)return window.modeReady(...MODES[0]);
-    if(p.level===7)return window.modeReady(...MODES[3]);
+    if(p.level===6){arcade.resetTier();return launch("normal")};
+    if(p.level===7)return launch("sen");
     return matGame.direct(p.level===8?"desk":"maki","katana",true);
   }
   function selectLevel(l){
@@ -115,6 +117,7 @@ const pathA=(()=>{
   }
   return {init,update,record,save,allowed,resume,
     gate(id){return 1+(levels?.find(r=>r.opens.includes(id))?.level||0)},
+    get reward(){return p.gold?"剣聖":rule().reward+"まで あと"+remaining()+(["normal","total"].includes(rule().event)?"太刀":"回")},
     get freeze(){return performance.now()<freeze},
     get p(){return p},get limit(){return levels[2].goal},
     get light(){return p.gold?"#ffce44":p.mastered||all()?p.light:"#b2faff"},

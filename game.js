@@ -117,10 +117,11 @@ function clean() {
   say("", "");
 }
 function start(m = "normal") {
-  clean();
+  ledger.leave();clean();
   $("playHome").hidden = false;
   mode = m;
   if(m==="hard")recs.hard=arcade.hardRecord;
+  ledger.begin(m,gear.fixed(m)?(m==="sen"?"包丁":"日本刀"):gear.current?.name,null,()=>m==="spot"?[X?.n||0]:m==="sen"?[X?.total||0]:m==="setsuna"?[Z?.ms||false]:[cnt,maxc]);
   playStats.begin(m,gear.fixed(m)?(m==="sen"?"包丁":"日本刀"):gear.current?.name);
   arcadeMusic.play(m);if(m!=="setsuna")mix.start("kamae");
   pathA.resetRun();
@@ -143,12 +144,12 @@ function start(m = "normal") {
   );
 }
 function toMenu() {
-  playStats.menu();
+  ledger.leave();playStats.menu();
   clean();
   state = "menu";
   arcadeMusic.play("home");
   $("menu").hidden = false;
-  pathA.update();
+  pathA.update();ledger.home(true);
 }
 
 function say(a, b, ms) {
@@ -383,7 +384,7 @@ function sound(o) {
   slash(Math.min(12, holdN), ["bulb","beads"].includes(o.t)?"glass":o.photo?.sound);
 }
 function tally(n) {
-  cnt += n;playStats.cut(n);
+  cnt += n;ledger.cut();playStats.cut(n);
   pathA.record(mode,n);
   holdN += n;
   combo += n;

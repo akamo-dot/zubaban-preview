@@ -1109,7 +1109,7 @@
       combo++;
       comboT = rules.comboTime;
       best1 = Math.max(best1, combo);
-      cuts++;playStats.cut();
+      cuts++;ledger.cut();playStats.cut();
       strokeN++;
       hud();
     }
@@ -1357,7 +1357,7 @@
         say("間一髪！");
       }
     }
-    cuts++;playStats.cut();
+    cuts++;ledger.cut();playStats.cut();
     combo++;
     comboT = rules.comboTime;
     strokeN++;
@@ -1379,14 +1379,14 @@
       $("dashName").hidden =
       $("dashShare").hidden =
         true;
-    newRun();lastWarning=-1;playStats.begin("dash");
+    newRun();lastWarning=-1;ledger.begin("dash",null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash");
     $("revive").hidden=true;
     $("bar").value = 0;
 
     strokeN = 0;
     unlockSound();mix.enter("dash");mix.start("kamae");
     arcade.win(false);
-    phase = "run";
+    document.body.classList.remove("paused96");phase = "run";
     arcadeMusic.play("dash");
     mode = 1;
     dist =
@@ -1686,7 +1686,7 @@
   function panel(state, title, tag, sub, button) {
     clearInput();
     arcade.win(state==="result");$("runOwner").hidden=state!=="result";
-    phase = state;playStats.pause(state!=="run");
+    document.body.classList.toggle("paused96",state==="pause");phase = state;playStats.pause(state!=="run");
     if(state==="pause"){mix.flush();arcadeMusic.pause()}
     $("menu").hidden = false;
     $("hud").hidden = true;
@@ -1712,6 +1712,7 @@
     if (tone) tone.frequency.setTargetAtTime(21000, ac.currentTime, 0.06);
     let best = 0;
     const m = Math.floor(dist);
+    ledger.end(m,best1);
     try {
       const key = arcade.dashKey;
       const prev=Number(previewLocal.getItem(key))||0;best=Math.max(m,prev);mix.end(m>prev);
@@ -1724,6 +1725,8 @@
       mine + "個を斬った　最大" + best1 + "連斬　最高" + best + "m",
       "もう一回ズバる",
     );
+    const goal=[500,1500,5000][arcade.tier];
+    $("sub").textContent=ledger.difference()+" ・ "+(best>=goal?["ハード解放","修羅解放","走破"][arcade.tier]:["ハード","修羅","走破"][arcade.tier]+"まで "+(goal-best)+"m");
     const owner=$("runOwner"),key=arcade.dashKey+"-owner";
     let who=arcade.profile||"プレイヤー";
     function show(){
@@ -1741,7 +1744,7 @@
       if(!valid())return;
       course.revived=true;button.hidden=true;$("quit").hidden=false;
       $("dashShare").hidden=$("dashName").hidden=true;
-      $("runOwner").hidden=true;mode=1;over=stopT=flash=shake=combo=comboT=0;
+      ledger.revive();$("runOwner").hidden=true;mode=1;over=stopT=flash=shake=combo=comboT=0;
       hp=rules.lives;safe=2;hitT=9;mask=big=null;
       if(course.boss){
         const b=course.boss;
@@ -1793,6 +1796,7 @@
     }
   };
   document.querySelector('a[href="./?home=1"]').addEventListener("click",()=>playStats.finish(phase==="result"));
+  if(ledger.dev)document.querySelector("nav a").href+="&dev=1";
   $("pause").onclick = pause;
   $("quit").onclick = $("quit2").onclick = () => {
     playStats.finish();
@@ -1800,6 +1804,7 @@
     result();
   };
   $("go").onclick = () => (phase === "pause" ? resume() : start());
+  window.restartDash96=start;reviewUI();
   try {
     mute=previewSession.getItem("dashMuted")==="yes";
     previewSession.removeItem("dashMuted");

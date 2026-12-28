@@ -88,7 +88,7 @@
       <button id="journey"></button><span id="goldTitle" hidden>剣聖</span><div id="modes"></div>
       <div id="loadout">
         <button id="chooseGear">
-          <small>刃物を選ぶ</small><strong id="equipped">包丁</strong></button
+          <small>武器を選ぶ</small><strong id="equipped">包丁</strong></button
         ><button id="maki" disabled><span class="modeTitle">試し斬り</span></button>
       </div>
       <div id="roomRow"><button id="runCity" ><span>疾走</span><small id="runBest"></small></button><button id="musouStart" disabled><b>無双</b><small>キッチン　60秒</small></button><button id="mr">ランキング</button></div>
@@ -105,13 +105,13 @@
           >ホーム画面に置く
         </button>
       </nav>
-      <button id="homeMaster" type="button" aria-pressed="false" disabled>
+      <button id="homeMaster" hidden type="button" aria-pressed="false" disabled>
         マスターモード
       </button>
     </main>
     <dialog id="tiers"><h2></h2>
 <button data-tier="0">ノーマル<small></small></button><button data-tier="1">ハード<small></small></button><button data-tier="2">修羅<small></small></button>
-<form method="dialog"><button>ホームに戻る</button></form></dialog>
+<form method="dialog"><button>ホーム</button></form></dialog>
 <div id="identity"><button id="editMe" aria-label="プロフィールを編集"><img id="avatar" alt=""><span id="nick"></span></button></div>
 <dialog id="profileEdit"><h2>プロフィール</h2><label><img id="pic" alt=""><input type="file" accept="image/*" id="upload" hidden>画像を選ぶ</label><button id="defaultPic">元に戻す</button>
 <div class="nameOptions" id="profileNames"></div><input type="text" maxlength="8" id="displayName" placeholder="プレイヤー" aria-label="名前"><p>この端末だけに保存します</p><button id="saveMe">保存</button><form method="dialog"><button>閉じる</button></form></dialog>
@@ -152,7 +152,7 @@
     </div>
     <dialog id="targetDialog"><header><strong>斬る物を選ぶ</strong><button id="targetClose">閉じる</button></header><div id="targetList"></div></dialog>
     <div id="end" hidden>
-      <button id="retryGear" hidden>刃物を変える</button><button id="retryTarget" hidden>斬る物を変える</button>
+      <button id="retryGear" hidden>武器を変える</button><button id="retryTarget" hidden>斬る物を変える</button>
       <button id="again">もう一回ズバる</button><button id="send">共有</button
       ><button id="er">順位</button><button id="em">ホーム</button>
     </div>
@@ -168,7 +168,7 @@
     <output id="toast" hidden></output>
     <dialog id="armory">
       <button id="gearClose" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <h2>刃物を選ぶ</h2>
+      <h2>武器を選ぶ</h2>
       <div id="weaponRack" class="rack">
         <div id="weapons" class="reel"></div>
       </div>
@@ -184,7 +184,7 @@
     <script src="./core.js"></script>
     <script src="./art.js"></script>
     <script src="./sprites.js"></script>
-    <script src="arcade.js"></script><script src="playstats.js"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script src="./sound.js"></script>
+    <script src="arcade.js"></script><script src="playstats.js"></script><script src="records.js"></script><link rel="stylesheet" href="screens.css"><script src="screens.js"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script src="./sound.js"></script>
     <script src="./feedback.js"></script>
     <script src="./gallery.js"></script>
     <script src="./matter.js"></script>

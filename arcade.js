@@ -9,7 +9,7 @@ const arcade=(()=>{
  const sliceKeys=["kirihodai-v1-rec","kirihodai-v1-hard","zubaban-shura"];
  let level=0,photo="",player=get("zubaban-profile",{});
  const record=(id,i)=>id==="dash"?get(dashKeys[i],0):Math.max(get(sliceKeys[i],{}).n||0,i===0?+get("kirihodai-v1-best",0):0);
- function masterEnabled(){try{return previewLocal.getItem("kirihodai.master")==="on"}catch{return false}}
+ function masterEnabled(){try{return new URLSearchParams(location.search).get("dev")==="1"&&previewLocal.getItem("kirihodai.master")==="on"}catch{return false}}
  const can=(id,i)=>(el("dashShare")?masterEnabled():gear.all)||i===0||record(id,i-1)>=gates[id][i];
  if(el("dashShare")){
    try{const n=Number(previewSession.getItem("runTier"));if([1,2].includes(n)&&can("dash",n))level=n}catch{}
@@ -74,10 +74,7 @@ const arcade=(()=>{
    };
    el("defaultPic").onclick=()=>{photo="";el("pic").src="./192.png"};
    el("saveMe").onclick=()=>{player={name:el("displayName").value.trim(),photo};remember(player.name);save("zubaban-profile",player);draw();form.close()};
-   const url=encodeURIComponent(new URL("./",location.href).href);
-   for(const [name,link] of [["LINE","https://social-plugins.line.me/lineit/share?url="],["X","https://twitter.com/intent/tweet?text=ズバババーン&url="],["Facebook","https://www.facebook.com/sharer/sharer.php?u="]]){
-     const a=document.createElement("a");a.textContent=name;a.href=link+url;a.target="_blank";a.rel="noopener noreferrer";nav.append(a)
-   }
+
  }
  function win(show,v){
    document.body.classList.toggle("triumph",show);
@@ -95,6 +92,10 @@ const arcade=(()=>{
      el("caption87").textContent="指定斬り　・　命中";
      el("detail87").textContent=X.place===1?"自己新記録":"水色の帯を狙って一太刀"
    }
+   if(el("medal")){
+     el("detail87").textContent=ledger.difference()+"　・　"+pathA.reward;
+     el("send").hidden=false
+   }
    if(matchMedia("(prefers-reduced-motion: reduce)").matches||el("snow"))return;
    const snow=document.createElement("div");snow.id="snow";snow.setAttribute("aria-hidden","true");
    for(let i=0;i<32;i++){
@@ -102,5 +103,5 @@ const arcade=(()=>{
    }
    document.body.append(snow)
  }
- return {setup,rename,choose,win,get tier(){return level},get name(){return names[level]},get dashKey(){return dashKeys[level]},get profile(){return player.name||""},get sliceKey(){return sliceKeys[level]},get hardRecord(){return get(sliceKeys[level],{n:0,c:0,g:0})}}
+ return {resetTier(){level=0},setup,rename,choose,win,get tier(){return level},get name(){return names[level]},get dashKey(){return dashKeys[level]},get profile(){return player.name||""},get sliceKey(){return sliceKeys[level]},get hardRecord(){return get(sliceKeys[level],{n:0,c:0,g:0})}}
 })();

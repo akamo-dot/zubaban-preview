@@ -1,0 +1,125 @@
+"use strict";
+const ledger=(()=>{
+ const key="zubaban.records.2",tiers=["ノーマル","ハード","修羅"],slice=["normal","hard","shura"],dash=["dash","dash1","dash2"];
+ const names={setsuna:"刹那",sen:"千切り",spot:"指定斬り"},targets=["仕事机","巻藁","大根","きゅうり","リビング","食器棚","美術館","バルーン"];
+ const unit=k=>dash.includes(k)?"m":slice.includes(k)?"斬":k==="sen"?"点":"本";
+ const read=(k,d)=>playStats.read(k,d),save=()=>{try{previewLocal.setItem(key,JSON.stringify(data))}catch{}};
+ const row=k=>data.rows[k]??={plays:0,cuts:0};
+ let data=read(key,null),run,seq=0,last;
+ const alias=t=>t==="テレビ台"?"リビング":t;
+ if(!data){
+   data={rows:{},total:0};
+   try{for(const k of Object.keys(previewLocal))if(k.startsWith(playStats.prefix)){
+     for(const [id,[plays,,cuts]] of Object.entries(read(k,{}))){
+       if(!/^[mt]\//.test(id))continue;
+       const t=id.startsWith("t/"),m=alias(id.slice(2));
+       if(!t)data.total+=cuts;
+       if(!t&&["dash","hard"].includes(m)){data[m+"History"]=(data[m+"History"]||0)+plays;continue}
+       const r=row(m);r.plays+=plays;r.cuts+=cuts;
+     }
+   }}catch{}
+   save()
+ }
+ function best(k){
+   let r=row(k),v=r.best??null;
+   const old=read("kirihodai-v1-rank",{})[k]?.[0]?.v;
+   const i=slice.indexOf(k),j=dash.indexOf(k);
+   if(i>=0){
+     const a=read(["kirihodai-v1-rec","kirihodai-v1-hard","zubaban-shura"][i],{});
+     r.combo=Math.max(r.combo||0,a.c||0);v=Math.max(v,a.n||0,i?0:read("kirihodai-v1-best",0),old||0)||v
+   }else if(j>=0)v=Math.max(v,read(["zubaban-dash-city-best","zubaban-dash-hard","zubaban-dash-shura"][j],0))||v;
+   else if(old>0)v=v==null?old:k==="setsuna"?Math.min(old,v):Math.max(old,v);
+   return v
+ }
+ const format=(k,v)=>v==null?"－":v===false?"失敗":k==="setsuna"?(v/1000).toFixed(3)+"秒":v+unit(k);
+ const place=m=>["住宅街","商店街","工事中","駅前","妖怪街・宵の辻","妖怪街・傘小路","妖怪街・百鬼通り","妖怪街・鬼火横丁","台所","学校","オフィス","宇宙","スーパー","虹の国","ゲームセンター","走破"][[125,250,375,500,625,750,875,1000,1700,2300,2900,3500,4100,4700,5000,Infinity].findIndex(n=>m<n)];
+ function begin(m,weapon,target,sample){
+   leave();
+   const k=m==="practice"?alias(target):m==="dash"?dash[arcade.tier]:m==="hard"?slice[arcade.tier]:m;
+   run={m,k,weapon,sample,base:best(k),cuts:0,pops:0};last=null
+ }
+ function end(v,combo=0){
+   if(!run||run.done)return;
+   const {k,m,weapon,cuts,pops,base}=run;
+   run.done=true;data=read(key,data);best(k);const r=row(k);
+   if(!run.revived)r.plays++;
+   data.total+=cuts-(run.saved||0);r.cuts+=cuts-(run.saved||0);run.saved=cuts||0;
+   if(m==="practice"){
+     if(k==="バルーン")r.pops=(r.pops||0)+pops;
+     return save()
+   }
+   r.last=v;r.combo=Math.max(r.combo||0,combo);if(weapon)r.weapons=[...new Set([...(r.weapons||[]),weapon])];
+   const fresh=v!==false&&v>0&&(base==null||(k==="setsuna"?v<base:v>base));
+   if(fresh)r.fresh=true;
+   if(v!==false)r.best=fresh?v:base??v;
+   if(dash.includes(k)||slice.includes(k))data[m==="dash"?"runLast":"sliceLast"]=k;
+   if(dash.includes(k)){
+     const list=r.scores??=[];
+     if(run.revived)list.shift();
+     list.unshift(v);r.scores=list.slice(0,100)
+   }
+   last={k,v,base,fresh};save()
+ }
+ function leave(){
+   if(run&&!run.done&&(run.cuts||run.pops||run.revived))end(...(run.sample?.()||[0]));
+   run=null
+ }
+ function stat(t){const r=row(alias(t));return (t==="バルーン"?(r.pops??(r.plays?"－":0))+"個":r.cuts+"太刀")+"・"+r.plays+"回"}
+ function home(consume=false){
+   if(!document.querySelector("#maki small"))return;
+   data=read(key,data);
+   function write(id,str,ks){
+     const el=document.querySelector("#"+id+" small");if(!el||el.parentElement.classList.contains("sealed"))return;
+     el.innerHTML=str; if(consume)for(const k of ks)row(k).fresh=false
+   }
+   const tag=k=>row(k).fresh?"<i>NEW</i>":"";
+   for(const [id,ks,k] of [["runCity",dash,data.runLast],["m0",slice,data.sliceLast]]){
+     const line=ks.map((t,i)=>"<em>"+tiers[i]+tag(t)+"<b>"+format(t,best(t))+"</b></em>").join("");
+     write(id,line+"<u>"+(k?"前回 "+tiers[ks.indexOf(k)]+" "+format(k,row(k).last)+(ks===dash?"・"+place(row(k).last):""):ks.every(t=>best(t)==null)?"まだ記録なし":"")+"</u>",ks)
+   }
+   for(const [i,k] of Object.keys(names).entries()){
+     const r=row(k),v=best(k);
+     write("m"+(i+2),v==null&&!r.plays?"まだ記録なし":(k==="setsuna"?"最速 ":"最高 ")+format(k,v)+tag(k)+" ・ "+r.plays+"回"+(r.last==null?"":"<br>前回 "+format(k,r.last)),[k])
+   }
+   const all=Object.keys(data.rows).filter(k=>!["practice",...slice,...dash,...Object.keys(names),"point"].includes(k));
+   const top=all.sort((a,b)=>row(b).cuts-row(a).cuts)[0];
+   const total=all.reduce((s,t)=>s+row(t).cuts,0);
+   write("maki",total?"合計 "+total.toLocaleString()+"太刀<br>"+(targets.includes(top)?top:"その他")+" "+row(top).cuts+"太刀":"まだ記録なし",[]);
+   if(consume)save()
+ }
+ function details(){
+   data=read(key,data);
+   let h="<small>全モードの合計</small><strong>"+data.total.toLocaleString()+"太刀</strong>";
+   for(const [name,ks,history] of [["疾走",dash,data.dashHistory],["斬り放題",slice,data.hardHistory],["時間・精度",Object.keys(names)]]){
+     h+="<h3>"+name+"</h3>";
+     ks.forEach((k,i)=>{
+       const b=best(k),r=row(k);
+       h+="<section><b>"+(names[k]||tiers[i])+"</b>　"+format(k,b)+"　"+r.plays+"回";
+       const extra=[r.last==null?"":"前回 "+format(k,r.last),ks===dash&&b!=null?place(b):"",r.combo?r.combo+"連斬":"",ks===slice?r.weapons?.join("、"):""].filter(Boolean);
+       if(extra.length)h+="<small>"+extra.join(" ・ ")+"</small>";
+       h+="</section>"
+     });
+     if(history)h+="<small>難易度不明の過去分 "+history+"回</small>"
+   }
+   h+="<h3>試し斬り</h3>"+targets.map(t=>"<section>"+t+"　"+stat(t)+"</section>").join("");
+   return h
+ }
+ addEventListener("pagehide",leave);
+ addEventListener("pointerdown",()=>seq++,true);
+ function dashRank(){
+   const r=row(dash[arcade.tier]);
+   return "<h3>疾走 ・ "+arcade.name+"　端末内順位</h3>"+[...(r.scores||[])].sort((a,b)=>b-a).slice(0,10).map((n,i)=>"<section>"+(i+1)+"位　"+n+"m　"+place(n)+"</section>").join("")
+ }
+ function difference(){
+   if(!last)return "";
+   const {v,base,k,fresh}=last;
+   if(v===false)return base?"自己最速 "+format(k,base):"記録なし";
+   if(base==null)return v?"初記録":"記録なし";
+   if(base===v)return "自己最高タイ";
+   return (fresh?"自己新記録　":"自己最高まで ")+format(k,Math.abs(v-base))+(fresh?"更新":"")
+ }
+ return {dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
+ cut(){if(run&&!run.done&&run.seq!==seq){run.cuts++;run.seq=seq}},
+ next(){seq++},pop(){if(run)run.pops++},revive(){if(run){run.done=false;run.revived=true}},
+ get dev(){return new URLSearchParams(location.search).get("dev")==="1"}}
+})();

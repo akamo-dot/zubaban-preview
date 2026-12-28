@@ -93,7 +93,7 @@ function ready() {
   say("構え", "指を離して待ち、「斬れ！」で斬る", 1.1);
 }
 function foul() {
-  mix.end(false);playStats.finish(true);
+  mix.end(false);ledger.end(false);playStats.finish(true);
   Z.phase = "foul";
   Z.t = 0;
   nz("lowpass", 500, 80, 1, 0.3, 0.9, 0, false, 0.003, true);
@@ -116,7 +116,7 @@ function duel(x, y, ts0) {
   }
   if (gear.id === "knife" && now) {
     q.ms = Math.max(1, Math.round(ts0 - q.shown));
-    q.phase = "cut";playStats.cut();
+    q.phase = "cut";ledger.next();ledger.cut();playStats.cut();
     q.t = 0;
     prick(q, x, y, x - (q.last?.[0] ?? x), y - (q.last?.[1] ?? y));
     say("", "");
@@ -149,7 +149,7 @@ function slice(a, b) {
     Z.in = null;
     return;
   }
-  Z.phase = "cut";playStats.cut();
+  Z.phase = "cut";ledger.next();ledger.cut();playStats.cut();
   Z.t = 0;
   stroke = null;
   say("", "");
@@ -170,7 +170,7 @@ function duelStep(dt) {
       say("", "");
     }
   } else if (q.phase === "go" && q.t > 4) {
-    q.phase = "foul";mix.end(false);playStats.finish(true);
+    q.phase = "foul";mix.end(false);ledger.end(false);playStats.finish(true);
     say("遅い！", "もう一度");
     brand.show();
     $("end").hidden = false;
@@ -524,7 +524,7 @@ function singleSenCut(a, b) {
     }
   }
   brand.hit(q.o.t);
-  q.lines.push(n);playStats.cut();pathA.record("practice");
+  q.lines.push(n);ledger.next();ledger.cut();playStats.cut();pathA.record("practice");
   if(mix.old)edgeSound(gear.id);
   else{
     const even=mix.chop();
@@ -703,7 +703,7 @@ function trialPt(x, y) {
       });
       kind = soft(q.o) ? 0 : 1;
       if (w <= 1) {
-        targetImpact(q.o);playStats.cut();
+        targetImpact(q.o);ledger.next();ledger.cut();playStats.cut();
         if(!mix.old)nz("bandpass",3900-2990*w,2370-1940*w,2+8*(1-w),.19,.76,.023);
         const c = { x: ax, y: ay, dx, dy };
         q.bits = chop(q.o, q.x, q.y, [c], false);
@@ -750,7 +750,7 @@ function closeTrial(v) {
     $("retryGear").hidden=true;
     $("retryTarget").hidden=mode!=="spot";
     $("again").textContent="もう一回ズバる";
-    $("em").textContent="ホームに戻る";
+    $("em").textContent="ホーム";
   }
 }
 function trialStep(dt) {

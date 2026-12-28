@@ -48,7 +48,7 @@ players = [
   ),
 ];
 function ending(v) {
-  playStats.finish(true);
+  ledger.end(v,maxc);playStats.finish(true);
   const prev=ranks[mode]?.[0]?.v;mix.end(v>0&&(["normal","hard"].includes(mode)?isNew.n:mode==="sen"?X.newBest:!prev||(mode==="setsuna"?v<prev:v>prev)));
   $("progress").hidden=true;
   say("","");brand.show();
