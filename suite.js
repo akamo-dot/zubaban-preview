@@ -479,7 +479,7 @@ function makeSuite(t,images,host){
  }
  let pieces,clock,phase,age,count,done,ken=host.ken,sword=host.effect,
    pid=null,last,trail,marks,stroke,seen,k,air,stamp,scored;
- const fx=practiceLight(g,2.55,arena);let fallTime=2,pending=0,realTime=0,velocity=0,lastMove=0;
+ const fx=practiceLight(g,2.55,arena);let ending=false,fallTime=2,pending=0,realTime=0,velocity=0,lastMove=0;
  const bind=(type,fn)=>bladeListener(cv,type,fn,{signal:host.signal});
  function resize(){
    const w=arena.clientWidth,h=arena.clientHeight;if(!w||!h)return;
@@ -490,20 +490,20 @@ function makeSuite(t,images,host){
  }
  function reset(){
    motes.length=charges.length=0;lastZap=-1;blades.beamOff();pid=null;fx.reset();fallTime=2;physics.reset();drops=[];pools=[];paper=[];burst=[];lastPour=blast=ignition=-1;crackle=0;pieces=original.slice();clock=age=count=air=0;
-   stamp=-1;done=new Set();marks=[];trail=[];phase="idle";
+   ending=false;stamp=-1;done=new Set();marks=[];trail=[];phase="idle";
    if(sky){
      pieces=[];colors=[];serial=popped=nextFloat=0;lastPop=-1;
      for(let i=0;i<16;i++)spawnBalloon(175+i*88)
    }
    end.hidden=true;host.startSwings();tally();
  }
- const stars=()=>""+"★".repeat(t.stars)+"☆".repeat(5-t.stars);
  function finish(){
    if(phase==="end")return;
-   pid=null;blades.beamOff();mix.flush();mix.setPhase("");phase="end";ledger.leave();playStats.finish(true);
+   if(pid!==null)lift();
+   if(phase==="beat"){ending=true;return}
+   ending=false;pid=null;blades.beamOff();mix.flush();mix.setPhase("");phase="end";ledger.leave();playStats.finish(true);
    end.querySelector("small").textContent=t.name+"　"+(sky?popped+" 個":matGame.swings+" 太刀");
    end.querySelector("h2").textContent="試し斬り";
-   end.querySelector("p").textContent=!sky&&done.has(0)?stars():"";
    end.hidden=false
  }
  function local(q,[x,y]){
@@ -931,7 +931,7 @@ function makeSuite(t,images,host){
  });
  bind("pointermove",move);for(const e of ["pointerup","pointercancel","lostpointercapture"])bind(e,lift);
  function step(dt){
-   if(phase==="end")return;
+   if(phase==="end"&&sky)return;
    const realStep=dt;realTime+=dt;age+=dt;
    if(sword==="beam"&&pid!==null&&(!ken||age<3)){
      velocity*=Math.exp(-dt*6);blades.move(true,velocity)
@@ -953,20 +953,21 @@ function makeSuite(t,images,host){
      for(const [a,b,key,only] of marks){if(sword==="claw")seen.clear();if(prior!==key){seen.clear();scored=false;prior=stroke=key}if(only==null)strike(a,b);else for(const q of pieces.slice())if(q.i===only)strike(a,b,q)}
      const falling=pieces.filter(q=>!before.has(q)&&q.gen);
      falling.forEach((q,i)=>q.wait=i*Math.min(.009,.055/falling.length));
-     host.release();tally();phase="release";age=0;marks=[]
+     host.release();tally();phase="release";age=0;marks=[];
+     if(ending)finish()
    }
 
 
 
-   if(mix.phase!=="beat"&&clock>=air&&!document.hidden&&!mute){
+   if(phase!=="end"&&mix.phase!=="beat"&&clock>=air&&!document.hidden&&!mute){
      air=clock+1.5;nz("bandpass",t.air,t.air*.88,1.8,2.1,mix.gain(mix.db.air)*.65,0,false,.51)
    }
-   if(sword==="shuriken")shuriken.step(dt,()=>pieces,(q,p)=>{
+   if(phase!=="end"&&sword==="shuriken")shuriken.step(dt,()=>pieces,(q,p)=>{
      const [x,y]=local(q,p);return !(q.wait>0)&&q.art.solid(x,y)&&inP(q.P,x,y)
    },(q,a,b,m)=>{
      seen=new Set();scored=!!m.practiceCounted;strike(a,b,q);return !pieces.includes(q)
    });
-   if(sword==="odachi"&&!frozen)odachi.linger(m=>{
+   if(phase!=="end"&&sword==="odachi"&&!frozen)odachi.linger(m=>{
      for(const q of pieces.slice()){
        if(q.gen||q.wait>0||(!sky&&!q.falling&&!q.body)||m.s.seen.has(q))continue;
        const line=odachi.contact(m,p=>{
@@ -1200,10 +1201,10 @@ function suitePhysics(id,t){
    return plane(q)
  }
 
- let rest=0,last=-1;
+ let rest=0,last=-1,changedLanes=0;
  engine.gravity.y=1.17;
  function reset(){
-   M.Composite.clear(world,false);M.Engine.clear(engine);bodies.clear();supports.clear();rest=0;last=-1;
+   M.Composite.clear(world,false);M.Engine.clear(engine);bodies.clear();supports.clear();changedLanes=0;rest=0;last=-1;
    function bar(x,y,w,h,mask=0x7fffffff){
      const b=M.Bodies.rectangle(x*k,y*k,w*k,h*k,{isStatic:true,friction:.72,collisionFilter:{category:floor,mask}});
      M.Composite.add(world,b);return b
@@ -1225,7 +1226,7 @@ function suitePhysics(id,t){
  }
  function remove(q){
    const b=bodies.get(q);
-   if(b){M.Composite.remove(world,b);bodies.delete(q)}
+   if(b){changedLanes|=b.collisionFilter.category;M.Composite.remove(world,b);bodies.delete(q)}
    if(!q.gen&&supports.has(q.i)){
      if(id==="tv"&&q.i===6){M.Composite.remove(world,supports.get("shelf"));supports.delete("shelf")}
      if(q.i===8&&id==="wedding"&&supports.has(7)){M.Composite.remove(world,supports.get(7));supports.delete(7)}
@@ -1301,6 +1302,12 @@ function suitePhysics(id,t){
      if(q.wait>0){q.wait-=dt;if(q.wait>0)continue}
      q.age+=dt;
      if(!bodies.has(q))add(q)
+   }
+   // A sleeping stack loses support when any of its lower pieces is cut or shattered.
+   // Wake only the affected depth layers, once per batch of cuts.
+   if(changedLanes){
+     for(const b of bodies.values())if(b.isSleeping&&(b.collisionFilter.mask&changedLanes))M.Sleeping.set(b,false);
+     changedLanes=0
    }
    rest+=Math.min(dt,.05);
    while(rest>=1/120){

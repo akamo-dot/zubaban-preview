@@ -1498,7 +1498,7 @@
     section: 100,
     lives: 3,
     immunity: 1.6,
-    reach: 16,
+    reach: 20,
     weaponReach:{shuriken:26},
     comboTime: 1.55,
     change: 400,
@@ -2342,36 +2342,16 @@
         return true;
     return false;
   };
+  function roadLine(x,y,width,scale){
+    const haze=g.createLinearGradient(0,y-9*scale,0,y+13*scale);
+    haze.addColorStop(0,"#ffd27600");haze.addColorStop(.45,"#ffb44969");haze.addColorStop(1,"#ff7e2300");
+    g.fillStyle=haze;g.fillRect(x,y-9*scale,width,22*scale);
+    g.fillStyle="#fff4c69c";g.fillRect(x,y-scale,width,2*scale)
+  }
   function drawReach(){
-    const range=reach(), [cx,y]=toS(0,0,range);
+    const range=reach(),[cx,y]=toS(0,0,range);
     const half=Math.min(W*.47,sc(range)*(course.era===3?3.13:3.75));
-    g.save();
-    const extended=range>rules.reach;
-    if(extended){
-      const [baseX,baseY]=toS(0,0,rules.reach);
-      const end=Math.min(W*.47,half*range/rules.reach);
-      g.fillStyle="#4eefff38";g.beginPath();g.moveTo(cx-half,y);
-      g.lineTo(cx+half,y);g.lineTo(baseX+end,baseY);g.lineTo(baseX-end,baseY);g.fill();
-      g.strokeStyle="#dcffffb0";g.lineWidth=1;g.setLineDash([4,4]);
-      g.beginPath();g.moveTo(baseX-end,baseY);g.lineTo(baseX+end,baseY);g.stroke();g.setLineDash([])
-    }
-    const glow=g.createLinearGradient(0,y-2,0,y+11);
-    glow.addColorStop(0,"#59edff55");glow.addColorStop(1,"#1ee2ff00");
-    g.fillStyle=glow;g.fillRect(cx-half,y,half*2,11);
-    g.beginPath();g.moveTo(cx-half,y);g.lineTo(cx+half,y);
-    g.strokeStyle="#063344a1";g.lineWidth=4;g.stroke();
-    g.strokeStyle="#94faff";g.lineWidth=1.7;g.stroke();
-    for(const side of [-1,1]){
-      const x=cx+side*half;
-      g.beginPath();g.moveTo(x-side*5,y-4);g.lineTo(x+side*2,y);g.lineTo(x-side*5,y+4);
-      g.stroke()
-    }
-    const text=(dist<40&&!extended?"射程 ":"")+range+"m"+(extended?"  +"+(range-rules.reach)+"m":"");
-    g.font="bold 12px sans-serif";g.textAlign="center";g.textBaseline="middle";
-    const w=g.measureText(text).width+14;
-    const x=Math.max(w/2+8,cx-half-w/2-6);
-    g.fillStyle="#052131de";g.beginPath();g.roundRect(x-w/2,y-10,w,20,6);g.fill();
-    g.fillStyle=extended?"#ffe09d":"#b5faff";g.fillText(text,x,y+.5);g.restore()
+    g.save();roadLine(cx-half,y,half*2,.72);g.restore()
   }
   const reach = () => rules.weaponReach[visualSword] ?? rules.reach;
   function pt(p) {
@@ -3139,8 +3119,7 @@
       drawReach();
       const y=H*rules.hitLine;
       g.save();g.translate(-sx,0);
-      const haze=g.createLinearGradient(0,y-9,0,y+13);haze.addColorStop(0,"#ffd27600");haze.addColorStop(.45,"#ffb44969");haze.addColorStop(1,"#ff7e2300");
-      g.fillStyle=haze;g.fillRect(0,y-9,W,22);g.fillStyle="#fff4c69c";g.fillRect(0,y-1,W,2);
+      roadLine(0,y,W,1);
       if(dist<40){g.font="bold 13px sans-serif";g.textAlign="center";g.fillStyle="#fff6d4";g.shadowBlur=5;g.shadowColor="#000";g.fillText("ここまでに斬る",W/2,y-10)}
       g.restore()
     }
