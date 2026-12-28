@@ -1,5 +1,4 @@
 "use strict";
-armOpening();
 $("snd").textContent=mute?"音 なし":"音 あり";
 function size() {
   const box = cv.getBoundingClientRect();

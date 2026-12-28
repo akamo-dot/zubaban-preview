@@ -130,53 +130,15 @@ function targetImpact(o){
   const id=o.t;
   const mat=({tv:"glass",dash_spacehat:"glass",dash_bell:"bell",dash_ronin:"armor",
     apple:"crisp",dragon:"scale",clock:"clock",camera:"camera",pumpkin:"hard"})[id]||o.photo?.sound;
-  const rate=({melon:.75,pine:1.15,burger:.77,bread:1.25,earth:.72,rock:1.1,
-    dash_copier:.71,dash_saucer:1.25,dash_kasa:.77,dash_oniLamp:1.25})[id]||1;
-  const pitch=rate*rnd(.97,1.03);
-  const burst=(freq,end,d,gain,delay=0,q=1.3)=>nz("bandpass",freq*pitch,end*pitch,q,d,gain,delay,false,.001);
-  const thump=(f,level)=>osc("sine",f*pitch,57,.14,level,.007);
-  if(!mix.old)return materialCut(mat,Math.max(o.w,o.h));
-  slash(6);
-  switch(mat){
-    case "glass":case "ceramic":
-      if(!recording("shatter",mat==="glass"?pitch:.72*pitch,.82))thickGlass(osc,nz,.6);
-      thump(255,.38*GLASS_GAIN);break;
-    case "clock":case "camera":case "armor":case "metal":case "bell":
-      thump(198,.44);
-      for(const [i,f] of [1,1.49,2.73,4.14].entries()){
-        const hz=({clock:1210,camera:875,armor:542,bell:1085}[mat]||721)*pitch*f;
-        osc("sine",hz,hz*.98,mat==="bell"?.77:.29,.22/(1+i*.54),.01+i*.002,true);
-      }
-      burst(5200,690,.11,.65);
-      if(mat==="camera"||mat==="clock")for(let i=1;i<4;i++)burst(1800+i*850,890,.05,.52,.043*i);
-      break;
-    case "stone":case "hard":
-      thump(155,.55);nz("lowpass",940,96,1,.28,.87,0,false,.002,true);
-      for(let i=0;i<6;i++)burst(rnd(840,3100),236,.094,.54,i*.029);
-      break;
-    case "paper":case "cloth":
-      for(let i=0;i<6;i++)burst(7100-i*550,1700,.072,mat==="paper"?.5:.28,i*.016,.78);
-      break;
-    case "wood":case "hollow":
-      burst(1700,285,.13,.84);burst(3300,680,.065,.68,.035);
-      osc("triangle",mat==="hollow"?366:229,124,.18,.34);break;
-    case "wet":case "scale":case "crisp":
-      thump(225,.39);
-      if(mat!=="wet")for(let i=0;i<4;i++)burst(3400+i*600,830,.065,.62,.016*i);
-      for(let i=0;i<6;i++)osc("sine",rnd(190,480)*pitch,rnd(540,1150)*pitch,.052,.13,.021*i);
-      break;
-    default:
-      nz("lowpass",1260*pitch,100,.9,.18,.74);burst(2300,240,.21,.49,.02,.7);
-      thump(143,.33);
-  }
+  return materialCut(mat,Math.max(o.w,o.h),0,true);
 }
 let lastTexture=-1;
-function materialCut(mat,size=145,chain=0){
+function materialCut(mat,size=145,chain=0,textureOnly=false){
   const large=size>=260, rate=(large?.9:size<105?1.1:1)*(1+Math.min(chain||0,90)*.0016);
-  if(!recording(large?"heavy":"edge",rate,large?1:.67))nz("highpass",4200,750,.74,.09,.39);
+  if(!textureOnly&&!recording(large?"heavy":"edge",rate,large?1:.67))nz("highpass",4200,750,.74,.09,.39);
   if(ac.currentTime-lastTexture<.035)return;
   lastTexture=ac.currentTime;
-  const at=.016,v=large?1.1:.84,d=(large?.22:size<105?.084:.14);
+  const at=.016,v=textureOnly?.29:large?1.1:.84,d=(large?.22:size<105?.084:.14);
   const grit=(f,h,q=1,g=1,dt=0)=>nz("bandpass",f*rate,h*rate,q,d,g*v,at+dt,false,.001);
   switch(mat){
     case "ceramic":case "glass":case "porcelain":

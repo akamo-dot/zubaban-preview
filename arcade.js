@@ -77,6 +77,7 @@ const arcade=(()=>{
 
  }
  function win(show,v){
+   const meal=show&&!!el("medal")&&mode==="sen";document.body.classList.toggle("plate111",meal);
    document.body.classList.toggle("triumph",show);if(show)document.getElementById("hearts102")?.remove();resultPanel(show);
    if(!show){el("snow")?.remove();return}
    if(el("medal"))el("score87").textContent=v;
@@ -96,7 +97,7 @@ const arcade=(()=>{
      el("detail87").textContent=ledger.difference()+"\n"+(["normal","hard"].includes(mode)?catalog.reward("slice",ledger.last?.swings||0):pathA.reward);
      el("send").hidden=false
    }
-   if(matchMedia("(prefers-reduced-motion: reduce)").matches||el("snow"))return;
+   if(meal||matchMedia("(prefers-reduced-motion: reduce)").matches||el("snow"))return;
    const snow=document.createElement("div");snow.id="snow";snow.setAttribute("aria-hidden","true");
    for(let i=0;i<32;i++){
      const b=document.createElement("i");b.style.cssText="left:"+Math.random()*115+"%;animation-duration:"+(4+Math.random()*6)+"s;animation-delay:"+(-Math.random()*9)+"s";snow.append(b)

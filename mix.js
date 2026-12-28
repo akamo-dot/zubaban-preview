@@ -27,7 +27,7 @@ const mix=(()=>{
    manifest??=assets99.json("./public/audio/index.json").catch(()=>{manifest=null;return {}});
    return manifest.then(list=>Promise.all(keys.map(k=>{
      if(c!==ctx)return;
-     const name=current(k);
+     const name=k==="katana"?"edge":current(k);
      if(!loads.has(name)){
        const files=list[name]||[];
        const bank=[];banks.set(name,bank);
@@ -49,7 +49,7 @@ const mix=(()=>{
    })))
  }
  function preload(m){
-   return load(m==="home"?["edge","saya","shatter","crack"]:["edge","saya","draw","kamae","hit","crack","shatter","boom","heavy","zuba","pop",...(m==="practice"?["tv","speaker","car"]:[])])
+   load(["katana"]);return load(m==="home"?["edge","saya","shatter","crack"]:["edge","saya","draw","kamae","hit","crack","shatter","boom","heavy","zuba","pop",...(m==="practice"?["tv","speaker","car"]:[])])
  }
  function stop(v){
    try{v.node.disconnect();v.node.stop()}catch{}
@@ -81,15 +81,16 @@ const mix=(()=>{
    flush();if(wet){wet.gain.cancelScheduledValues(ctx.currentTime);wet.gain.setValueAtTime(0,ctx.currentTime);wet.gain.setTargetAtTime(amount,ctx.currentTime+.18,.03)}epoch++;mode=m;stage=id;phase="";result=false;lastChop=-1;spacing=0;
    arcadeMusic.shape();preload(m)
  }
- function play(key,rate=1,level=1,delay=0){
+ function play(key,rate=1,level=1,delay=0,fixed=false){
    if(!ctx||document.hidden)return false;
    if(phase==="wait")return true;
    if(old&&!["edge","saya","shatter","car","tv","speaker"].includes(key))return false;
    if(phase==="beat"&&key!=="saya")return true;
-   const name=current(key),bank=banks.get(name);
+   const name=fixed?key:current(key),bank=banks.get(name);
    if(!bank?.length)return false;
    const time=ctx.currentTime,cut=key==="edge"||key==="heavy";
    if(cut&&edge&&time-edge.t<.035&&voices.some(v=>v.node===edge.src)){
+     if(edge.fixed||fixed)return true;
      if(key==="heavy"&&edge.key!=="heavy")stop(voices.find(v=>v.node===edge.src));
      else{
        edge.src.playbackRate.setTargetAtTime(edge.rate*.92,time,.006);
@@ -103,13 +104,13 @@ const mix=(()=>{
    last.set(name,{t:time,item});
    const src=ctx.createBufferSource(),amp=ctx.createGain();
    src.buffer=item.buf;
-   rate*=.97+.06*Math.random();
+   if(!fixed)rate*=.97+.06*Math.random();
    src.playbackRate.value=rate;
    level*=gain(db[key]??0)*item.g*(phase==="cut"&&cut?.5:1);
    amp.gain.value=level;
    src.connect(amp).connect(out);
    track(src,["kamae","hit","saya","boom","zuba"].includes(key)?10:Math.max(.35,level),key,cut);
-   if(cut)edge={src,amp,key,rate,level,t:time};
+   if(cut)edge={fixed,src,amp,key,rate,level,t:time};
    if(["hit","heavy","boom"].includes(key))arcadeMusic.duck();
    if(key==="saya"&&phase==="beat"){
      amp.gain.setValueAtTime(level,time+.104);amp.gain.exponentialRampToValueAtTime(.0001,time+ring);
@@ -129,55 +130,26 @@ const mix=(()=>{
    if(p==="beat"||p==="wait")flush();
    arcadeMusic.shape()
  }
- let drum,verdict;
- function taiko(){
-   if(!ctx||document.hidden)return;
-   if(mode==="normal"||mode==="hard"){
-     // Short pickup, then a broad low drum with a much longer membrane decay.
-     const sr=ctx.sampleRate;
-     if(!verdict||verdict.sampleRate!==sr){
-       verdict=ctx.createBuffer(1,Math.ceil(sr*2.2),sr);
-       const wave=verdict.getChannelData(0);
-       for(const [at,gain,base,decay] of [[0,.48,99,15],[.205,1,62,2.65]]){
-         let wood=0;
-         for(let j=Math.round(at*sr);j<wave.length;j++){
-           const t=j/sr-at,phase=2*Math.PI*base*(t+.009*(1-Math.exp(-45*t)));
-           wood+=.22*(Math.random()*2-1-wood);
-           const body=.64*Math.sin(phase)+.43*Math.sin(phase*1.57)*Math.exp(-1.5*t)
-             +.31*Math.sin(phase*2.39)*Math.exp(-2.2*t)+.22*Math.sin(phase*3.28)*Math.exp(-4*t);
-           wave[j]+=gain*Math.min(1,t*800)*Math.exp(-decay*t)*(body+wood*1.24*Math.exp(-43*t)+.26*Math.sin(phase*5.6)*Math.exp(-22*t))
-         }
-       }
-       let peak=.001;for(const x of wave)peak=Math.max(peak,Math.abs(x));
-       for(let i=0;i<wave.length;i++)wave[i]*=.92/peak
-     }
-     const beat=ctx.createBufferSource();beat.buffer=verdict;beat.connect(out);
-     track(beat,10,"drum");arcadeMusic.duck();beat.start(ctx.currentTime+.065);return
-   }
-   // Two bachi strikes on one skin, with inharmonic body resonances.
-   if(!drum||drum.sampleRate!==ctx.sampleRate){
-     const sr=ctx.sampleRate;
-     drum=ctx.createBuffer(1,Math.floor(sr*1.52),sr);
-     const x=drum.getChannelData(0);
-     for(const [offset,amp,pitch] of [[0,.71,1.16],[.188,1,.95]]){
-       let last=0;
-       for(let j=0;j<x.length-offset*sr-1;j++){
-         const t=j/sr,u=6.283185*pitch*(t+.0085*(1-Math.exp(-t*48)));
-         const noise=(Math.random()*2-1);last+=(noise-last)*.29;
-         const v=.57*Math.sin(72*u)*Math.exp(-4.9*t)+.33*Math.sin(116*u)*Math.exp(-6*t)
-           +.24*Math.sin(159*u)*Math.exp(-7*t)+.19*Math.sin(228*u)*Math.exp(-9*t)
-           +.14*Math.sin(326*u)*Math.exp(-15*t)+last*.83*Math.exp(-38*t)+noise*.11*Math.exp(-117*t);
-         x[Math.floor(offset*sr)+j]+=v*amp*Math.min(1,t*1100)*.74
-       }
-     }
-   }
-   const node=ctx.createBufferSource();node.buffer=drum;node.playbackRate.value=.99+.02*Math.random();node.connect(out);track(node,10,"drum");arcadeMusic.duck();node.start()
+
+ // This is the only drum sample. Decode while the title animates, before a gesture.
+ let drum;
+ const drumReady=prime("taiko_dodon.mp3").then(async bytes=>{
+   if(!bytes)return;
+   const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+   drum=await new Offline(2,1,44100).decodeAudioData(bytes.slice(0))
+ }).catch(()=>{});
+ function dodon(){
+   if(!ctx||!drum||ctx.state!=="running"||document.hidden||!out.gain.value)return false;
+   const src=ctx.createBufferSource(),amp=ctx.createGain();
+   src.buffer=drum;amp.gain.value=.68;src.connect(amp).connect(out);
+   track(src,10,"dodon");arcadeMusic.duck(drum.duration);src.start();return true
  }
- function end(best){
+ function end(best,failed=false){
    if(result)return;
-   if(mode==="normal"||mode==="hard"){flush();epoch++}
-   result=true;setPhase("");arcadeMusic.shape();arcadeMusic.result();
-   if(["setsuna","sen","spot","normal","hard","dash"].includes(mode))taiko();else if(best)start("zuba")
+   flush();epoch++;result=true;setPhase("");arcadeMusic.shape();arcadeMusic.result();
+   if(!failed&&["setsuna","sen","spot","normal","hard","dash"].includes(mode)){
+     if(!dodon()&&!drum){const token=epoch;drumReady.then(()=>{if(result&&token===epoch)dodon()})}
+   }
  }
  function chop(){
    const now=ctx.currentTime,dt=now-lastChop;
@@ -187,7 +159,7 @@ const mix=(()=>{
  function title(){if(!boot&&ctx&&mode==="home"){boot=true;start("zuba")}}
  addEventListener("pagehide",flush);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
- return {reverb(v){wet=v;amount=v.gain.value},play,attach,track,enter,start,title,end,setPhase,flush,chop,db,gain,
+ return {dodon,drumReady,primeEdge:()=>load(['katana']),reverb(v){wet=v;amount=v.gain.value},play,attach,track,enter,start,title,end,setPhase,flush,chop,db,gain,
    get beat(){return old?silence:ring+silence},get synth(){return gain(synthDb[mode]||0)*(phase==="cut"?.5:1)},get old(){return old},get phase(){return phase},get mode(){return mode},
    get count(){return voices.length},get cuts(){return voices.filter(v=>v.cut).length},
    get music(){return result?gain(db.music-3):phase||stage.startsWith("suite_")?0:gain(db.music+(trim[mode]||0))},

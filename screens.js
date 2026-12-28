@@ -89,6 +89,17 @@ function resultPanel(show){
  panel.append(nav);
  for(const k of dash?['dashShare','dashRank96','home']:['send','er','em'])move(k,nav);
  box.restore=()=>{back.forEach(fn=>fn());box.remove()};
+
+ if(ledger.last?.fresh)box.classList.add("new111");
+ if(!dash&&mode==="sen"){
+   box.classList.add("meal111");
+   const c=document.createElement("canvas");c.width=800;c.height=640;box.prepend(c);
+   const ctx=c.getContext("2d");ctx.scale(2,2);serveCabbage(X,ctx,true);
+   // Crop the transparent headroom to centre the visible plate and panel as one unit.
+   const portion=X.lines.length?Math.min(1,.14+.86*Math.log1p(X.lines.length/4)/Math.log1p(35)):0;
+   const h=Math.min(640,Math.ceil(2*(122+234*portion)));
+   const pixels=ctx.getImageData(0,640-h,800,h);c.height=h;ctx.putImageData(pixels,0,0)
+ }
  document.body.append(box);
  });
 }

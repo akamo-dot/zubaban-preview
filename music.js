@@ -25,7 +25,7 @@ const arcadeMusic=(()=>{
    p.cancelScheduledValues(now);p.setValueAtTime(p.value,now);p.linearRampToValueAtTime(to,now+duration)
  }
  function sync(){
-   if(document.getElementById("firstCut")||!ctx||!wanted||!visible||paused||pending===wanted||live?.key===wanted)return;
+   if((typeof daily!=="undefined"&&daily.active&&document.getElementById("intro")&&!document.getElementById("intro").hidden)||!ctx||!wanted||!visible||paused||pending===wanted||live?.key===wanted)return;
    const key=pending=wanted,context=ctx;
    decode(key).then(buf=>{
      if(ctx!==context||pending!==key)return;
@@ -50,13 +50,14 @@ const arcadeMusic=(()=>{
    if(!mix.music){balance.gain.cancelScheduledValues(ctx.currentTime);balance.gain.value=0}
    else fade(balance,mix.music,.05)
  }
- function duck(){
+ function duck(duration=0){
    if(!ctx)return;
    const p=duckBus.gain,t=ctx.currentTime;
-   p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(.32,t+.008);p.setValueAtTime(.32,t+.27);p.linearRampToValueAtTime(1,t+.4)
+   p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(.32,t+.008);p.setValueAtTime(.32,t+(duration||.27));p.linearRampToValueAtTime(1,t+(duration?duration+.22:.4))
  }
  function danger(on){if(low)low.frequency.setTargetAtTime(on?1700:20000,ctx.currentTime,.055)}
  function play(key){
+   if(duckBus)fade(duckBus,1,.12);
    if(mix.finished||key!==mix.mode||mix.stage||mix.phase)mix.enter(key);
    if(live&&key!==live.key){live.source.stop();live=null}
    danger(false);shape();
@@ -90,13 +91,12 @@ const arcadeMusic=(()=>{
  function home(){
    const menu=document.getElementById("menu");
    wanted="home";
-   function unlock(){
-     if(document.getElementById("firstCut")||menu.hidden||document.hidden)return;
-     audio();
+   function unlock(e){
+     if(daily.active||menu.hidden||document.hidden||e.target===document.getElementById("intro"))return;
+     daily.homeInput(e);
      if(ctx){decode("slash");sync()}
    }
-   unlock();
-   for(const event of ["pointerdown","touchstart","touchend","keydown","click"])
+   for(const event of ["pointerup","touchend","keydown","click"])
      document.addEventListener(event,unlock,{capture:true,passive:true});
    let pressed,time=-1;
    function effect(e){
@@ -107,7 +107,7 @@ const arcadeMusic=(()=>{
      if(e.type==="click"&&button===pressed&&now-time<900){pressed=null;return}
      pressed=button;time=now;
      audio();
-     if(!mute&&button.id!=="snd")slash();
+     if(!mute&&!daily.suppress&&button.id!=="snd")slash();
      if(!button.animate)return;
      const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
      button.animate(reduced?[{filter:"brightness(1.28)"},{filter:"brightness(1)"}]:
@@ -116,6 +116,6 @@ const arcadeMusic=(()=>{
    }
    for(const event of ["pointerdown","click"])document.addEventListener(event,effect,true)
  }
- return {result(){wanted="home";paused=false;danger(false);if(bus)fade(bus,visible?1:0,.16);sync()},attach,shape,duck,danger,play,home,pause,prepare(key){if(levels[key])fetchTrack(key)},get current(){return live?.key}}
+ return {wake:sync,result(){wanted="home";paused=false;danger(false);if(bus)fade(bus,visible?1:0,.16);sync()},attach,shape,duck,danger,play,home,pause,prepare(key){if(levels[key])fetchTrack(key)},get current(){return live?.key}}
 })();
 

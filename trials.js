@@ -93,7 +93,7 @@ function ready() {
   document.body.classList.add("draw102");say("構え", "指を離して待ち、「斬れ！」で斬る", 1.1);
 }
 function foul() {
-  mix.end(false);ledger.end(false);playStats.finish(true);
+  mix.end(false,true);ledger.end(false);playStats.finish(true);
   Z.phase = "foul";
   Z.t = 0;
   nz("lowpass", 500, 80, 1, 0.3, 0.9, 0, false, 0.003, true);
@@ -170,8 +170,8 @@ function duelStep(dt) {
       say("", "");
     }
   } else if (q.phase === "go" && q.t > 4) {
-    q.phase = "foul";mix.end(false);ledger.end(false);playStats.finish(true);
-    say("遅い！", "もう一度");
+    q.phase = "foul";mix.end(false,true);ledger.end(false);playStats.finish(true);
+    nz("lowpass",500,80,1,.3,.9,0,false,.003,true);say("遅い！", "もう一度");
     brand.show();
     $("end").hidden = false;
     $("send").hidden = true;arcade.win(true,"時間切れ");
@@ -703,7 +703,7 @@ function trialPt(x, y) {
       });
       kind = soft(q.o) ? 0 : 1;
       if (w <= 1) {
-        targetImpact(q.o);ledger.next();ledger.cut();playStats.cut();
+        practiceHit("katana",q.o.photo?.sound);targetImpact(q.o);ledger.next();ledger.cut();playStats.cut();
         if(!mix.old)nz("bandpass",3900-2990*w,2370-1940*w,2+8*(1-w),.19,.76,.023);
         const c = { x: ax, y: ay, dx, dy };
         q.bits = chop(q.o, q.x, q.y, [c], false);
@@ -765,7 +765,7 @@ function trialStep(dt) {
       q.phase = "spread";
       q.t = 0;
       scrape(0.5);
-    } else if (q.phase === "spread" && q.t > 1.1 && !q.done)
+    } else if (q.phase === "spread" && q.t >= 2 && !q.done)
       closeTrial(q.total);
     return;
   }
@@ -805,20 +805,21 @@ try {
 function preparePlate() {if(!senBoard.src)senBoard.src="./public/art/board.webp";
   if (!senPlate.src) senPlate.src = "./public/art/sen_plate.webp";
 }
-function serveCabbage(q) {
+function serveCabbage(q,context,finished=false) {
+  const g=context;
   const n = q.lines.length,
-    u = clamp(q.t / 0.94, 0, 1),
+    u = finished?1:clamp(q.t / 2, 0, 1),
     progress = 1 - (1 - u) ** 2;
-  const cx = W / 2,
+  const cx = finished?200:W / 2,
     top = 205,
     bottom = H - (vh < 510 ? 163 : 230) / S;
-  const radius = Math.min(W * 0.46, 204, Math.max(97, (bottom - top) / 1.59));
+  const radius = finished?194:Math.min(W * 0.46, 204, Math.max(97, (bottom - top) / 1.59));
   const portion = n
     ? Math.min(1,0.14 + (0.86 * Math.log1p(n / 4)) / Math.log1p(140 / 4))
     : 0;
   const width = radius * 2,
     pile = width * 0.89 * portion * Math.sqrt(progress);
-  const base = top + Math.max(0, bottom - top) * 0.54 + pile * 0.21;
+  const base = finished?245:top + Math.max(0, bottom - top) * 0.54 + pile * 0.21;
   const ready = senPlate.naturalWidth > 0;
   const sprite = (start, h, x, y, w) =>
     g.drawImage(
@@ -888,9 +889,10 @@ function serveCabbage(q) {
     }
   }
   g.restore();
+  if(finished)return;
   const count = Math.round(n * progress);
   lab(count + "回", cx - 83, 109, "800 45px " + F2, "#fff5df", 6);
-  lab(q.total + "点", cx + 83, 109, "800 42px " + F2, "#ffd55d", 6);
+  lab("盛り付け中", cx + 83, 109, "800 24px " + F2, "#ffd55d", 6);
   lab(
     (q.newBest ? "自己新記録　" : "自己ベスト ") +
       Math.max(count, q.previous) +
@@ -992,7 +994,7 @@ function drawTrial() {
         lab(q.lines.length + "回", W / 2, 104, "44" + F1);
       }
     } else {
-      serveCabbage(q);
+      if(!q.done)serveCabbage(q,g);
     }
     return;
   }

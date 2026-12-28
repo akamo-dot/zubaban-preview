@@ -125,6 +125,7 @@ function move(e) {
     pt(l[0] + ((x - l[0]) * i) / n, l[1] + ((y - l[1]) * i) / n);
 }
 cv.addEventListener("pointerdown", (e) => {
+  if(state==="trial"&&mode==="sen"&&!X.done&&["beat","spread"].includes(X.phase)){X.phase="spread";X.t=2;closeTrial(X.total);return}
   if (inp.on) return;
   audio();
   inp.on = true;

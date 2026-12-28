@@ -361,9 +361,15 @@ function practiceHit(id,material){
    osc("triangle",282,88,.078,.46,.012);
    nz("bandpass",650,210,2,.064,.78,.013)
  }else{
-   nz("highpass",3600,830,.72,.084,.39);
-   if(mix.old||!recording("edge",1.04,.83,.038))nz("bandpass",7300,1900,1,.137,.72,.038);
-   osc("sine",2480,1910,.16,.065,.045)
+   // v90 edge, at the blade contact. Keep transient and body on the same clock.
+   if(!mix.play("edge",1,.73,0,true))nz("bandpass",4800,710,1,.13,.62);
+   osc("sine",164,101,.139,.32);
+   osc("triangle",712,328,.105,.13);
+   const wet=["wet","crisp","soft","fruit","melon"].includes(material);
+   const hard=["device","metal","speaker","panel","glass","screen","pc","bell"].includes(material);
+   nz("bandpass",wet?1950:hard?3450:1120,wet?320:hard?1280:425,1.4,.118,.25,.008);
+   if(wet)nz("lowpass",1250,220,1,.103,.2,.024);
+   if(hard)osc("sine",1320,1130,.13,.067,.009)
  }
  return true
 }

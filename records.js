@@ -46,6 +46,7 @@ const ledger=(()=>{
    if(!run.revived)r.plays++;
    data.total+=cuts-(run.saved||0);r.cuts+=cuts-(run.saved||0);run.saved=cuts||0;
    if(m==="practice"){
+     if(cuts||pops)r.fresh=true;
      if(k==="バルーン")r.pops=(r.pops||0)+pops;
      return save()
    }
@@ -76,21 +77,25 @@ const ledger=(()=>{
    data=read(key,data);
    function write(id,str,ks){
      const el=document.querySelector("#"+id+" small");if(!el||el.parentElement.classList.contains("sealed"))return;
-     el.innerHTML=str; if(consume)for(const k of ks)row(k).fresh=false
+     el.innerHTML=str;el.parentElement.classList.toggle("fresh111",ks.some(k=>row(k).fresh)); if(consume)for(const k of ks)row(k).fresh=false
    }
-   const tag=k=>row(k).fresh?"<i>NEW</i>":"";
-   for(const [id,ks,k] of [["runCity",dash,data.runLast],["m0",slice,data.sliceLast]]){
-     const line=ks.map((t,i)=>"<em>"+tiers[i]+tag(t)+"<b>"+format(t,best(t))+"</b></em>").join("");
-     write(id,line+"<u>"+(k?"前回 "+tiers[ks.indexOf(k)]+" "+format(k,row(k).last)+(ks===dash?"・"+place(row(k).last):""):ks.every(t=>best(t)==null)?"まだ記録なし":"")+"</u>",ks)
+   const value=k=>{
+     const b=best(k);
+     return '<b class="'+(row(k).fresh?'gold111':'')+'">'+(b==null?'－':k==="setsuna"?format(k,b):b+'<sub>'+unit(k)+'</sub>')+'</b>'
+   };
+   for(const [id,ks] of [["runCity",dash],["m0",slice]]){
+     const none=ks.every(t=>best(t)==null);
+     write(id,ks.map((t,i)=>"<em>"+tiers[i]+value(t)+"</em>").join("")+(none?'<div style="grid-column:1/-1;margin-top:4px">まだ記録なし</div>':""),ks)
    }
    for(const [i,k] of Object.keys(names).entries()){
-     const r=row(k),v=best(k);
-     write("m"+(i+2),v==null&&!r.plays?"まだ記録なし":(k==="setsuna"?"最速 ":"最高 ")+format(k,v)+tag(k)+" ・ "+r.plays+"回"+(r.last==null?"":"<br>前回 "+format(k,r.last)),[k])
+     const r=row(k);
+     write("m"+(i+2),best(k)==null?"まだ記録なし":"<div>"+(k==="setsuna"?"最速 ":"最高 ")+value(k)+"</div><div>"+r.plays+"回</div>",[k])
    }
    const all=targets.filter(k=>data.rows[k]);
    const top=all.sort((a,b)=>row(b).cuts-row(a).cuts)[0];
    const total=all.reduce((s,t)=>s+row(t).cuts,0);
-   write("maki",total?"合計 "+total.toLocaleString()+"太刀<br>"+(targets.includes(top)?top:"その他")+" "+row(top).cuts+"太刀":"まだ記録なし",[]);
+   const gold=all.some(k=>row(k).fresh)?' class="gold111"':'';
+   write("maki",total?'<b'+gold+'>合計 '+total.toLocaleString()+'太刀</b><div>'+top+' '+row(top).cuts+'太刀</div>':"まだ記録なし",all);
    if(consume)save()
  }
  function details(){

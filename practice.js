@@ -272,7 +272,7 @@
       t: 0,
     };
     kind = 0;
-    edgeSound(gear.id);
+    if(!practiceHit(gear.id,"straw"))edgeSound(gear.id);
     if (U.wait) scrapeAt = 0.1;
     flash = calm ? 0 : 0.3;
     feedback.emit("cut", gear.id, Z[0]-A[0], Z[1]-A[1]);

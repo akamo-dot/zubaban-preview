@@ -14,7 +14,7 @@ function suiteStockFor(row,P,cell){
  return {kg,depth,grip,bounce,voice,cell,whole:area(P)}
 }
 const suiteWeight=q=>q.stock.kg*area(q.P)/q.stock.whole;
-function suiteFoley(q,land,speed=1){
+function suiteFoley(q,land,speed=1,weapon){
  const v=q.stock.voice,m=suiteWeight(q),weight=Math.log2(1+m);
  const rate=clamp(1.13-.072*weight,.65,1.17)*rnd(.96,1.04);
  const gain=land?Math.min(.58,speed*.055)*clamp(.48+weight*.18,.32,1.21):q.gen?.44:.82;
@@ -28,7 +28,7 @@ function suiteFoley(q,land,speed=1){
  case "panel":case "speaker":case "device":case "mic":
    if(!land&&recording(v==="panel"?"tv":"speaker",rate*(v==="device"?1.4:1),gain))break;
    noise(v==="panel"?1750:770,147,.18,.64);knock(124,.49);break;
- case "porcelain":if(!q.shard){if(!land)recording("edge",.94,.78);else knock(295,.4);break}
+ case "porcelain":if(!q.shard){if(!land){if(weapon==="katana"||weapon==="kitchen")recording("crack",.94,.48);else recording("edge",.94,.78)}else knock(295,.4);break}
  case "glass":case "bottle":case "pot":
    if(!land)recording("crack",rate);
    if(!recording("shatter",rate*(v==="glass"?1.13:v==="bottle"?.9:.72),gain*(land?.42:.9),land?0:.033))noise(4520,1630,.17,.29);
@@ -793,10 +793,10 @@ function makeSuite(t,images,host){
      if(clock-stamp>.056&&!q.balloon){
        stamp=clock;
        if(id==="garage"&&!q.i){
-         edgeSound(sword);nz("bandpass",1320,128,.85,.29,.54);
+         if(!practiceHit(sword,q.stock.voice))edgeSound(sword);nz("bandpass",1320,128,.85,.29,.54);
          nz("lowpass",430,76,.77,.38,.52,.03);
          recording("speaker",.69,.41)
-       }else{edgeSound(sword);suiteFoley(q,false)}
+       }else{if(!practiceHit(sword,q.stock.voice))edgeSound(sword);suiteFoley(q,false,1,sword)}
        if(sword==="beam")blades.sizzle(.25,.22);
      }
      hit=true
@@ -821,7 +821,7 @@ function makeSuite(t,images,host){
          group.add(q);
          fx.mark(worldPoint(q,h.ends[0]),worldPoint(q,h.ends.at(-1)),sword==="beam");
          if(!stroke.sounded){
-           if(!q.balloon)edgeSound(sword);
+           if(!q.balloon)if(!practiceHit(sword,q.stock.voice))edgeSound(sword);
            stroke.sounded=true;
            feedback.emit("cut",sword,b[0]-a[0],b[1]-a[1]);
            tally(count+(++pending))
@@ -835,6 +835,8 @@ function makeSuite(t,images,host){
  function point(e){return canvasPoint(cv,e,k)}
  function move(e){
    if(pid!==e.pointerId||phase!=="cut"||(ken&&age>=3))return;
+   if(tap&&hyp(e.clientX-tap.x,e.clientY-tap.y)<9)return;
+   tap=null;
    const z=point(e),dx=z[0]-last[0],dy=z[1]-last[1],len=hyp(dx,dy);
    if(len<5)return;
    if(sword==="beam"){
@@ -845,15 +847,30 @@ function makeSuite(t,images,host){
    if(stroke.ax===undefined){stroke.ax=dx/len;stroke.ay=dy/len}
    stroke.dx=dx;stroke.dy=dy;sweep(last,z);last=z
  }
+ let tap;
  function lift(e){
    if(pid===null||e&&pid!==e.pointerId)return;
-   if(e&&e.type==="pointerup")move(e);
+   if(e?.type==="pointerup"&&sky&&tap&&hyp(e.clientX-tap.x,e.clientY-tap.y)<9){
+     const q=tap.target;
+     if(q&&pieces.includes(q)){
+       pieces.splice(pieces.indexOf(q),1);pop(q,{nx:0,ny:1});ledger.pop();popped++;tally(++count);
+       host.noteSwing(last,last);feedback.emit("cut",sword,1,0)
+     }
+     mix.setPhase("");
+   }else if(e?.type==="pointerup")move(e);
+   tap=null;
    pid=null;blades.beamOff();age=0;
    if(ken&&marks.length){phase="beat";feedback.emit("lift",sword);blades.sheathe()}else phase="idle"
  }
  bind("pointerdown",e=>{
    if(phase!=="idle"||pathA.freeze)return;
    audio();cv.setPointerCapture(e.pointerId);pid=e.pointerId;last=point(e);age=0;phase="cut";
+   if(sky){
+     const target=pieces.slice().sort((a,b)=>a.art.w-b.art.w).reverse().find(q=>{
+       const [x,y]=local(q,last);return y<q.art.top+q.art.h*.945&&q.art.solid(x,y)
+     });
+     tap={target,x:e.clientX,y:e.clientY}
+   }
    if(ken)feedback.emit("touch",sword);
    host.beginSwing();pending=0;seen=new Set();scored=false;stroke={};marks=[];
    if(sword==="beam"){velocity=0;lastMove=performance.now();blades.beamOn();blades.move(true,0)}else if(ken)blades.ready()
