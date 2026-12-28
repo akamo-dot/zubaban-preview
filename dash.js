@@ -1488,7 +1488,7 @@
   // Course balance. Distances in metres, times in seconds. Each schedule
   // entry is [activation, encounter station, targets with x and depth offsets].
   const rules = {
-    gates:dashRoute.map(r=>r.end), end:dashRoute.at(-1).end, quiet:50, bossLife:9, bossCycle:3.28, counterWindow:1.45, hitsPerOpening:3, hitLine:.855,
+    gates:dashRoute.map(r=>r.end), end:dashRoute.at(-1).end, quiet:50, bossLife:9, bossCycle:3.28, counterWindow:1.45, hitsPerOpening:3, hitLine:.89,
     speeds: [7, 7, 10, 12, 14, 14, 14, 14.5, 15, 15, 14,14.5,15,15,15.5,15.5,16,16,16.5,17,17,17,17,17.5,17.5,17.5,18,18,18,18,18,18,18,18,18,18.2,18.4,18.6,18.8,19,19,19.2,19.3,19.4,19.5,19.6,19.7,19.8,19.9,20].map(v=>v*.91),
     ramp: 24,
 
@@ -2351,7 +2351,7 @@
   function drawReach(){
     const range=reach(),[cx,y]=toS(0,0,range);
     const half=Math.min(W*.47,sc(range)*(course.era===3?3.13:3.75));
-    g.save();roadLine(cx-half,y,half*2,.72);g.restore()
+    g.save();g.globalAlpha*=.55;roadLine(cx-half,y,half*2,.72);g.restore()
   }
   const reach = () => rules.weaponReach[visualSword] ?? rules.reach;
   function pt(p) {
