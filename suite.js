@@ -500,7 +500,7 @@ function makeSuite(t,images,host){
  const stars=()=>""+"★".repeat(t.stars)+"☆".repeat(5-t.stars);
  function finish(){
    if(phase==="end")return;
-   pid=null;blades.beamOff();mix.flush();mix.setPhase("");phase="end";playStats.finish(true);
+   pid=null;blades.beamOff();mix.flush();mix.setPhase("");phase="end";ledger.leave();playStats.finish(true);
    end.querySelector("small").textContent=t.name+"　"+(sky?popped+" 個":matGame.swings+" 太刀");
    end.querySelector("h2").textContent="試し斬り";
    end.querySelector("p").textContent=!sky&&done.has(0)?stars():"";

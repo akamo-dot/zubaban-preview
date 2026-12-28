@@ -26,7 +26,9 @@ const guide129=(()=>{
    current=id;at=performance.now();
    tip=document.createElement("div");tip.id="coach129";tip.className=id+(small?" mini":"");
    tip.innerHTML='<b></b><div><svg viewBox="0 0 52 65" aria-hidden="true"><path fill="#fff3da" stroke="#422916" stroke-width="2" d="M15 56C12 48 2 40 3 35Q4 30 10 34L16 39V9Q16 0 23 4Q25 5 25 10V27Q29 21 34 27Q38 23 42 29Q51 27 49 43L44 58Z"/></svg></div>';
-   tip.firstChild.textContent=entry[1];document.body.append(tip);timer=setTimeout(hide,small?1650:3600)
+   const span=document.createElement("span"),words=entry[1];
+   const accent=words.match(/斬るな|斬れ$|離せ$/)?.[0]||"";
+   span.append(words.slice(0,words.length-accent.length));const red=document.createElement("em");red.textContent=accent;span.append(red);tip.firstChild.append(span);document.body.append(tip);timer=setTimeout(hide,small?1650:3600)
  }
  function result(id,fail){
    hide();const k="fail."+id;

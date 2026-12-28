@@ -8,7 +8,7 @@ function reviewUI(){
  };
  const log=dialog("log96","記録"),content=node("div","history96");
  const history=()=>{content.innerHTML=ledger.details();log.showModal();log.scrollTop=0};
- log.querySelector("h2").append(button("close96","閉じる",()=>log.close()));log.append(content);
+ log.querySelector("h2").prepend(button("close96","閉じる",()=>{log.close();if(el("rank"))el("rank").hidden=true}));log.append(content);
  window.dashRanks99=()=>{
    const show=i=>{
      content.innerHTML='<select aria-label="難易度">'+["ノーマル","ハード","修羅"].map((n,j)=>'<option '+(i===j?'selected':'')+'>'+n+'</option>').join('')+'</select>'+ledger.dashRank(i);
@@ -38,16 +38,16 @@ function reviewUI(){
 
  el("modes").before(el("journey"));el("identity").append(node("span","level96",catalog.title||el("journey").querySelector("span").textContent));
  const stop=dialog("stop96","一時停止");
- const onMat=()=>matGame.active;
- let started;function close(){if(mode==="setsuna"&&Z?.shown)Z.shown+=performance.now()-started;stop.close();playStats.pause(false);arcadeMusic.play(onMat()?"practice":mode)}
+
+ let started;function close(){if(mode==="setsuna"&&Z?.shown)Z.shown+=performance.now()-started;stop.close();ledger.clock(false);playStats.pause(false);arcadeMusic.play(mode)}
  const audioButton=button("snd96","",()=>{el("snd").click();audioButton.textContent=el("snd").textContent;el("matSound").textContent=audioButton.textContent});
- const bg=button("bg96","背景",()=>{if(onMat())bg.textContent=back();else{el("bg").click();bg.textContent="背景　"+(bgi+1)+" / "+BGS.length}});
- stop.append(button("","再開",close),button("","やり直す",()=>{close();if(onMat())el("new").click();else launch(mode,lastTarget)}),button("","ホーム",()=>{close();if(onMat())el("practiceHome").click();else toMenu()}),audioButton,bg);
+ const bg=button("bg96","背景",()=>{{el("bg").click();bg.textContent="背景　"+(bgi+1)+" / "+BGS.length}});
+ stop.append(button("","再開",close),button("","やり直す",()=>{close();launch(mode,lastTarget)}),button("","ホーム",()=>{close();toMenu()}),audioButton,bg);
  stop.oncancel=e=>{e.preventDefault();close()};
  const pauseButton=button("pause96","一時停止",()=>{
-   if(stop.open)return;
+   if(stop.open||matGame.active)return;guide129.hide();
    audioButton.textContent=el("snd").textContent;bg.textContent="背景";
-   started=performance.now();stop.showModal();playStats.pause(true);arcadeMusic.pause();mix.flush();blades.stop()
+   started=performance.now();stop.showModal();ledger.clock(true);playStats.pause(true);arcadeMusic.pause();mix.flush();blades.stop()
  });
  pauseButton.className="pause96";document.body.append(pauseButton);
  el("end").prepend(el("medal"));
@@ -106,4 +106,27 @@ function showLife(n,el,guard=false){
  const old=Number(el.dataset.hp?.split(":")[0]);
  el.dataset.hp=key;el.className="life102";el.setAttribute("aria-label","ライフ "+n);
  el.innerHTML=[1,2,3].map(i=>'<img alt="" src="./city/heart.svg" class="'+(i>n?i<=old?"lose empty":"empty":i>old?"heal":"")+'">').join("")+(guard?'<img alt="防御" src="./city/guard.svg">':"")
+}
+
+function continue132(button,mode,resume){
+  if(button.disabled||button.hidden)return;
+  button.disabled=true;
+  const cancel=()=>{button.disabled=false};
+  const done=()=>{
+    if(!button.isConnected||button.hidden||!button.closest("#victory")||document.getElementById("count132"))return cancel();
+    const dialog=document.createElement("dialog");dialog.id="count132";document.body.append(dialog);
+    dialog.oncancel=e=>e.preventDefault();dialog.showModal();
+    let n=3;
+    function tick(){
+      if(document.hidden){setTimeout(tick,150);return}
+      if(!n){dialog.close();dialog.remove();cancel();resume();return}
+      const mark=document.createElement("b");mark.textContent=n--;dialog.replaceChildren(mark);
+      setTimeout(tick,850)
+    }
+    tick()
+  };
+  catalog.event("復活使用",mode);
+  if(typeof window.adBreak!=="function")return done();
+  let watched=false;
+  try{window.adBreak({type:"reward",name:mode+"-continue",beforeReward:go=>go(),adViewed:()=>watched=true,adBreakDone:()=>watched?done():cancel()})}catch{cancel()}
 }

@@ -34,14 +34,32 @@ const ledger=(()=>{
  }
  const format=(k,v)=>v==null?"－":v===false?"失敗":k==="setsuna"?(v/1000).toFixed(3)+"秒":v+unit(k);
  const place=m=>["住宅街","商店街","工事中","駅前","妖怪街・宵の辻","妖怪街・傘小路","妖怪街・百鬼通り","妖怪街・鬼火横丁","台所","学校","オフィス","宇宙","スーパー","虹の国","ゲームセンター","走破"][[125,250,375,500,625,750,875,1000,1700,2300,2900,3500,4100,4700,5000,Infinity].findIndex(n=>m<n)];
+
+ // Wall time spent actually in play, including slow-motion, excluding pause and background.
+ let held132=false,from132=null;
+ function clock132(held=held132){
+   const now=performance.now();
+   if(run&&!run.done&&from132!==null)run.ms+=Math.max(0,now-from132);
+   held132=held;from132=held||document.hidden?null:now
+ }
+ document.addEventListener("visibilitychange",()=>clock132());
  function begin(m,weapon,target,sample){
    leave();
    const k=m==="practice"?alias(target):m==="dash"?dash[arcade.tier]:m==="hard"?slice[arcade.tier]:m;
-   run={m,k,weapon,sample,base:best(k),cuts:0,pops:0};last=null
+   from132=null;run={m,k,weapon,sample,base:best(k),cuts:0,pops:0,ms:0};clock132(false);last=null
  }
  function end(v,combo=0,aborted=false){
    if(!run||run.done)return;
+   clock132(true);
    const {k,m,weapon,cuts,pops,base}=run;
+   if(run.revived&&playStats.enabled()){
+     const item=m==="dash"?"dash":"slice",ms=Math.round(run.ms);
+     try{
+       const key="zubaban.store.events."+playStats.day(),rows=playStats.read(key,{}),field="復活後/"+item+" 秒";
+       rows[field]=(rows[field]||0)+ms/1000;previewLocal.setItem(key,JSON.stringify(rows))
+     }catch{}
+     friendTest.reviveTime?.(item,ms)
+   }
    friendTest.score(v);run.done=true;data=read(key,data);best(k);const r=row(k);
    if(!run.revived)r.plays++;
    data.total+=cuts-(run.saved||0);r.cuts+=cuts-(run.saved||0);run.saved=cuts||0;
@@ -129,8 +147,8 @@ const ledger=(()=>{
    if(base===v)return "自己最高タイ";
    return (fresh?"自己新記録　":"自己最高まで ")+format(k,Math.abs(v-base))+(fresh?"更新":"")
  }
- return {eligible(v){return !!run&&!run.revived&&run.base!=null&&v>=run.base*.6},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
+ return {clock:clock132,eligible(){clock132();return !!run&&!run.revived&&run.ms>=30000},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
  cut(){if(run&&!run.done&&run.seq!==seq){run.cuts++;run.seq=seq;return true}return false},
- next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){data=read(key,data);row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;return true}return false},
+ next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){data=read(key,data);row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;run.ms=0;clock132(false);return true}return false},
  get dev(){return new URLSearchParams(location.search).get("dev")==="1"}}
 })();

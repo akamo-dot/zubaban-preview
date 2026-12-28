@@ -12,6 +12,7 @@ window.matGame = (() => {
       } catch {}
     },
   };
+  let listY=0,selectedId,down;
   let targets,
     scene,
     controller,
@@ -20,7 +21,7 @@ window.matGame = (() => {
     epoch = 0;
   const factories = { suite:makeSuite, board:(...args)=>uprightProduce(...args), assembly: makeDesk, cylinder: makeStraw };
   function settings() {
-    $("blade").textContent = blade.name + "  ▾";
+    $("blade").textContent = "武器　"+blade.name;
     $("blade").setAttribute("aria-label", blade.name + "。武器を持ち替える");
     $("blade").dataset.effect = blade.effect;
     $("ken").disabled = !pathA.allowed(5);
@@ -33,17 +34,18 @@ window.matGame = (() => {
   function close() {
     guide129.hide();
     if(scene)gear.settle();
+    down=null;playStats.pause(false);
     ledger.leave();playStats.finish();
     if(scene)blades.beamOff();
     mix.enter("practice");
     feedback.emit("reset");
     epoch++;
-    controller?.abort();
+    controller?.abort();mix.flush();
     scene?.cancel();
     scene = null;
     startSwings();
     blades.stop();
-    $("arena").hidden = true;
+    $("arena").hidden = true;trialRoom=false;
   }
   function select() {
     close();
@@ -55,7 +57,7 @@ window.matGame = (() => {
     $("choiceStatus").textContent = "斬る物を選ぶ";
     blade = gear.practiceItem;
     $("stageBlade").textContent = "武器　" + blade.name + "　›";
-    $('stageRack').scrollTop=0;
+
     const order = ["desk","maki","root","kyuri","suite_tv","suite_pantry","suite_museum","suite_balloon"];
     const priority=o=>order.includes(o.id)?order.indexOf(o.id):10;
     gear.stages(
@@ -65,9 +67,13 @@ window.matGame = (() => {
       ),
       open,
     );
+    const rack=$("stageRack");rack.scrollTop=listY;
+    const tile=rack.querySelector('[data-id="'+selectedId+'"]');
+    if(tile){const a=tile.getBoundingClientRect(),r=rack.getBoundingClientRect();rack.scrollTop+=Math.max(0,a.bottom-r.bottom)+Math.min(0,a.top-r.top)}
   }
   async function open(t) {
     if (!gear.available(t)) return;
+    listY=$("stageRack").scrollTop;selectedId=t.id;
     blade = t.id==="desk"?gear.deskSword:gear.practiceItem;
     audio();
     blades.loadSnd();
@@ -90,7 +96,7 @@ window.matGame = (() => {
       $("arena").hidden = false;
       subject = t.id === "desk" ? "本日締切" : t.name;
       $("picker").hidden = true;
-      $("new").textContent = t.id==="suite_balloon"?"もう一回":t.type==="suite"?"元に戻す":"新しい" + t.name;
+      $("new").textContent = t.id==="suite_balloon"?"もう一回":"新しくする";
       $("mat").setAttribute("aria-label", t.name + "をなぞって斬る");
       settings();
 
@@ -138,7 +144,23 @@ window.matGame = (() => {
     const next=rooms[(rooms.findIndex(o=>o.id===scene.state.id)+1)%rooms.length];
     close();open(next);
   };
-  $("leave").onclick = select;
+
+  function back(){
+    if(!scene)return;
+    if((trialRoom||catalog.can(blade.id)||catalog.can("claw")||catalog.can("beam"))&&$("suiteEnd").hidden&&!confirm("戻ると、お試しは終わります"))return;
+    select()
+  }
+  // Wait for the native click before replacing the scene. Switching on pointerup
+  // lets the synthetic touch click land on the Home button directly underneath.
+  const exit=$("leave");let landed=false;
+  exit.onpointerdown=e=>{landed=false;if(e.isPrimary&&e.button===0)down=e.pointerId};
+  exit.onpointercancel=()=>down=null;
+  exit.onpointerup=e=>{
+    const match=e.pointerId===down;down=null;
+    landed=match&&document.elementFromPoint(e.clientX,e.clientY)===exit
+  };
+  exit.onclick=e=>{if(landed||e.detail===0){landed=false;back()}};
+
   $("practiceHome").onclick = $("titleBack").onclick = () => {
     close();gear.settle();
     $("tune").open = false;
@@ -151,7 +173,7 @@ window.matGame = (() => {
   };
   $("new").onclick = () => {
     if(!scene)return;
-    if(catalog.can(blade.id)||trialRoom||catalog.can("claw")||catalog.can("beam"))return select();
+    if(catalog.can(blade.id)||trialRoom||catalog.can("claw")||catalog.can("beam"))return back();
     audio();blades.stop();mix.flush();mix.setPhase("");feedback.emit("reset");
     beginPractice();
     if(scene.finish){scene.reset();scene.render();return}

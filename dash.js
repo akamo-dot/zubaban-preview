@@ -1357,13 +1357,14 @@
   let cur = { w: 0 };
   let visualSword="katana";
   function start() {
+    playStats.pause(false);
     visualSword=catalog.dashWeapon();
 
     $("dashShare").textContent = "共有";
       $("dashName").hidden =
       $("dashShare").hidden =
         true;
-    guide129.start("dash");newRun();lastWarning=-1;ledger.begin("dash",null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash");
+    if(phase==="pause")playStats.finish(false);guide129.start("dash");newRun();lastWarning=-1;ledger.begin("dash",null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash");
     $("revive").hidden=true;
     $("bar").value = 0;
 
@@ -1659,7 +1660,7 @@
     for (const q of items) q.in = null;
   }
   function panel(state, title, tag, sub, button) {
-    clearInput();
+    clearInput();ledger.clock(true);
     arcade.win(state==="result");$("runOwner").hidden=state!=="result";
     document.body.classList.toggle("paused96",state==="pause");phase = state;playStats.pause(state!=="run");
     if(state==="pause"){mix.flush();arcadeMusic.pause()}
@@ -1680,11 +1681,11 @@
       $("dashShare").hidden =
         false;
     const wasBoss=!!course.boss;
-    const canContinue=hp===0&&over>0&&!course.revived&&dist<rules.end&&ledger.eligible(Math.floor(dist));
+    const canContinue=hp===0&&over>0&&!course.revived&&dist<rules.end&&ledger.eligible();
     if(canContinue)catalog.event("復活表示","dash");
     $("revive").hidden=!canContinue;
     $("revive").disabled=false;
-    $("revive").textContent=typeof window.adBreak==="function"?"広告を見て続きから":"無料で続きから（1回限り）";
+    $("revive").textContent="無料で続きから（1回だけ）";
     if (tone) tone.frequency.setTargetAtTime(21000, ac.currentTime, 0.06);
     let best = 0;
     const m = Math.floor(dist);
@@ -1717,7 +1718,7 @@
     const valid=()=>phase==="result"&&course.token===token&&!course.revived;
     const restore=()=>{
       if(!valid())return;
-      catalog.event("復活使用","dash");course.revived=true;button.hidden=true;$("quit").hidden=false;
+      course.revived=true;button.hidden=true;$("quit").hidden=false;
       $("dashShare").hidden=$("dashName").hidden=true;
       ledger.revive();$("runOwner").hidden=true;mode=1;over=stopT=flash=shake=combo=comboT=0;
       glassHit=null;hp=rules.lives;safe=2;hitT=9;mask=big=null;
@@ -1727,18 +1728,10 @@
       }
       resume();ready();say("復活！");
     };
-    // No ad provider on Pages yet. Only a completed rewarded placement grants the ad retry.
-    if(typeof window.adBreak!=="function")return restore();
-    button.disabled=true;
-    const cancel=()=>{if(valid()){button.disabled=false;button.textContent="もう一度広告を読み込む"}};
-    let watched=false;
-    try{
-      window.adBreak({type:"reward",name:"dash-continue",
-        beforeReward:show=>{if(valid())show()},
-        adViewed:()=>{watched=true},adBreakDone:()=>watched?restore():cancel()});
-    }catch{cancel()}
+    continue132(button,"dash",restore);
   };
   function resume() {
+    document.body.classList.remove("paused96");ledger.clock(false);
     playStats.pause(false);
     audio();mix.enter("dash");
     arcade.win(false);
@@ -1750,7 +1743,7 @@
     last = performance.now();
   }
   function pause() {
-    if (phase === "run" && !over) clearInput();
+    if (phase === "run" && !over){guide129.hide();clearInput()}
     if (phase === "run" && !over)
       panel("pause", "一時停止", Math.floor(dist) + " m", ZONE[zone], "再開");
   }
@@ -1820,6 +1813,7 @@
 
   let mine = 0;
   function finish(ko) {
+    ledger.clock(true);
     mine = cuts;
     clearInput();
     inp.on = false;

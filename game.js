@@ -667,11 +667,11 @@ function finish() {
   } catch {}
   say("", "");
   ending(cnt);
-  const button=$("continue99");button.hidden=life>0||!ledger.eligible(cnt);
+  const button=$("continue99");button.disabled=false;button.hidden=life>0||!ledger.eligible();
   if(!button.hidden)catalog.event("復活表示","slice");
-  button.onclick=()=>catalog.revival("slice",()=>{
+  button.onclick=()=>continue132(button,"slice",()=>{
     if(button.hidden||state!=="over"||!ledger.revive())return;
-    catalog.event("復活使用","slice");retract99();
+    retract99();
     button.hidden=true;$("end").hidden=true;$("playHome").hidden=false;
     arcade.win(false);brand.reset();$("resultBrand").hidden=true;
     for(const p of [...wreck,...q0])recycle(p);

@@ -69,11 +69,11 @@
     <button id="bg">背景</button><button id="snd">音 あり</button>
     <div id="msg" role="status"></div>
     <dialog style="max-height:90dvh;overflow-y:auto;touch-action:pan-y" id="feelDialog" aria-labelledby="feelHeading">
-      <h2 id="feelHeading">手応えの設定</h2>
+      <button class="exit132" id="feelClose">閉じる</button><h2 id="feelHeading">手応えの設定</h2>
       <button id="vibration" role="switch" hidden>振動</button>
       <button id="motion" role="switch">画面の揺れ</button>
       <select id="lightChoice" aria-label="刀の光の色" hidden><option value="#b2faff">氷青</option><option value="#ff6940">朱</option><option value="#ffca36">金</option><option value="#98ffab">若葉</option></select>
-      <details style="margin:12px 0;color:#d5e1ef;font:13px/1.6 sans-serif"><summary>効果音のクレジット</summary><a style="color:#ffdf91" href="https://freesound.org/people/SamsterBirdies/sounds/353708/" target="_blank" rel="noopener">Sword Swings</a> / SamsterBirdies · CC0<br><a style="color:#ffdf91" href="https://freesound.org/people/JustInvoke/sounds/446137/" target="_blank" rel="noopener">Glass Shatter</a> / JustInvoke · <a style="color:#ffdf91" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br><a style="color:#ffdf91" href="https://freesound.org/people/Scottrex05/sounds/593485/" target="_blank" rel="noopener">Katana sheath</a> / Scottrex05 · CC0<br><a style="color:#ffdf91" href="https://freesound.org/people/Halleck/sounds/19334/" target="_blank" rel="noopener">katana</a> / Halleck · <a style="color:#ffdf91" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Freesound より。切り出し、重ね合わせ、速度・音量の調整。</details><a href="./stats.html" style="display:block;text-align:center;color:#9aeaff;padding:10px 0">この端末のプレイ集計</a><button id="feelClose">閉じる</button>
+      <details style="margin:12px 0;color:#d5e1ef;font:13px/1.6 sans-serif"><summary>効果音のクレジット</summary><a style="color:#ffdf91" href="https://freesound.org/people/SamsterBirdies/sounds/353708/" target="_blank" rel="noopener">Sword Swings</a> / SamsterBirdies · CC0<br><a style="color:#ffdf91" href="https://freesound.org/people/JustInvoke/sounds/446137/" target="_blank" rel="noopener">Glass Shatter</a> / JustInvoke · <a style="color:#ffdf91" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br><a style="color:#ffdf91" href="https://freesound.org/people/Scottrex05/sounds/593485/" target="_blank" rel="noopener">Katana sheath</a> / Scottrex05 · CC0<br><a style="color:#ffdf91" href="https://freesound.org/people/Halleck/sounds/19334/" target="_blank" rel="noopener">katana</a> / Halleck · <a style="color:#ffdf91" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Freesound より。切り出し、重ね合わせ、速度・音量の調整。</details><a href="./stats.html" style="display:block;text-align:center;color:#9aeaff;padding:10px 0">この端末のプレイ集計</a>
     </dialog>
     <main id="menu">
       <button id="feelSettings" aria-haspopup="dialog">設定</button>
@@ -118,7 +118,7 @@
 <div id="medal"><b id="caption87"></b><strong id="score87"></strong><span id="detail87"></span><button id="owner89" hidden></button></div>
 <dialog id="readyMode"><h2></h2><p></p><button id="begin">ズバる</button><button id="cancelMode">ホーム</button></dialog><section id="practice" hidden>
       <div id="picker">
-        <button id="titleBack" class="toHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>ホーム</button>
+        <button id="titleBack" class="toHome">‹ ホーム</button>
         <div>
           <span>試し斬り</span>
           <h2 id="choiceStatus">斬る物を選ぶ</h2>
@@ -132,20 +132,19 @@
         <canvas id="mat" aria-label="巻藁をなぞって斬る"></canvas>
         <button id="suiteFinish">おわる</button><div id="read" role="status">0 太刀</div>
         <button id="practiceHome" class="toHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>ホーム</button
-        ><button id="matSound">音 あり</button>
-        <section id="suiteEnd" hidden><small></small><h2></h2><p></p><button id="suiteRetry">もう一回</button><button id="suiteNext">次の部屋</button><button id="suiteList">選び直す</button></section><div id="matActions">
+        ><button id="leave">‹ 戻る</button><button id="matSound">音 あり</button>
+        <section id="suiteEnd" hidden><small></small><h2></h2><p></p><button id="suiteRetry">もう一回</button><button id="suiteNext">次の部屋</button><button id="suiteList">一覧へ</button></section><div id="matActions">
           <button id="blade"></button><button id="ken"></button
           ><button id="new">新しい巻藁</button
-          ><button id="leave">選び直す</button><button id="matShare">共有</button>
+          ><button id="matShare">共有</button>
         </div>
       </div>
     </section>
     <div hidden id="entry"></div>
-    <div id="rank" hidden>
+    <div id="rank" hidden><button class="exit132" id="close">閉じる</button>
       <h2>ランキング</h2>
       <div id="tabs"></div>
       <ol id="list"></ol>
-      <button id="close">閉じる</button>
     </div>
     <div id="resultBrand" hidden>
       <small>ズバババーン</small><strong id="outcome"></strong>
@@ -153,7 +152,7 @@
     <dialog id="targetDialog"><header><strong>斬る物を選ぶ</strong><button id="targetClose">閉じる</button></header><div id="targetList"></div></dialog>
     <div id="end" hidden>
       <button id="retryGear" hidden>武器を変える</button><button id="retryTarget" hidden>斬る物を変える</button>
-      <button id="continue99" hidden>無料で続きから（1回限り）</button><button id="again">もう一回ズバる</button><button id="send">共有</button
+      <button id="continue99" hidden>無料で続きから（1回だけ）</button><button id="again">もう一回ズバる</button><button id="send">共有</button
       ><button id="er">順位</button><button id="em">ホーム</button>
     </div>
     <dialog id="help">

@@ -83,7 +83,7 @@ const pathA=(()=>{
  function schedule(){
    clearTimeout(timer);if(!pending.length)return;
    timer=setTimeout(()=>{
-     if(document.hidden||pointers.size||document.querySelector("dialog[open]")||matGame.scene?.locked||
+     if(document.hidden||matGame.active&&!$("picker").hidden||pointers.size||document.querySelector("dialog[open]")||matGame.scene?.locked||
       performance.now()-lastGesture<470||(!matGame.active&&!["menu","over","end"].includes(state)&&!$("victory"))||
       (document.body.classList.contains("triumph")&&!$("victory"))||mix.drumBusy||$("award129"))return schedule();
      reveal()
@@ -109,6 +109,7 @@ const pathA=(()=>{
  function resume(){return start(rule().action)}
  function road(){
    const d=box("road129",L.path);
+   const exit=button(L.close,()=>d.close());exit.className="exit132";d.firstChild.prepend(exit);
    const list=node("div");list.className="steps129";d.append(list);
    const intro=node("aside");intro.innerHTML=art(levels[0])+"<b>"+levels[0].reward+"</b>";list.append(intro);
    for(const r of levels){
@@ -117,7 +118,7 @@ const pathA=(()=>{
      row.innerHTML='<strong>'+(past?"✓ ":r.level+" ")+r.name+'</strong><div>'+r.label+(r.alternate?"<small>"+r.alternate+"</small>":"")+(now?"<small>"+remaining(true)+"</small>":"")+'</div>'+art(r);
      row.title=r.reward;row.setAttribute("aria-label",row.textContent+" "+r.reward);list.append(row)
    }
-   d.append(button(L.start,()=>{d.close();resume()}),button(L.close,()=>d.close()));d.showModal();
+   d.append(button(L.start,()=>{d.close();resume()}));d.showModal();
    const row=list.querySelector(".now")||list.lastChild;
    function center(){const h=list.clientHeight;intro.style.height=(h-72)/2+"px";list.style.paddingBottom=h/2+"px";list.scrollTop=row.offsetTop+(row.offsetHeight-h)/2}
    center();requestAnimationFrame(center)

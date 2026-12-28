@@ -91,6 +91,7 @@ const daily=(()=>{
      try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+" "+url);share.textContent="コピー済み"}}catch(e){if(e.name!=="AbortError")prompt("共有用テキスト",text+" "+url)}
    };
    home.onclick=leave;
+   const exit=document.createElement("button");exit.className="exit132";exit.textContent="‹ ホーム";exit.onclick=leave;d.querySelector("h2").prepend(exit);
    d.querySelector(".again118").onclick=()=>{leave();present(true)};
    if(animate&&!mute)mix.dodon()
  }
