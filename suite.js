@@ -695,9 +695,9 @@ function makeSuite(t,images,host){
    if(hit&&!preview&&clock-stamp>.06){stamp=clock;nz("highpass",4200,1100,.83,.076,.39)}
    return hit
  }
- function strike(A,Z){
+ function strike(A,Z,only){
    let hit=sliceSheets(A,Z,false);
-   const candidates=pieces.slice();
+   const candidates=only?[only]:pieces.slice();
    if(id==="museum")candidates.sort((a,b)=>Number(b.stock.voice==="rope")-Number(a.stock.voice==="rope"));
    for(const q of candidates){
      if(seen.has(q)||!pieces.includes(q)||q.wait>0)continue;
@@ -791,6 +791,10 @@ function makeSuite(t,images,host){
          seen.add(loose);return loose
        })
      }
+     if(only&&odachi.current){
+       const delay=Math.min(.105,.021*odachi.current.n++);
+       for(const p of pair)p.wait=Math.max(p.wait||0,delay)
+     }
      pieces.splice(pieces.indexOf(q),1,...pair);pair.forEach(p=>seen.add(p));
      if(clock-stamp>.056&&!q.balloon){
        stamp=clock;
@@ -810,6 +814,24 @@ function makeSuite(t,images,host){
    }
  }
  function sweep(A,Z){
+   if(sword==="odachi"){
+     const m=odachi.swing(A,Z,1024/390);if(!m)return;
+     for(const q of pieces.slice().sort((a,b)=>b.y-a.y)){
+       if(seen.has(q)||m.s.seen.has(q))continue;
+       const line=odachi.contact(m,p=>{
+         const [x,y]=local(q,p);
+         return q.art.solid(x,y)&&inP(q.P,x,y)
+       },[q.x,q.y],Math.hypot(q.art.w,q.art.h));
+       if(!line)continue;
+       const h=section(q,...line);if(!h)continue;
+       m.s.seen.add(q);
+       if(!ken){strike(...line,q);continue}
+       fx.mark(worldPoint(q,h.ends[0]),worldPoint(q,h.ends.at(-1)),false);
+       if(!stroke.sounded){edgeSound(sword);stroke.sounded=true;tally(count+(++pending))}
+       marks.push([...line,stroke,q.i])
+     }
+     return
+   }
    const lines=sword==="claw"?clawLines(A,Z,32):[[A,Z]];
    for(const [lane,[a,b]] of lines.entries()){
      if(sword==="claw")seen.clear();
@@ -874,6 +896,7 @@ function makeSuite(t,images,host){
      tap={target,x:e.clientX,y:e.clientY}
    }
    if(ken)feedback.emit("touch",sword);
+   if(sword==="odachi")odachi.reset();
    host.beginSwing();pending=0;seen=new Set();scored=false;stroke={};marks=[];
    if(sword==="beam"){velocity=0;lastMove=performance.now();blades.beamOn();blades.move(true,0)}else if(ken)blades.ready()
  });
@@ -898,7 +921,7 @@ function makeSuite(t,images,host){
      const before=new Set(pieces);
      blades.scatter(new Set(marks.map(m=>m[2])).size,"desk");
      feedback.emit("release",sword);let prior;
-     for(const [a,b,key] of marks){if(sword==="claw")seen.clear();if(prior!==key){seen.clear();scored=false;prior=stroke=key}strike(a,b)}
+     for(const [a,b,key,only] of marks){if(sword==="claw")seen.clear();if(prior!==key){seen.clear();scored=false;prior=stroke=key}if(only==null)strike(a,b);else for(const q of pieces.slice())if(q.i===only)strike(a,b,q)}
      const falling=pieces.filter(q=>!before.has(q)&&q.gen);
      falling.forEach((q,i)=>q.wait=i*Math.min(.009,.055/falling.length));
      host.release();tally();phase="release";age=0;marks=[]
@@ -1090,6 +1113,7 @@ function makeSuite(t,images,host){
    g.restore();splash();
    drawSheets();fire();drawBurst();fx.paint();if(motes.length)circuit.paintCircuit(g,2.6);
    g.lineCap="round";
+   if(sword==="odachi")odachi.paint(g);
    for(const [a,b,start] of trail){
      g.save();g.globalAlpha=1-(realTime-start)/.135;
      g.beginPath();g.moveTo(...a);g.lineTo(...b);

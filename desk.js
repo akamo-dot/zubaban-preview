@@ -230,6 +230,7 @@ function makeDesk(target, images, host) {
     const displaySafe=intact&&!parts.some(q=>q.cut&&["stand","monitor"].includes(q.o.n));
     awake=true;
     for(const q of parts){
+      if(q.bladeWait)continue;
       if(!q.body)embody(q);
       if(target.id!=="desk")continue;
       const fixed=!q.cut&&(q.o.n==="pc"?intact:["stand","monitor"].includes(q.o.n)?displaySafe:false);
@@ -884,6 +885,30 @@ function makeDesk(target, images, host) {
       });
       return;
     }
+    if(sword==="odachi"){
+      const p=[x,y];
+      if(!inp.l){odachi.reset();inp.l=p;return}
+      const m=odachi.swing(inp.l,p);if(!m)return;
+      inp.l=p;
+      for(const q of parts.slice().sort((a,b)=>b.y-a.y)){
+        if(m.s.seen.has(q)||q.arc===m.s)continue;
+        const l=odachi.contact(m,v=>inside(q,v));
+        if(!l)continue;
+        if(K){kCut(q,...l);m.s.seen.add(q);continue}
+        const pair=cutNow(q,...l);
+        if(pair){
+          m.s.seen.add(q);
+          const delay=Math.min(.105,.021*m.s.n++);
+          for(const p of pair){
+            p.arc=m.s;
+            if(!delay||!p.body||p.body.isStatic)continue;
+            p.bladeWait={until:t+delay,v:{...p.body.velocity},spin:p.body.angularVelocity};
+            M.Body.setStatic(p.body,true);
+          }
+        }
+      }
+      return
+    }
     trail.push({ x, y, l: 0.2 });
     if (!inp.l) {
       inp.l = [x, y];
@@ -955,6 +980,14 @@ function makeDesk(target, images, host) {
     for (const p of trail) p.l -= dt0;
     trail = trail.filter((p) => p.l > 0);
     if (mark && (mark.t += dt0) > 0.28) mark = null;
+    if(!froze&&sword==="odachi")for(const p of parts){
+      const wait=p.bladeWait;
+      if(!wait||!p.body||t<wait.until)continue;
+      M.Body.setStatic(p.body,false);
+      M.Body.setVelocity(p.body,wait.v);
+      M.Body.setAngularVelocity(p.body,wait.spin);
+      p.bladeWait=null;
+    }
     if (!froze) acc = Math.min(acc + dt, 0.05);
     while (acc >= 1 / 120) {
       M.Engine.update(eng, 1000 / 120);
@@ -1250,7 +1283,7 @@ function makeDesk(target, images, host) {
     paintCircuit(g);
     g.restore();
     if(sword==="beam"&&inp.on&&inp.l)blades.tip(g,...inp.l);
-    const customStroke=target.id==="desk"&&practiceStroke(g,trail,sword,mark);
+    const customStroke=sword==="odachi"?(odachi.paint(g),true):target.id==="desk"&&practiceStroke(g,trail,sword,mark);
     if (!customStroke&&mark && sword!=="claw") {
       const q = 1 - mark.t / 0.28;
       g.lineCap = "round";

@@ -2,7 +2,8 @@
 const ledger=(()=>{
  const key="zubaban.records.2",tiers=["ノーマル","ハード","修羅"],slice=["normal","hard","shura"],dash=["dash","dash1","dash2"];
  const names={setsuna:"刹那斬り",sen:"千枚斬り",spot:"指定斬り"},targets=["仕事机","巻藁","大根","きゅうり","リビング","食器棚","美術館","バルーン"];
- const unit=k=>dash.includes(k)?"m":slice.includes(k)?"斬":k==="sen"?"点":"本";
+ const baseKey=k=>k.replace(/Claw$/,"");
+ const unit=k=>dash.includes(baseKey(k))?"m":slice.includes(baseKey(k))?"斬":k==="sen"?"点":"本";
  const read=(k,d)=>playStats.read(k,d),save=()=>{try{previewLocal.setItem(key,JSON.stringify(data))}catch{}};
  const row=k=>data.rows[k]??={plays:0,cuts:0};
  let data=read(key,null),run,seq=0,last;
@@ -33,7 +34,7 @@ const ledger=(()=>{
    return v
  }
  const format=(k,v)=>v==null?"－":v===false?"失敗":k==="setsuna"?(v/1000).toFixed(3)+"秒":v+unit(k);
- const place=m=>["住宅街","商店街","工事中","駅前","妖怪街・宵の辻","妖怪街・傘小路","妖怪街・百鬼通り","妖怪街・鬼火横丁","台所","学校","オフィス","宇宙","スーパー","虹の国","ゲームセンター","走破"][[125,250,375,500,625,750,875,1000,1700,2300,2900,3500,4100,4700,5000,Infinity].findIndex(n=>m<n)];
+ const place=m=>["住宅街","商店街","工事中","駅前","オフィス","妖怪街・宵の辻","妖怪街・傘小路","妖怪街・百鬼通り","妖怪街・鬼火横丁","学校","台所","宇宙","スーパー","虹の国","ゲームセンター","走破"][[125,250,375,500,1100,1225,1350,1475,1600,2200,2900,3500,4100,4700,5000,Infinity].findIndex(n=>m<n)];
 
  // Wall time spent actually in play, including slow-motion, excluding pause and background.
  let held132=false,from132=null;
@@ -45,7 +46,8 @@ const ledger=(()=>{
  document.addEventListener("visibilitychange",()=>clock132());
  function begin(m,weapon,target,sample){
    leave();
-   const k=m==="practice"?alias(target):m==="dash"?dash[arcade.tier]:m==="hard"?slice[arcade.tier]:m;
+   let k=m==="practice"?alias(target):m==="dash"?dash[arcade.tier]:m==="hard"?slice[arcade.tier]:m;
+   if((dash.includes(k)&&weapon==="大太刀")||(slice.includes(k)&&["大太刀","三本かぎ爪"].includes(weapon)))k+="Claw";
    from132=null;run={m,k,weapon,sample,base:best(k),cuts:0,pops:0,ms:0};clock132(false);last=null
  }
  function end(v,combo=0,aborted=false){
@@ -74,9 +76,9 @@ const ledger=(()=>{
    if(v!==false)r.best=fresh?v:base??v;
    if(dash.includes(k)||slice.includes(k))data[m==="dash"?"runLast":"sliceLast"]=k;
    last={k,v,base,fresh,swings:cuts,revived:!!run.revived};
-   if(slice.includes(k)){r.swingBest=Math.max(r.swingBest||0,cuts);r.lastSwings=cuts;catalog.award("slice",slice.indexOf(k),cuts,!aborted)}
-   if(dash.includes(k)){
-     catalog.award("dash",dash.indexOf(k),v,!aborted);
+   if(slice.includes(baseKey(k))){r.swingBest=Math.max(r.swingBest||0,cuts);r.lastSwings=cuts;catalog.award("slice",slice.indexOf(baseKey(k)),cuts,!aborted)}
+   if(dash.includes(baseKey(k))){
+     catalog.award("dash",dash.indexOf(baseKey(k)),v,!aborted);
      if(!aborted&&!run.revived){
        const list=r.scores??=[];run.prior=list.slice();
        last.place=list.filter(x=>x>=v).length+1;
@@ -120,7 +122,7 @@ const ledger=(()=>{
    data=read(key,data);
    let h="<small>全モードの合計</small><strong>"+data.total.toLocaleString()+"太刀</strong>";
    for(const [name,ks,history] of [["疾走斬り",dash,data.dashHistory],["斬り放題",slice,data.hardHistory],["時間・精度",Object.keys(names)]]){
-     h+="<h3>"+name+"</h3>";
+     h+="<h3>"+name+(ks===dash||ks===slice?" ・ 通常の部":"")+"</h3>";
      ks.forEach((k,i)=>{
        const b=best(k),r=row(k);
        h+="<section><b>"+(names[k]||tiers[i])+"</b>　"+format(k,b)+"　"+r.plays+"回";
@@ -128,6 +130,13 @@ const ledger=(()=>{
        if(extra.length)h+="<small>"+extra.join(" ・ ")+"</small>";
        h+="</section>"
      });
+     if(ks===dash||ks===slice){
+       h+="<h3>"+name+" ・ 特別武器の部</h3>";
+       ks.forEach((k,i)=>{
+         const id=k+"Claw",r=row(id);
+         h+="<section><b>"+tiers[i]+"</b>　"+format(id,best(id))+"　"+r.plays+"回<small>前回 "+format(id,r.last)+"</small></section>"
+       })
+     }
      if(history)h+="<small>難易度不明の過去分 "+history+"回</small>"
    }
    h+="<h3>試し斬り</h3>"+targets.map(t=>"<section>"+t+"　"+stat(t)+"</section>").join("");
@@ -135,9 +144,9 @@ const ledger=(()=>{
  }
  addEventListener("pagehide",leave);
  addEventListener("pointerdown",()=>seq++,true);
- function dashRank(i=arcade.tier){
-   data=read(key,data);const r=row(dash[i]);
-   return "<h3>疾走斬り ・ "+tiers[i]+"　端末内順位</h3>"+[...(r.scores||[])].sort((a,b)=>b-a).slice(0,10).map((n,i)=>"<section>"+(i+1)+"位　"+n+"m　"+place(n)+"</section>").join("")
+ function dashRank(i=arcade.tier,special=false){
+   data=read(key,data);const r=row(dash[i]+(special?"Claw":""));
+   return "<h3>疾走斬り ・ "+tiers[i]+(special?"　特別武器の部":"　通常の部")+"　端末内順位</h3>"+[...(r.scores||[])].sort((a,b)=>b-a).slice(0,10).map((n,i)=>"<section>"+(i+1)+"位　"+n+"m　"+place(n)+"</section>").join("")
  }
  function difference(){
    if(!last)return "";

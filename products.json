@@ -95,6 +95,14 @@
       "kind": "room",
       "price": null,
       "public": false
+    },
+    {
+      "id": "odachi",
+      "name": "大太刀",
+      "kind": "weapon",
+      "price": null,
+      "public": true,
+      "prototype": true
     }
   ],
   "thresholds": {

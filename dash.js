@@ -340,6 +340,7 @@
     const heavy=!side&&item.h>1.65;
     const gain=side?.38:heavy?.74:.58;
     if(visualSword==="beam"){osc("sine",182,75,.23,.4);osc("triangle",274,119,.19,.14)}
+    else if(visualSword==="odachi")odachi.tone(osc);
     else if(visualSword==="claw")for(const i of [0,1,2])mix.play("edge",1.22-.14*i,gain*.6,.033*i);
     else mix.play(heavy?"heavy":"edge",clamp(rate*voice.pitch*(visualSword==="kitchen"?1.25:1),.74,1.35),gain);
     if(item.out==="glass"||m==="ceramic"||["car","micro","vase","fridge","dispenser"].includes(id)){
@@ -1070,6 +1071,10 @@
       }
       pieces.push(mk(poly,side<0))
     }
+    if(visualSword==="odachi"&&odachi.current){
+      const arc=odachi.current,wait=Math.min(.11,arc.n++*.026);
+      for(const p of pieces){p.arc=arc;p.stagger=wait}
+    }
     items.splice(i,1,...pieces);
     if (first && q.side) {
       world.cut(q.side);
@@ -1323,7 +1328,7 @@
       }
       if (b === 2) {
         say("大物、一刀両断！");
-        shake = 14;
+        if(visualSword!=="odachi")shake = 14;
         flash = 0.25;
         rubble(0.9, 0.5);
       }
@@ -1364,7 +1369,7 @@
       $("dashName").hidden =
       $("dashShare").hidden =
         true;
-    if(phase==="pause")playStats.finish(false);guide129.start("dash");newRun();lastWarning=-1;ledger.begin("dash",null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash");
+    if(phase==="pause")playStats.finish(false);guide129.start(visualSword==="odachi"?"odachi":"dash");newRun();lastWarning=-1;ledger.begin("dash",visualSword==="odachi"?"大太刀":null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash",visualSword==="odachi"?"大太刀":undefined);
     $("revive").hidden=true;
     $("bar").value = 0;
 
@@ -1710,7 +1715,7 @@
     const m = Math.floor(dist);
     guide129.result("dash",m<60);ledger.end(m,best1);friendTest.finish(true);
     try {
-      const key = arcade.dashKey;
+      const key = arcade.dashKey+(visualSword==="odachi"?"-special":"");
       const prev=Number(previewLocal.getItem(key))||0;best=Math.max(m,prev);mix.end(m>prev);
       previewLocal.setItem(key, best);
     } catch {}
@@ -1722,7 +1727,7 @@
       "もう一回ズバる",
     );
     $("sub").textContent=ledger.difference()+"\n"+catalog.reward("dash",m);
-    const owner=$("runOwner"),key=arcade.dashKey+"-owner";
+    const owner=$("runOwner"),key=arcade.dashKey+(visualSword==="odachi"?"-special":"")+"-owner";
     let who=arcade.profile||"プレイヤー";
     function show(){
       owner.textContent=(ledger.last?.place?"この端末で"+ledger.last.place+"位　":"復活あり　")+who+"　✎ 名前変更";
@@ -2313,6 +2318,21 @@
   }
   function move(e) {
     const p = toW(e);
+    if(visualSword==="odachi"){
+      if(!inp.l){inp.l=p;odachi.reset();return}
+      const m=odachi.swing(inp.l,p);
+      if(!m)return;
+      if(!m.s.kicked){m.s.kicked=true;if(!calm&&!flair.reduce)shake=6}
+      inp.l=p;inp.at=t;
+      wireHit(m.points[0],m.points.at(-1));
+      for(const q of items.slice().sort((a,b)=>a.z-b.z)){
+        if(q.z<.8||q.z>reach()||q.arc===m.s||m.s.seen.has(q)||(q.cut&&!recut(q)))continue;
+        const mid=toG(q,q.c),d=DEF[q.n];
+        const l=odachi.contact(m,v=>inside(q,v),mid,Math.hypot(d.w,d.h)*sc(q.z));
+        if(l){m.s.seen.add(q);sweep(q,toL(q,l[0]),toL(q,l[1]))}
+      }
+      return
+    }
     trail.push({ x: p[0], y: p[1], l: 0.075 });
     if (!inp.l) {
       pt(p);
@@ -2443,6 +2463,7 @@
     const adv = advance(dt);
     if(adv===null||(!over&&course.era+1<dashRoute.length&&dist>=rules.gates[course.era]))return;
     for (const q of items) {
+      if(q.stagger>0){q.stagger-=dt0;continue}
       if (q.life) {
         q.age += dt0;
         const dt = dt0 * (0.24 + 0.76 * easeIn(q.age / 0.15));
@@ -3153,7 +3174,7 @@
       g.fillStyle = "rgba(200,30,20," + (0.35 - hitT) + ")";
       g.fillRect(-40, -40, W + 80, H + 80);
     }
-    if (trail.length > 1) {
+    if(visualSword==="odachi")odachi.paint(g);else if (trail.length > 1) {
       g.lineCap = "round";
       for (const [w, c, v] of visualSword==="claw"?[[7,"#49d7ff",.55],[2.5,"white",.95]]:visualSword==="kitchen"?[[9,"#ffdbae",.45],[4,"white",.9]]:visualSword==="beam"||mode === 2
         ? [

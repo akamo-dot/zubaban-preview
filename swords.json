@@ -38,5 +38,16 @@
     "sound": "claw",
     "weight": 1,
     "level": 1
+  },
+  {
+    "id": "odachi",
+    "name": "大太刀",
+    "reading": "おおだち",
+    "description": "長い刃で、まとめて斬る",
+    "access": "paid",
+    "effect": "odachi",
+    "sound": "odachi",
+    "weight": 1.6,
+    "level": 1
   }
 ]

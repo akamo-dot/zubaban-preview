@@ -66,6 +66,11 @@ function forgedIcon(id,gilded){
    g.save();g.transform(1,-.065,0,1,0,7);
    blade("M104 -8 Q249 -3 340 -17Q335 -7 314 -4Q231 10 104 8Z","M105 4Q250 5 323 -8L340 -17Q335 -7 314 -4Q231 10 104 8Z",-10,19);
    g.restore();rect(104,-9,12,18,brass);
+ }else if(id==="odachi"){
+   wrap(84);rect(86,-28,8,56,brass,3);rect(88,-25,3,50,ebony);
+   blade("M94 -6 Q252 -4 342 -47Q337 -27 312 -16Q211 24 94 14Z","M95 9Q246 18 342 -47Q337 -27 312 -16Q211 24 94 14Z",-32,48);
+   rect(94,-6,14,21,brass);
+   g.strokeStyle="#fdd28b";g.lineWidth=1.6;g.beginPath();g.moveTo(108,-5);g.quadraticCurveTo(252,-4,341,-46);g.stroke()
  }else if(id==="claw"){
    wrap(77);
    for(let i=-1;i<=1;i++){

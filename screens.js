@@ -11,7 +11,7 @@ function reviewUI(){
  log.querySelector("h2").prepend(button("close96","閉じる",()=>{log.close();if(el("rank"))el("rank").hidden=true}));log.append(content);
  window.dashRanks99=()=>{
    const show=i=>{
-     content.innerHTML='<select aria-label="難易度">'+["ノーマル","ハード","修羅"].map((n,j)=>'<option '+(i===j?'selected':'')+'>'+n+'</option>').join('')+'</select>'+ledger.dashRank(i);
+     content.innerHTML='<select aria-label="難易度">'+["ノーマル","ハード","修羅"].map((n,j)=>'<option '+(i===j?'selected':'')+'>'+n+'</option>').join('')+'</select>'+ledger.dashRank(i)+ledger.dashRank(i,true);
      content.querySelector("select").onchange=e=>show(e.target.selectedIndex)
    };show(dash?arcade.tier:0);log.showModal();log.scrollTop=0
  };

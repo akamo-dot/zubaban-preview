@@ -3,7 +3,7 @@ const catalog=(()=>{
  const key="zubaban.rewards.1",stats="zubaban.store.events.",swingKeys=["kirihodai-v1-rec","kirihodai-v1-hard","zubaban-shura"];
  const read=()=>playStats.read(key,{earned:{},room:0,weapon:0,used:{},swings:null});
  let config,items=[],current={},pending={};
- const item=id=>items.find(v=>v.id===id),price=id=>"¥"+item(id).price;
+ const item=id=>items.find(v=>v.id===id),price=id=>item(id).prototype?"試作中":"¥"+item(id).price;
  const save=d=>previewLocal.setItem(key,JSON.stringify(d));
  const runner=!!document.getElementById("dashShare");
  function event(action,id){
@@ -60,6 +60,7 @@ const catalog=(()=>{
    return i<0?"ごほうび全獲得":label(["room","weapon","title"][i])+"まで あと"+Math.max(0,config.thresholds[game][i]-n)+(game==="dash"?"m":"太刀")
  }
  function card(p){
+   if(p.prototype)return '<article data-sku="'+p.id+'"><img src="'+gear.icon(p.id).toDataURL()+'" style="object-fit:contain" alt=""><div><b>大太刀（おおだち）</b><p>長い刃で、まとめて斬る<br>試作中 ・ パック対象外</p><button>ほしい</button></div></article>';
    return '<article data-sku="'+p.id+'"><img src="./public/art/shop-'+p.id+'.webp" alt=""><div><b>'+p.name+'</b><p>¥'+p.price+'</p><button>ほしい</button></div></article>'
  }
  function wire(d){
@@ -69,7 +70,7 @@ const catalog=(()=>{
      observer.observe(a);
      const id=a.dataset.sku;
      a.querySelector("button").onclick=()=>{
-       event("ほしい",id);if(read().used[id])event("お試し後の希望",id);
+       if(id==="odachi")a.querySelector("button").textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id);
        let msg=d.querySelector("output");if(!msg){msg=document.createElement("output");d.querySelector("header").after(msg)}
        msg.textContent="ありがとう！発売準備中です";msg.hidden=false;clearTimeout(msg.timer);msg.timer=setTimeout(()=>msg.hidden=true,2100)
      }
@@ -77,7 +78,7 @@ const catalog=(()=>{
    d.showModal()
  }
  function shop(){
-   const d=sheet("ショップ"),p=config.pack,sum=items.reduce((n,i)=>n+i.price,0);
+   const d=sheet("ショップ"),p=config.pack,sum=items.filter(i=>!i.prototype).reduce((n,i)=>n+i.price,0);
    d.id="shop99";
    d.insertAdjacentHTML("beforeend",'<article class="pack99" data-sku="pack"><b>'+p.name+'</b><p>'+p.copy+'</p><small>広告なしの復活つき</small><div><s>¥'+sum+'</s>　<strong>¥'+p.price+'</strong>　'+Math.round(100-p.price/sum*100)+'%引き</div><button>ほしい</button><small>'+p.notice+'</small></article>');
    for(const type of ["room","weapon"])d.insertAdjacentHTML("beforeend","<h3>"+(type==="room"?"試し斬りの部屋":"武器")+"　・　券 "+read()[type]+"枚</h3>"+items.filter(p=>p.kind===type).map(card).join(""));
@@ -88,6 +89,12 @@ const catalog=(()=>{
    if(current[p.kind]){const d=sheet("お試し中");d.insertAdjacentHTML("beforeend","<p>次のプレイで別の武器を選べます。</p>");d.showModal();return}
    const d=sheet(p.name),k=p.kind,n=read()[k],i=k==="room"?0:1;
    d.id="offer99";
+   if(p.prototype){
+     d.insertAdjacentHTML("beforeend",card(p)+(read().used[id]?"<p>無料お試し済み</p>":'<button class="use99">無料で1プレイ試す</button>'));
+     const use=d.querySelector(".use99");
+     if(use)use.onclick=()=>{pending[k]=id;d.close();go()};
+     return wire(d)
+   }
    d.insertAdjacentHTML("beforeend",card(p)+"<p>"+label(k)+"　"+n+"枚</p>"+(n?'<button class="use99">お試し券で遊ぶ</button><p>'+(i?"1プレイだけ使えます":"元に戻すか退出すると終了します")+"</p>":"<p>斬り放題で "+config.thresholds.slice[i]+"太刀<br>または疾走斬りで "+config.thresholds.dash[i]+"m<br>各1回、獲得できます</p>"));
    if(n)d.querySelector(".use99").onclick=e=>{
      if(!read()[k]||current[k])return d.close();
@@ -100,20 +107,23 @@ const catalog=(()=>{
    const p=item(id);if(!p)return true;
    const k=p.kind;if(current[k]===id)return true;
    if(pending[k]!==id)return false;
-   const d=read();if(!d[k])return false;
-   d[k]--;d.used[id]=true;save(d);event("使用",id);current[k]=id;delete pending[k];return true
+   const d=read();
+   if(p.prototype){if(d.used[id])return false}
+   else {if(!d[k])return false;d[k]--}
+   d.used[id]=true;save(d);event("使用",id);current[k]=id;delete pending[k];return true
  }
  function end(kind){
    if(kind){delete current[kind];delete pending[kind]}
    else {current={};pending={}}
  }
- function can(id){const k=item(id)?.kind;return !!k&&(current[k]===id||pending[k]===id&&read()[k]>0)}
+ function can(id){const k=item(id)?.kind;return !!k&&(current[k]===id||pending[k]===id&&(item(id).prototype?!read().used[id]:read()[k]>0))}
  function sessionDash(id,unlock){
    previewSession.setItem("dashWeapon",JSON.stringify({id,unlock,trial:pending.weapon===id}))
  }
  function dashWeapon(){
    let a;try{a=JSON.parse(previewSession.getItem("dashWeapon"))}catch{}
    if(!a)return "katana";
+   if(current.weapon)end("weapon");
    if(a.trial){pending.weapon=a.id;previewSession.removeItem("dashWeapon");return activate(a.id)?a.id:"katana"}
    return !item(a.id)||(a.unlock&&["1","2"].includes(previewSession.getItem("settings.unlock")))||ledger.dev&&a.unlock?a.id:"katana"
  }

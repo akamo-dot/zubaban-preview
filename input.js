@@ -111,6 +111,29 @@ function move(e) {
     trialMove(x, y);
     return;
   }
+  if(gear.id==="odachi"&&(state==="play"||state==="giant")){
+    if(!stroke){stroke=newS(x,y);odachi.reset();return}
+    const a=stroke.pts[0],b=[x,y],m=odachi.swing(a,b);
+    if(!m)return;
+    stroke.pts[0]=b;moved=.16;
+    if(mode==="normal")actions.sever(a,b);
+    for(const q of [...targets()].sort((u,v)=>v.y-u.y)){
+      if(m.s.seen.has(q)||q.arc===m.s)continue;
+      if(q.bomb||q.o.explosive){
+        const n=Math.ceil(hyp(x-a[0],y-a[1])/2);
+        for(let i=0;i<=n;i++)if(inside(q,a[0]+(x-a[0])*i/n,a[1]+(y-a[1])*i/n)){
+          m.s.seen.add(q);hitSeg(q,a,b);break
+        }
+        continue
+      }
+      const line=odachi.contact(m,p=>inside(q,...p),q.giant?null:[q.x,q.y],q.rad);
+      if(line){
+        m.s.seen.add(q);hitSeg(q,...line);
+        if(!stroke)return
+      }
+    }
+    return
+  }
   if (!stroke) {
     stroke = newS(x, y);
     for (const o of targets()) if (inside(o, x, y)) stroke.on.set(o, [x, y]);

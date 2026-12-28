@@ -11,7 +11,7 @@ const gear = (() => {
   const icons = new Map();
   function icon(id) {
     if (icons.has(id)) return icons.get(id);
-    if(["kitchen","katana","claw","beam"].includes(id)){const pic=forgedIcon(id,id==="katana"&&pathA.p?.gold);icons.set(id,pic);return pic}
+    if(["kitchen","katana","claw","beam","odachi"].includes(id)){const pic=forgedIcon(id,id==="katana"&&pathA.p?.gold);icons.set(id,pic);return pic}
     const c = mk(720, 240),
       b = c.getContext("2d");
     b.scale(2, 2);
@@ -214,7 +214,7 @@ const gear = (() => {
       if (!locked) status.textContent = (o===selected?"✓ ":"")+(o.access==="future"?"使用可":o.practice&&!onUse?"試し斬りへ":o===selected?"選択中":"使用可");
       if(catalog.can(o.id))status.textContent="お試し";
       if(o===loan)status.textContent="仕事机で貸出中";
-      b.append(picture(o), name, status);
+      b.append(picture(o), name, status);if(o.id==="odachi"){name.textContent+="（おおだち）";b.title=o.description;if(locked)status.textContent=catalog.read().used.odachi?"試作中":"無料で1プレイ"}
       if(id==="cards"){
         const n=document.createElement("em");n.textContent=ledger.stat(o.name);b.append(n)
       }
@@ -404,6 +404,7 @@ const gear = (() => {
 // 短い音を武器別に合成。連続入力では同時に重なる余韻を抑える。
 let edgeWhen = -1;
 function edgeSound(id) {
+  if(id==="odachi")return odachi.tone(osc);
   if(!mute&&!mix.old&&id!=="beam"&&recording("edge",id==="kitchen"?1.08:1,.73))return;
   if (!ac || mute) return;
   if (id === "beam") {

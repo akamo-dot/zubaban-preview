@@ -681,6 +681,21 @@ function makeStraw(target, images, host) {
       });
       return;
     }
+    if(sword==="odachi"){
+      const p=[x,y];
+      if(!inp.l){odachi.reset();inp.l=p;return}
+      const m=odachi.swing(inp.l,p);if(!m)return;
+      inp.l=p;
+      for(const q of parts.slice().sort((a,b)=>b.y-a.y)){
+        if(m.s.seen.has(q)||q.arc===m.s)continue;
+        const l=odachi.contact(m,v=>inside(q,v));
+        if(!l)continue;
+        if(K){kCut(q,...l);m.s.seen.add(q);continue}
+        const pair=slash2(q,...l);
+        if(pair){m.s.seen.add(q);for(const p of pair)p.arc=m.s}
+      }
+      return
+    }
     trail.push({ x, y, l: 0.2 });
     if (!inp.l) {
       inp.l = [x, y];
@@ -886,7 +901,7 @@ function makeStraw(target, images, host) {
       g.restore();
     }
     if(sword==="beam"&&inp.on&&inp.l)blades.tip(g,...inp.l);
-    const customStroke=!images.candy&&practiceStroke(g,trail,sword,mark);
+    const customStroke=sword==="odachi"?(odachi.paint(g),true):!images.candy&&practiceStroke(g,trail,sword,mark);
     if (!customStroke&&mark && sword!=="claw") {
       const q = 1 - mark.t / 0.28;
       g.lineCap = "round";

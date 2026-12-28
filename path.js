@@ -129,7 +129,7 @@ const pathA=(()=>{
  }
  function play(id){
    if(p.newModes.includes(id)){p.newModes=p.newModes.filter(x=>x!==id);save();update()}
-   guide129.start(id)
+   guide129.start(gear.id==="odachi"&&["normal","hard"].includes(id)?"odachi":id)
  }
  function mount(){
    const wrap=node("div");wrap.id="goal129";$("journey").before(wrap);

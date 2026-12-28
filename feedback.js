@@ -102,7 +102,7 @@ const feedback = (() => {
     if (kind === "touch" || kind === "release") quiet = false;
     if (quiet) return;
     if (kind === "lift") quiet = true;
-    if (kind === "cut" && motion) {
+    if (kind === "cut" && weapon!=="odachi" && motion) {
       const length = Math.hypot(x,y);
       cutAt = now;
       dx = length ? x / length : 0;

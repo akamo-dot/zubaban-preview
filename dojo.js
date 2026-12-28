@@ -74,7 +74,7 @@ window.matGame = (() => {
   async function open(t) {
     if (!gear.available(t)) return;
     listY=$("stageRack").scrollTop;selectedId=t.id;
-    blade = t.id==="desk"?gear.deskSword:gear.practiceItem;
+    blade = t.id==="desk"&&gear.practiceItem.id!=="odachi"?gear.deskSword:gear.practiceItem;
     audio();
     blades.loadSnd();
     const id = ++epoch;
@@ -122,7 +122,7 @@ window.matGame = (() => {
       if(catalog.item(blade.id)&&!gear.all&&!catalog.activate(blade.id))throw Error("ticket");
       if(mix.old)arrivalSound(1.2);
       storage.set("target", t.id);
-      trialRoom=catalog.can(t.id);currentTarget=t.name;beginPractice();guide129.start(ken?"ken":"practice");
+      trialRoom=catalog.can(t.id);currentTarget=t.name;beginPractice();guide129.start(blade.id==="odachi"?"odachi":ken?"ken":"practice");
     } catch (e) {
       if (id === epoch) {
         close();
@@ -147,7 +147,7 @@ window.matGame = (() => {
 
   function back(){
     if(!scene)return;
-    if((trialRoom||catalog.can(blade.id)||catalog.can("claw")||catalog.can("beam"))&&$("suiteEnd").hidden&&!confirm("戻ると、お試しは終わります"))return;
+    if((trialRoom||catalog.can(blade.id)||catalog.can("odachi")||catalog.can("claw")||catalog.can("beam"))&&$("suiteEnd").hidden&&!confirm("戻ると、お試しは終わります"))return;
     select()
   }
   // Wait for the native click before replacing the scene. Switching on pointerup
@@ -173,7 +173,7 @@ window.matGame = (() => {
   };
   $("new").onclick = () => {
     if(!scene)return;
-    if(catalog.can(blade.id)||trialRoom||catalog.can("claw")||catalog.can("beam"))return back();
+    if(catalog.can(blade.id)||trialRoom||catalog.can("odachi")||catalog.can("claw")||catalog.can("beam"))return back();
     audio();blades.stop();mix.flush();mix.setPhase("");feedback.emit("reset");
     beginPractice();
     if(scene.finish){scene.reset();scene.render();return}
@@ -198,7 +198,7 @@ window.matGame = (() => {
     gear.choose((b) => {
       blade = b;
       if(catalog.item(b.id)&&!gear.all&&!catalog.activate(b.id))return;
-      scene.switchBlade(b.effect);playStats.config(blade.name,ken);
+      scene.switchBlade(b.effect);if(b.id==="odachi")guide129.start(b.id);playStats.config(blade.name,ken);
       settings();
     },false,currentTarget==="仕事机"?blade:null);
   };

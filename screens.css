@@ -214,3 +214,5 @@ body #menu#menu #modes#modes button[id]:not([hidden]) small div b{display:inline
 body #menu#menu #modes#modes button[id]:not([hidden]) small em{overflow:visible!important;letter-spacing:-.05em}
 body #menu#menu #modes#modes button[id]:not([hidden]) small em b{letter-spacing:-.025em}
 #victory.meal111{padding-block:6px;box-sizing:border-box}
+
+.store99 article[data-sku="odachi"]{grid-template-columns:minmax(0,1fr) minmax(140px,1.7fr);font-size:14px;line-height:1.55}

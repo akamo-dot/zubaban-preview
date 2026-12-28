@@ -124,7 +124,11 @@ function start(m = "normal") {
   $("playHome").hidden = false;
   mode = m;
   if(!gear.fixed(m)&&catalog.item(gear.id)&&!gear.all&&!catalog.activate(gear.id))gear.settle();
-  if(m==="hard")recs.hard=arcade.hardRecord;
+  if(m==="normal"||m==="hard"){
+    const key=(m==="hard"?arcade.sliceKey:"kirihodai-v1-rec")+(["claw","odachi"].includes(gear.id)?"-special":"");
+    recs[m]=playStats.read(key,{n:0,c:0,g:0});
+    if(key==="kirihodai-v1-rec")recs[m].n=Math.max(recs[m].n,best)
+  }
   ledger.begin(m,gear.fixed(m)?(m==="sen"?"包丁":"日本刀"):gear.current?.name,null,()=>m==="spot"?[X?.n||0]:m==="sen"?[X?.total||0]:m==="setsuna"?[Z?.ms||false]:[cnt,maxc]);
   playStats.begin(m,gear.fixed(m)?(m==="sen"?"包丁":"日本刀"):gear.current?.name);
   arcadeMusic.play(m);if(m!=="setsuna")mix.start("kamae");
@@ -389,6 +393,7 @@ const inside = (q, x, y) => {
   return opaque(q.o, u, v) && inP(q.p, u, v);
 };
 function sound(o) {
+  if(gear.id==='odachi')odachi.tone(osc);
   if(!mix.old&&gear.id!=="beam"){
     const size=Math.max(o.w,o.h);
     const mat=({camera:"metal",bulb:"glass",beads:"glass",pillow:"cloth",wool:"cloth",cassette:"paper",tape:"metal",fizz:"metal",planter:"ceramic",plate:"ceramic",neko:"ceramic",cards:"paper",tissue:"paper",rock:"stone",ketchup:"wet",apple:"wet",can:"metal",log:"wood"})[o.t]||o.photo?.sound;
@@ -452,7 +457,7 @@ function cutPiece(q, A, B) {
   if (L < 8) return false;
   const dx = (B[0] - A[0]) / L,
     dy = (B[1] - A[1]) / L;
-  marks.push({
+  if(gear.id!=="odachi")marks.push({
     x: (A[0] + B[0]) / 2,
     y: (A[1] + B[1]) / 2,
     dx,
@@ -491,6 +496,8 @@ function cutPiece(q, A, B) {
     sn = Math.sin(q.r);
   feedback.emit("cut", gear.id, dx, dy);
 
+  const arc=gear.id==="odachi"&&odachi.current;
+  const wait=arc?Math.min(.11,arc.n++*.026):0;
   const kids=[];
   const children = q.planes ? q.o.tube.divide(q, a, b) : null;
   for (const [p, s] of [
@@ -520,6 +527,7 @@ function cutPiece(q, A, B) {
     m.w = q.w * 0.4 + s * rnd(F.spinMin, F.spinMax);
     if (q.o.t==="koma") m.w=s*8;
     m.hold = hold;
+    if(arc){m.arc=arc;m.stagger=wait}
     kids.push(m);
   }
   if(mode==="normal")actions.after(q,kids);
@@ -659,10 +667,10 @@ function finish() {
   };
   try {
     previewLocal.setItem(
-      mode === "hard" ? arcade.sliceKey : "kirihodai-v1-rec",
+      (mode === "hard" ? arcade.sliceKey : "kirihodai-v1-rec")+(["claw","odachi"].includes(gear.id)?"-special":""),
       JSON.stringify(recs[mode]),
     );
-    if (mode === "normal")
+    if (mode === "normal"&&!["claw","odachi"].includes(gear.id))
       previewLocal.setItem("kirihodai-v1-best", recs.normal.n);
   } catch {}
   say("", "");
@@ -919,6 +927,7 @@ function step(dt) {
     if (mode!=="normal" && got >= need && !giantWait && !later.some((l) => !l[2])) giant();
   }
   for (const q of [...q0]) {
+    if(q.stagger>0){q.stagger-=dt;continue}
     if(mode==="normal"&&state==="play"&&actions.move(q,k))continue;
     q.vy += F.gravity * k;
     q.x += q.vx * k;
