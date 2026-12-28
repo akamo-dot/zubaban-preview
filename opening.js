@@ -115,11 +115,15 @@ function shatterScreen(title){
     cancelAnimationFrame(frame);canvas.hidden=true;canvas.width=canvas.height=1;
     canvas.onpointerdown=null;canvas.style.pointerEvents=""
   }
+  let elapsed=0,prevFrame=0;
   const start=performance.now(),impactTime=title?(reduced?.55:2.25):0;
   canvas.hidden=false;canvas.style.pointerEvents=title?"auto":"none";
   canvas.onpointerdown=e=>{e.preventDefault();audio();if(reduced)dismiss()};
   function draw(now){
-    const time=(now-start)/1000,t=time-impactTime;
+    // Heavy first-frame work must never bunch several title hits into one frame.
+    if(prevFrame)elapsed+=Math.min(.065,(now-prevFrame)/1000);
+    prevFrame=now;
+    const time=title?elapsed:(now-start)/1000,t=time-impactTime;
     if(t>(reduced?.19:.85)||document.hidden||(!title&&state==="menu")){dismiss();return}
     c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
     if(t>=-.27)hit();
