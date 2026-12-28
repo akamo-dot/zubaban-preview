@@ -4,7 +4,7 @@ const daily=(()=>{
  const key=()=>friendTest.dailyKey,today=playStats.day();
  const first=()=>playStats.read(key()+"seen","")!==today&&playStats.read(key()+"done",null)?.date!==today;
  let last;
- const read=()=>last?.role===friendTest.role?last.data:playStats.read(key()+"done",null);
+ const read=()=>normalized(last?.role===friendTest.role?last.data:playStats.read(key()+"done",null));
  const save=(k,v)=>{try{previewLocal.setItem(key()+k,JSON.stringify(v))}catch{}};
  let intro=false,heard=false,flash=false,quietUntil=0;
  const day=Math.floor(Date.parse(today)/86400000);
@@ -18,7 +18,7 @@ const daily=(()=>{
      const update=()=>{badge.textContent=({interrupted:"中断",running:"再生中"})[ac?.state]||"停止"};
      update();setInterval(update,250)
    }
-   if(first())prepare();
+   if(first())prepare().catch(()=>{});
    if(!intro){friendTest.start().then(controls)}else shatterScreen(true);
  }
  function enable(){if(!mute){audio();arcadeMusic.wake()}}
@@ -40,7 +40,30 @@ const daily=(()=>{
    }
  }
  const names={apple:"りんご",melon:"スイカ",pumpkin:"かぼちゃ",onion:"玉ねぎ",pine:"パイナップル",cake:"ケーキ",cabbage:"キャベツ"};
- const points=r=>Math.round(200*r.pct);
+ // Keep the stored percentages compatible. Calculate in hundredths of a point.
+ const cents=r=>Math.round(r.pct*100)*2;
+ const points=r=>(cents(r)/100).toFixed(2);
+ function normalized(raw){
+   if(!raw||typeof raw.date!=="string"||!Number.isFinite(raw.first??raw.pct))return null;
+   const first=Math.round(100*(raw.first??raw.pct));
+   if(first<0||first>10000)return null;
+   return {...raw,first:first/100,pct:Math.min(first,10000-first)/100,score:2*Math.min(first,10000-first)/100}
+ }
+ function history(){
+   const rows=playStats.read(key()+"week",[]);
+   return Array.isArray(rows)?rows.map(normalized).filter(Boolean):[]
+ }
+ function shareImage(r){
+   const cv=document.createElement("canvas");cv.width=720;cv.height=900;
+   const g=cv.getContext("2d");g.fillStyle="#071529";g.fillRect(0,0,720,900);g.textAlign="center";
+   g.fillStyle="#ffdfa1";g.font="bold 43px serif";g.fillText("ズバババーン　今日の一太刀",360,84);
+   const source=document.querySelector("#daily111 .plate118 img");
+   if(source?.naturalWidth&&source.complete)g.drawImage(source,110,103,500,500);
+   g.fillStyle="white";g.font="bold 35px sans-serif";g.fillText(r.date+"　"+(names[r.id]||names[subject]),360,636);
+   g.font="bold 46px sans-serif";g.fillText(ratio(r),360,719);
+   g.fillStyle="#ffdfa1";g.font="bold 80px sans-serif";g.fillText(points(r)+"点",360,835);
+   return new File([Uint8Array.from(atob(cv.toDataURL().split(",")[1]),c=>c.charCodeAt(0))],"daily.png",{type:"image/png"})
+ }
  const ratio=r=>(r.first??r.pct).toFixed(2)+"% ／ "+(100-(r.first??r.pct)).toFixed(2)+"%";
  function controls(){
    let card=$("later111");
@@ -56,14 +79,14 @@ const daily=(()=>{
    d.innerHTML='<h2>今日の記録</h2><div class="plate118"><img alt=""><b></b><strong></strong><span></span></div><div class="days118"></div><div class="stats118"></div><footer><button>共有</button><button>ホームへ</button></footer><button class="again118">記録なしで練習</button>';
    if(badge)d.append(badge);
    const days=d.querySelector(".days118"),plate=d.querySelector(".plate118");
-   const list=playStats.read(key()+"week",[]).filter(r=>r.date!==today);
+   const list=history().filter(r=>r.date!==today);
    list.push(read());
    const played=[];
    let selected;
    function select(r,btn){
      selected=r;
      for(const b of days.children)b.setAttribute("aria-pressed",String(b===btn));
-     plate.querySelector("img").src=r.image||"public/art/"+subject+"_out.webp";
+     plate.querySelector("img").src=r.image||"public/art/"+(Object.hasOwn(names,r.id)?r.id:subject)+"_out.webp";
      plate.querySelector("b").textContent=r.date.slice(5).replace("-","/")+"　"+(names[r.id]||names[subject]);
      plate.querySelector("strong").textContent=ratio(r);
      plate.querySelector("span").textContent=points(r)+"点"
@@ -76,19 +99,20 @@ const daily=(()=>{
      btn.textContent="月火水木金土日"[i];btn.disabled=!r;btn.title=date;
      if(!r){btn.append(document.createElement("small"));btn.lastChild.textContent="－";continue}
      played.push(r);
-     const img=new Image();img.src=r.image||"public/art/"+subject+"_out.webp";img.alt="";
+     const img=new Image();img.src=r.image||"public/art/"+(Object.hasOwn(names,r.id)?r.id:subject)+"_out.webp";img.alt="";
      btn.append(img,document.createElement("small"));btn.lastChild.textContent=r.pct.toFixed(2)+"%";
      btn.onclick=()=>select(r,btn);
      if(date===today){select(r,btn);if(animate)btn.className="stamp118"}
    }
-   const best=played.reduce((a,b)=>points(a)>points(b)?a:b);
-   const avg=Math.round(played.reduce((s,r)=>s+points(r),0)/played.length);
+   const best=played.reduce((a,b)=>cents(a)>cents(b)?a:b);
+   const avg=(Math.round(played.reduce((s,r)=>s+cents(r),0)/played.length)/100).toFixed(2);
    d.querySelector(".stats118").innerHTML="<div>"+(played.length===1?"今日から記録スタート":"7日間の平均<b>"+avg+"点</b>")+"</div><div>7日間の最高<b>"+points(best)+"点　"+(names[best.id]||names[subject])+"</b></div>";
    const [share,home]=d.querySelectorAll("footer button");
    share.onclick=async()=>{
      const text="ズバババーン　今日の一太刀　"+selected.date+" "+(names[selected.id]||names[subject])+" "+ratio(selected)+" "+points(selected)+"点";
      const url=new URL("./",location.href).href;
-     try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+" "+url);share.textContent="コピー済み"}}catch(e){if(e.name!=="AbortError")prompt("共有用テキスト",text+" "+url)}
+     const payload={text,url};if(navigator.canShare){try{const files=[shareImage(selected)];if(navigator.canShare({...payload,files}))payload.files=files}catch{}}
+     try{if(navigator.share)await navigator.share(payload);else{await navigator.clipboard.writeText(text+" "+url);share.textContent="コピー済み"}}catch(e){if(e.name!=="AbortError")prompt("共有用テキスト",text+" "+url)}
    };
    home.onclick=leave;
    const exit=document.createElement("button");exit.className="exit132";exit.textContent="‹ ホーム";exit.onclick=leave;d.querySelector("h2").prepend(exit);
@@ -99,7 +123,7 @@ const daily=(()=>{
    if(dialog?.open)return;
    save("seen",today);phase="covered";swipe=finger=null;
    controls();
-   const loading=prepare();
+   let loading=prepare();loading.catch(()=>{});
    const d=dialog=document.createElement("dialog");d.id="daily111";
    d.innerHTML='<h2>今日の一太刀</h2><div class="dailyStage"><canvas width="720" height="720"></canvas><div class="silk111"></div></div><p></p><footer><button>開ける</button><button>あとで</button></footer>';
    document.body.append(d);d.showModal();if($("audioState"))d.append($("audioState"));
@@ -120,8 +144,8 @@ const daily=(()=>{
      phase="loading";enable();friendTest.daily("開ける");
      let ok=false;
      const ready=Promise.all([ac?.resume(),mix.drumReady]).then(()=>{ok=true}).catch(()=>{});
-     try{await Promise.all([loading,mute?null:Promise.race([ready,new Promise(r=>setTimeout(r,200))])])}
-     catch{phase="covered";hint.textContent="読み込み失敗。もう一度開けてください";return}
+     try{await Promise.all([loading??=prepare(),mute?null:Promise.race([ready,new Promise(r=>setTimeout(r,200))])])}
+     catch{loading=null;phase="covered";hint.textContent="読み込み失敗。もう一度開けてください";return}
      const name=photos.has(subject)?subject:"apple",ratio=KIND[name][0]/KIND[name][1];
      object=tobj(name,268*Math.min(1,ratio),268/Math.max(1,ratio),photos.get(name).juice);
      buttons.style.visibility="hidden";d.classList.add("unwrap");if(ok&&!mute)mix.dodon();setTimeout(show,110)
@@ -194,15 +218,15 @@ const daily=(()=>{
          }
          if(u<1)return requestAnimationFrame(frame);
          phase="done";title.textContent=pct===50?"真っ二つ":"今日の一太刀";
-         const r={date:today,pct,first,id:object.t};
-         hint.textContent=ratio(r);
+         const r=normalized({date:today,pct,first,id:object.t});
+         hint.textContent=ratio(r)+"　"+points(r)+"点";
          if(practice){
            open.textContent="ホーム";later.remove();buttons.style.visibility="visible";return
          }
          const thumb=document.createElement("canvas");thumb.width=thumb.height=320;
          thumb.getContext("2d").drawImage(c,0,0,320,320);
          r.image=thumb.toDataURL("image/webp",.91);
-         save("week",[...playStats.read(key()+"week",[]).filter(x=>x.date!==today).slice(-6),r]);
+         save("week",[...history().filter(x=>x.date!==today).slice(-6),r]);
          last={role:friendTest.role,data:r};friendTest.daily("割合",pct);save("done",r);controls();
          function advance(){
            if(!d.open||phase!=="done")return;

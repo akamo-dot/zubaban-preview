@@ -295,13 +295,18 @@ const gear = (() => {
     else if (k === "katana") blades.ready();
     else edgeSound(k);
   }
+  async function loadStages(){
+    stages=[];
+    try{
+      await catalog.ready;const rows=await assets99.json("./targets.json?ab=1");
+      if(!Array.isArray(rows))return false;
+      const valid=rows.filter(o=>o&&o.id&&o.name&&Array.isArray(o.parts)&&catalog.public(o.id));
+      if(!["desk","maki","root","kyuri"].every(id=>valid.some(o=>o.id===id)))return false;
+      stages=valid;return true
+    }catch{return false}
+  }
   async function init() {
-    [list, stages] = await Promise.all(
-      ["swords", "targets"].map(async (n) =>
-        (await fetch("./" + n + ".json")).json(),
-      ),
-    );
-    await catalog.ready;stages=stages.filter(o=>catalog.public(o.id));
+    [list] = await Promise.all([assets99.json("./swords.json?ab=1"),catalog.ready,loadStages()]);
     const im = new Image();
     im.alt = "";
     $("chooseGear").prepend(im);
@@ -385,7 +390,7 @@ const gear = (() => {
     choose,
     preview,
     available,
-    stages: (items, go) => row("cards", items, go),
+    loadStages,stages: (items, go) => row("cards", items, go),
     get targets() {
       return stages;
     },

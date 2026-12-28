@@ -5,9 +5,22 @@ const ledger=(()=>{
  const baseKey=k=>k.replace(/Claw$/,"");
  const unit=k=>dash.includes(baseKey(k))?"m":slice.includes(baseKey(k))?"斬":k==="sen"?"点":"本";
  const read=(k,d)=>playStats.read(k,d),save=()=>{try{previewLocal.setItem(key,JSON.stringify(data))}catch{}};
- const row=k=>data.rows[k]??={plays:0,cuts:0};
+ const valid=v=>v&&typeof v==="object"&&!Array.isArray(v);
+ function refresh(){
+   const fresh=read(key,null);
+   if(valid(fresh)&&valid(fresh.rows)){
+     data=fresh;if(!Number.isFinite(data.total))data.total=0
+   }
+ }
+ const row=k=>{
+   const r=valid(data.rows[k])?data.rows[k]:(data.rows[k]={});
+   for(const field of ["plays","cuts"])if(!Number.isFinite(r[field]))r[field]=0;
+   for(const field of ['scores','weapons'])if(r[field]!=null&&!Array.isArray(r[field]))delete r[field];
+   return r
+ };
  let data=read(key,null),run,seq=0,last;
  const alias=t=>t==="テレビ台"?"リビング":t;
+ if(!valid(data)||!valid(data.rows))data=null;else if(!Number.isFinite(data.total))data.total=0;
  if(!data){
    data={rows:{},total:0};
    try{for(const k of Object.keys(previewLocal))if(k.startsWith(playStats.prefix)){
@@ -62,7 +75,7 @@ const ledger=(()=>{
      }catch{}
      friendTest.reviveTime?.(item,ms)
    }
-   friendTest.score(v);run.done=true;data=read(key,data);best(k);const r=row(k);
+   friendTest.score(v);run.done=true;refresh();best(k);const r=row(k);
    if(!run.revived)r.plays++;
    data.total+=cuts-(run.saved||0);r.cuts+=cuts-(run.saved||0);run.saved=cuts||0;
    if(m==="practice"){
@@ -94,7 +107,7 @@ const ledger=(()=>{
  function stat(t){const r=row(alias(t));return (t==="バルーン"?(r.pops??(r.plays?"－":0))+"個":r.cuts+"太刀")+"・"+r.plays+"回"}
  function home(consume=false){
    if(!document.querySelector("#maki small"))return;
-   data=read(key,data);
+   refresh();
    function write(id,str,ks){
      const el=document.querySelector("#"+id+" small");if(!el||el.parentElement.classList.contains("sealed"))return;
      el.innerHTML=str;el.parentElement.classList.toggle("fresh111",ks.some(k=>row(k).fresh)); if(consume)for(const k of ks)row(k).fresh=false
@@ -119,7 +132,7 @@ const ledger=(()=>{
    if(consume)save()
  }
  function details(){
-   data=read(key,data);
+   refresh();
    let h="<small>全モードの合計</small><strong>"+data.total.toLocaleString()+"太刀</strong>";
    for(const [name,ks,history] of [["疾走斬り",dash,data.dashHistory],["斬り放題",slice,data.hardHistory],["時間・精度",Object.keys(names)]]){
      h+="<h3>"+name+(ks===dash||ks===slice?" ・ 通常の部":"")+"</h3>";
@@ -145,7 +158,7 @@ const ledger=(()=>{
  addEventListener("pagehide",leave);
  addEventListener("pointerdown",()=>seq++,true);
  function dashRank(i=arcade.tier,special=false){
-   data=read(key,data);const r=row(dash[i]+(special?"Claw":""));
+   refresh();const r=row(dash[i]+(special?"Claw":""));
    return "<h3>疾走斬り ・ "+tiers[i]+(special?"　特別武器の部":"　通常の部")+"　端末内順位</h3>"+[...(r.scores||[])].sort((a,b)=>b-a).slice(0,10).map((n,i)=>"<section>"+(i+1)+"位　"+n+"m　"+place(n)+"</section>").join("")
  }
  function difference(){
@@ -158,6 +171,6 @@ const ledger=(()=>{
  }
  return {clock:clock132,eligible(){clock132();return !!run&&!run.revived&&run.ms>=30000},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
  cut(flame){if(run&&!run.done&&(flame||run.seq!==seq)){run.cuts++;if(!flame)run.seq=seq;return true}return false},
- next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){data=read(key,data);row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;run.ms=0;clock132(false);return true}return false},
+ next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){refresh();row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;run.ms=0;clock132(false);return true}return false},
  get dev(){return new URLSearchParams(location.search).get("dev")==="1"}}
 })();

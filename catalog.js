@@ -1,7 +1,13 @@
 "use strict";
 const catalog=(()=>{
  const key="zubaban.rewards.1",stats="zubaban.store.events.",swingKeys=["kirihodai-v1-rec","kirihodai-v1-hard","zubaban-shura"];
- const read=()=>playStats.read(key,{earned:{},room:0,weapon:0,used:{},swings:null});
+ const read=()=>{
+   const raw=playStats.read(key,{}),d=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
+   for(const k of ["earned","used"])if(!d[k]||typeof d[k]!=="object"||Array.isArray(d[k]))d[k]={};
+   for(const k of ["room","weapon"])if(!Number.isSafeInteger(d[k])||d[k]<0)d[k]=0;
+   if(!Array.isArray(d.swings))d.swings=null;
+   return d
+ };
  let config,items=[],current={},pending={};
  const item=id=>items.find(v=>v.id===id),price=id=>item(id).prototype?"試作中":"¥"+item(id).price;
  const save=d=>previewLocal.setItem(key,JSON.stringify(d));
@@ -143,5 +149,5 @@ const catalog=(()=>{
    d.earned[id]=true;d[kind]++;save(d);event("獲得",id)
  }
  return {pathTicket,ready,read,migrate,shop,offer,price,item,award,reward,activate,end,can,sessionDash,dashWeapon,event,revival,
-   public:id=>config.free.includes(id)||!!item(id),get title(){const e=read().earned;return e.dash2?config.titles.dash:e.slice2?config.titles.slice:""}}
+   public:id=>["desk","maki","kyuri","root"].includes(id)||config.free?.includes(id)||!!item(id),get title(){const e=read().earned;return e.dash2?config.titles.dash:e.slice2?config.titles.slice:""}}
 })();

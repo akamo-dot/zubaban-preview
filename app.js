@@ -266,8 +266,7 @@ async function boot() {
       await matGame.enter();
       hint.textContent = prev;
     } catch (e) {
-      console.error(e);
-      hint.textContent = "札を読み込めません。再度お試しください";
+      bootRetry(e);
     } finally {
       starting = false;
     }
@@ -300,5 +299,12 @@ boot()
   })
   .catch((e) => {
     $("intro").hidden=true;document.body.classList.remove("opening");$("hint").textContent = "読み込めません。再度開いてください";
-    console.error(e);
+    bootRetry(e);
   });
+
+function bootRetry(error){
+  console.warn("起動データ読み込み失敗",error);
+  const d=document.createElement("dialog"),b=document.createElement("button");
+  b.textContent="もう一度読み込む";b.onclick=()=>location.reload();
+  d.append(b);document.body.append(d);d.showModal()
+}

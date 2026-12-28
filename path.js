@@ -147,8 +147,18 @@ const pathA=(()=>{
  }
  async function init(){
    const cfg=await guide129.ready;levels=cfg.levels;L=cfg.text;
-   const prev=read(key,null);
+   const raw=read(key,null);
+   const prev=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:null;
    p={...fresh(prev?1:["v1-rank","v1-best","v1-rec","v1-hard","target","hint"].some(k=>read("kirihodai-"+k,null)!=null)?5:1),...prev};
+   if(!Number.isInteger(p.level)||!levels[p.level-1])p.level=1;
+   for(const field of ["n","total","tries"])if(!Number.isSafeInteger(p[field])||p[field]<0)p[field]=0;
+   if(p.staged){
+     // The staged build counted entirely different objectives at levels 1–8.
+     if(p.level<=8)p.n=p.tries=0;
+     for(const field of ["staged","firstDay","kept","awards","waiting"])delete p[field]
+   }
+   p.newModes=Array.isArray(p.newModes)?p.newModes.filter(k=>["sen","setsuna","spot"].includes(k)):[];
+   p.gold=p.gold===true&&p.level===10;
    if(p.level===3&&(p.wood||p.n>0)){p.level=4;p.n=0}
    if(!p.v129){p.legacyStages=!!prev||p.level>1;p.v129=true}
    delete p.wood;delete p.teacher;delete p.day;

@@ -48,6 +48,20 @@ window.matGame = (() => {
     blades.stop();
     $("arena").hidden = true;trialRoom=false;
   }
+  function retry(action){
+    const b=document.createElement("button");
+    b.type="button";b.textContent="もう一度読み込む";
+    b.onclick=()=>{b.disabled=true;action()};
+    $("picker").hidden=false;$("choiceStatus").replaceChildren(b)
+  }
+  async function reload(){
+    const version=++epoch;
+    $("choiceStatus").textContent="準備中…";
+    await gear.loadStages();
+    if(version!==epoch||$("practice").hidden)return;
+    targets=gear.targets;select();
+
+  }
   function select() {
     close();
     ken=ken&&pathA.allowed(5);
@@ -61,6 +75,7 @@ window.matGame = (() => {
 
     const order = ["desk","maki","root","kyuri","suite_tv","suite_pantry","suite_museum","suite_balloon"];
     const priority=o=>order.includes(o.id)?order.indexOf(o.id):10;
+    if(!targets.length){$("cards").replaceChildren();return retry(()=>reload())}
     gear.stages(
       targets.filter(o=>catalog.public(o.id)).sort(
         (a, b) =>
@@ -73,7 +88,7 @@ window.matGame = (() => {
     if(tile){const a=tile.getBoundingClientRect(),r=rack.getBoundingClientRect();rack.scrollTop+=Math.max(0,a.bottom-r.bottom)+Math.min(0,a.top-r.top)}
   }
   async function open(t) {
-    if (!gear.available(t)) return;
+    if (!t||!gear.available(t)) return;
     listY=$("stageRack").scrollTop;selectedId=t.id;
     blade = t.id==="desk"&&!["odachi","shuriken"].includes(gear.practiceItem.id)?gear.deskSword:gear.practiceItem;
     audio();
@@ -128,9 +143,9 @@ window.matGame = (() => {
       if (id === epoch) {
         close();
         $("picker").hidden = false;
-        $("choiceStatus").textContent = "もう一度お試しください";
+        retry(()=>open(t));
       }
-      console.error(e);
+      console.warn("試し斬りの読み込み失敗",e);
     }
   }
   let currentTarget,trialRoom=false;
@@ -265,6 +280,15 @@ window.matGame = (() => {
       return subject;
     },
     async direct(id,weapon,useKen=false){
+      if(!gear.targets.length){
+        await this.enter();
+        const version=++epoch;
+        $("choiceStatus").textContent="準備中…";
+        const ok=await gear.loadStages();
+        if(epoch!==version||!this.active)return;
+        if(!ok)return retry(()=>this.direct(id,weapon,useKen));
+        targets=gear.targets;select()
+      }
       const item=gear.targets.find(o=>o.id===id);
       if(!item||!gear.available(item))return;
       if(!this.active)await this.enter();else close();
