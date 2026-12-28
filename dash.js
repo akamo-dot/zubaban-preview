@@ -872,6 +872,47 @@
 
   // Project the three vertical edges onto the same plane used by toL.
   // Keep both the hit polygon and the two torn faces in that plane.
+  function projectClassroom(q){
+    const p=q.side;
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    q.panels=p.faces.map(({corners,uv,light})=>{
+      const points=corners.map(([x,y,z])=>{
+        const xy=toL(q,toS(x,-y,q.z+z-p.z));
+        left=Math.min(left,xy[0]);right=Math.max(right,xy[0]);
+        top=Math.min(top,xy[1]);bottom=Math.max(bottom,xy[1]);return xy
+      });
+      return {points,uv,light}
+    });
+    q.P=[[left,top,0],[right,top,0],[right,bottom,0],[left,bottom,0]];
+    q.c=cen(q.P)
+  }
+  function panelHit(q,x,y){
+    return q.panels.some(({points:P})=>{
+      let sign=0;
+      for(let i=0;i<4;i++){
+        const [a,b]=P[i],[u,v]=P[(i+1)%4],cross=(u-a)*(y-b)-(v-b)*(x-a);
+        if(!cross)continue;
+        if(sign&&sign!==Math.sign(cross))return false;
+        sign=Math.sign(cross)
+      }
+      return !!sign
+    })
+  }
+  function panelTexture(q,b){
+    const tex=world.pictures[q.side.id];
+    for(const {points:P,uv:[u,v,U,V],light} of q.panels){
+      // Two triangles, same diagonal as the street mesh.
+      for(const j of [0,2]){
+        const [x,y]=P[j],[a,c]=P[j?3:1],[d,e]=P[j?1:3];
+        b.save();b.beginPath();b.moveTo(x,y);b.lineTo(a,c);b.lineTo(d,e);b.closePath();b.clip();
+        b.transform(a-x,c-y,d-x,e-y,x,y);
+        if(j){b.translate(1,1);b.scale(-1,-1)}
+        b.drawImage(tex,u*tex.width,v*tex.height,(U-u)*tex.width,(V-v)*tex.height,0,0,1,1);
+        if(light<1){b.fillStyle="rgba(12,9,6,"+(1-light)+")";b.fillRect(0,0,1,1)}
+        b.restore()
+      }
+    }
+  }
   function projectMachine(q) {
     const p = q.side || {
         y: 0,
@@ -956,7 +997,8 @@
     for (const p of q.P) b.lineTo(p[0], p[1]);
     b.closePath();
     b.clip();
-    if (q.cabinet) machineFace(q, b, false);
+    if(q.panels)panelTexture(q,b);
+    else if (q.cabinet) machineFace(q, b, false);
     else b.drawImage(detail(q), d.b[0], d.b[1], d.w, d.h);
     b.globalCompositeOperation = "source-atop";
     for (let i = 0; i < q.P.length; i++) {
@@ -981,7 +1023,8 @@
       b.lineTo(e[0] + nx - dx * 0.04, e[1] + ny - dy * 0.04);
       b.lineTo(p[0] + nx + dx * 0.04, p[1] + ny + dy * 0.04);
       b.clip();
-      if (q.cabinet) machineFace(q, b, true);
+      if(q.panels)b.drawImage(d.it,x,y,w,h);
+      else if (q.cabinet) machineFace(q, b, true);
       else b.drawImage(nearArt.get(q.n)?.cut || d.it, d.b[0], d.b[1], d.w, d.h);
       const grad = b.createLinearGradient(p[0], p[1], p[0] + nx, p[1] + ny);
       grad.addColorStop(0, "#ffeedec7");
@@ -1455,6 +1498,7 @@
     lives: 3,
     immunity: 1.6,
     reach: 16,
+    weaponReach:{shuriken:26},
     comboTime: 1.55,
     change: 400,
     signal: 1.2,
@@ -1952,6 +1996,7 @@
     if (q.side) {
       if (q.side.id === 54) return;
       q.X = q.side.x;
+      if(q.side.faces&&q.z>1)projectClassroom(q);
       if (q.side.edges && q.z > 1) projectMachine(q);
       return;
     }
@@ -2277,6 +2322,7 @@
     }
     const D = DEF[q.n],
       A = D.al;
+    if(q.panels)return panelHit(q,x,y);
     if (q.n==="echo" || q.bonus || !A || q.cabinet || q.side?.edges) return true;
     /* 絵の透明な所は素通りする。支柱の横の空中を斬っても当たらない */ const u =
         Math.round((x - D.b[0]) * PM),
@@ -2293,7 +2339,38 @@
         return true;
     return false;
   };
-  const reach = () => rules.reach;
+  function drawReach(){
+    const range=reach(), [cx,y]=toS(0,0,range);
+    const half=Math.min(W*.47,sc(range)*(course.era===3?3.13:3.75));
+    g.save();
+    const extended=range>rules.reach;
+    if(extended){
+      const [baseX,baseY]=toS(0,0,rules.reach);
+      const end=Math.min(W*.47,half*range/rules.reach);
+      g.fillStyle="#4eefff38";g.beginPath();g.moveTo(cx-half,y);
+      g.lineTo(cx+half,y);g.lineTo(baseX+end,baseY);g.lineTo(baseX-end,baseY);g.fill();
+      g.strokeStyle="#dcffffb0";g.lineWidth=1;g.setLineDash([4,4]);
+      g.beginPath();g.moveTo(baseX-end,baseY);g.lineTo(baseX+end,baseY);g.stroke();g.setLineDash([])
+    }
+    const glow=g.createLinearGradient(0,y-2,0,y+11);
+    glow.addColorStop(0,"#59edff55");glow.addColorStop(1,"#1ee2ff00");
+    g.fillStyle=glow;g.fillRect(cx-half,y,half*2,11);
+    g.beginPath();g.moveTo(cx-half,y);g.lineTo(cx+half,y);
+    g.strokeStyle="#063344a1";g.lineWidth=4;g.stroke();
+    g.strokeStyle="#94faff";g.lineWidth=1.7;g.stroke();
+    for(const side of [-1,1]){
+      const x=cx+side*half;
+      g.beginPath();g.moveTo(x-side*5,y-4);g.lineTo(x+side*2,y);g.lineTo(x-side*5,y+4);
+      g.stroke()
+    }
+    const text=(dist<40&&!extended?"射程 ":"")+range+"m"+(extended?"  +"+(range-rules.reach)+"m":"");
+    g.font="bold 12px sans-serif";g.textAlign="center";g.textBaseline="middle";
+    const w=g.measureText(text).width+14;
+    const x=Math.max(w/2+8,cx-half-w/2-6);
+    g.fillStyle="#052131de";g.beginPath();g.roundRect(x-w/2,y-10,w,20,6);g.fill();
+    g.fillStyle=extended?"#ffe09d":"#b5faff";g.fillText(text,x,y+.5);g.restore()
+  }
+  const reach = () => rules.weaponReach[visualSword] ?? rules.reach;
   function pt(p) {
     const R = reach();
     for (const q of items.slice()) {
@@ -3036,6 +3113,7 @@
     lastM = m;
     gate();
     if(phase==="run"&&!over){
+      drawReach();
       const y=H*rules.hitLine;
       g.save();g.translate(-sx,0);
       const haze=g.createLinearGradient(0,y-9,0,y+13);haze.addColorStop(0,"#ffd27600");haze.addColorStop(.45,"#ffb44969");haze.addColorStop(1,"#ff7e2300");
@@ -3051,9 +3129,9 @@
           w = DEF[q.n].w;
         g.save();
 
-        if(!q.bonus&&!q.boss && q.z<18){
+        if(!q.bonus&&!q.boss && q.z<reach()+2){
           g.save();g.translate(x,y);g.lineWidth=2;
-          g.strokeStyle=q.z<contactDepth()+3?"#ff8353ed":"#ffffe6ad";
+          g.strokeStyle=q.z<contactDepth()+3?"#ff8353ed":q.z<=reach()?"#a5faffdd":"#ffffe674";
           g.beginPath();g.ellipse(0,0,Math.max(8,Math.min(W*.43,k*w*.57)),Math.min(15,k*.09),0,0,Math.PI);g.stroke();g.restore()
         }
         if (!q.fl) {

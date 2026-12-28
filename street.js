@@ -96,7 +96,9 @@ function streetScene(canvas) {
    }
    if(tex.a<.42)discard;
    vec3 rgb=tex.rgb;
-   if(id<0. && light>.09){
+   if(id==-2.){
+     id=37.;rgb=texture(photos,vec3(.5+pos.x/6.48,1.-fract(pos.z/8.),37.)).rgb;
+   }else if(id<0. && light>.09){
      float radius=length(uv.xy-.5);
      if(radius>.49)discard;
      rgb=texture(photos,vec3(fract(pos.xz*.5),37.)).rgb*(.36+smoothstep(.16,.53,radius)*.57)/light;
@@ -190,7 +192,8 @@ function streetScene(canvas) {
      }
    }
    float mist=.85*smoothstep(9.,67.,depth)+.15*smoothstep(0.,42.,depth);
-   color=vec4(mix(rgb*grade*light,fog,clamp(mist,0.,1.)),1.);
+   float lighting=uv.z< -1.5?mix(light,.96,smoothstep(.06,.5,length(uv.xy-.5))):light;
+   color=vec4(mix(rgb*grade*lighting,fog,clamp(mist,0.,1.)),1.);
  }`,
     ),
   );
@@ -270,6 +273,46 @@ function streetScene(canvas) {
     pictures = [],
     poles = new Map();
   let vertices;
+  // Faces in world coordinates. Retain the UVs for picking and cut fragments.
+  function classroom(s,z,id){
+    const start=data.length, faces=[],speaker=id===83,x=s*(speaker?3.105:2.39);
+    const y=speaker?2.88:0,h=speaker?.56:.86,w=speaker?.62:1.22;
+    function face(a,b,c,d,uv,light){
+      quad(a,b,c,d,id,light,uv);
+      faces.push({corners:[a,b,c,d],uv,light})
+    }
+    if(speaker){
+      // Shallow cone enclosure fixed to the wall, opening toward the corridor.
+      const a=z-.31,b=z+.31,m=s*3.19,n=s*3.035;
+      face([m,y+h,a],[n,y+h,a],[n,y,a],[m,y,a],[.90,.13,.994,.90],.64);
+      face([m,y,a],[n,y,a],[n,y,b],[m,y,b],[.87,.45,.99,.86],.45);
+      face([n,y+h,a],[n,y+h,b],[n,y,b],[n,y,a],[.015,.088,.86,.985],.95);
+    }else{
+      // Turn the desk toward the aisle. The outermost corner clears the skirting.
+      const point=(u,v,t)=>[x+s*(.82*u-.572*v),t,z+.572*u+.82*v];
+      function panel(u,v,U,V,lo,hi,uv,l){
+        face(point(u,v,hi),point(U,V,hi),point(U,V,lo),point(u,v,lo),uv,l)
+      }
+      // Keep the parquet UV and joints continuous under contact shadows.
+      function contact(X,Z,a,b,Y,k){
+        ground(X-a,X+a,Z-b,Z+b,Y,-2,k)
+      }
+      contact(x,z,.59,.46,.004,.51);
+      for(const u of [-.41,.41])for(const v of [-.26,.26]){
+        const [X,,Z]=point(u,v,0);contact(X,Z,.087,.08,.008,.22);
+        panel(u-.026,v,u+.026,v,0,.78,[.058,.392,.104,.988],.87);
+        panel(u,v-.026,u,v+.026,0,.78,[.058,.392,.104,.988],.73);
+      }
+      for(const u of [-.41,.41])panel(u,-.26,u,.26,.145,.171,[.23,.657,.76,.69],.67);
+      panel(-.41,.26,.41,.26,.145,.171,[.23,.657,.76,.69],.76);
+      for(const v of [.27,-.27])panel(-.43,v,.43,v,.615,.81,[.06,.211,.947,.397],.89);
+      panel(-.43,-.27,-.43,.27,.615,.81,[.15,.217,.71,.394],.64);
+      panel(-.475,-.315,.475,-.315,.806,h,[.02,.17,.98,.22],.96);
+      panel(-.475,-.315,-.475,.315,.806,h,[.05,.17,.75,.22],.72);
+      face(point(-.475,.315,h),point(.475,.315,h),point(.475,-.315,h),point(-.475,-.315,h),[.105,.013,.892,.154],1.08);
+    }
+    props.push({x,z,y,w,h,id,start,end:data.length,faces});
+  }
   function prop(x, z, y, w, h, id, light) {
     const start = data.length;
     if (id === 53) {
@@ -547,12 +590,13 @@ function streetScene(canvas) {
           front(s*3.16,z+.04,0,.14,3.74,37,.7);
           ground(s*.55,s*.86,z+1,z+5.7,3.71,37,1.7);
           const id=(region>=0?104+region*2:space?93:office?91:school?83:81)+(j+(s>0?1:0))%2;
-          const H=id===108?1.84:id===84?1.24:id===104?.72:.95;
+          if(school){classroom(s,z+(s>0?1.8:5.8),id);continue}
+          const H=id===108?1.84:id===104?.72:.95;
           if(id<83){
             wall(s*2.73,z,z+8,.01,.83,32,.66);
             ground(s*2.72,s*3.2,z,z+8,.84,37,1.1);
           }
-          prop(s*2.8,z+(s>0?1.8:5.8),id===83?1.85:id===94?1.3:id===106||id===107||id===109?1.1:id>=84?0:.86,H*pictures[id].width/pictures[id].height,H,id,1);
+          prop(s*2.8,z+(s>0?1.8:5.8),id===94?1.3:id===106||id===107||id===109?1.1:id>=84?0:.86,H*pictures[id].width/pictures[id].height,H,id,1);
         }
         return;
       }
