@@ -178,7 +178,7 @@ const gear = (() => {
     const im = new Image();
     im.alt = "";
     im.draggable = false;
-    im.src = o.card ? "./public/" + o.card : icon(o.id).toDataURL();
+    im.src = o.id==="odachi"?"./public/art/yoto.png":o.card ? "./public/" + o.card : icon(o.id).toDataURL();
     return im;
   }
   function row(id, items, action, selected = equipped, loan=null) {
@@ -248,10 +248,12 @@ const gear = (() => {
   const fixed=m=>({sen:"kitchen",setsuna:"katana",spot:"katana"})[m];
   function playing(){return (state==="trial"||state==="setsuna")&&fixed(mode)?list.find(x=>x.id===fixed(mode)):equipped}
   function use(o) {
+    if(equipped?.id!==o.id)odachi.clear();
+    if(o.id==="odachi")odachi.prepare();
     equipped = o;
     $("equipped").textContent = o.name;
     $("chooseGear").title = o.name;
-    $("chooseGear").querySelector("img").src = icon(o.id).toDataURL();
+    $("chooseGear").querySelector("img").src = o.id==="odachi"?"./public/art/yoto.png":icon(o.id).toDataURL();
   }
   function choose(cb,standard=false,deskSelection=null) {
     const loan=deskSelection&&!available(this.deskSword)?this.deskSword:null;
@@ -292,6 +294,12 @@ const gear = (() => {
     else edgeSound(k);
   }
   async function init() {
+    const cursed=new Image();
+    cursed.onload=()=>{
+      const c=mk(cursed.width,cursed.height);c.getContext("2d").drawImage(cursed,0,0);
+      icons.set("odachi",c)
+    };
+    cursed.src="./public/art/yoto.png";
     [list, stages] = await Promise.all(
       ["swords", "targets"].map(async (n) =>
         (await fetch("./" + n + ".json")).json(),
@@ -376,7 +384,7 @@ const gear = (() => {
     get all(){return unlocked},get full(){return trueMaster},
     master(on){if(unlocked!==on)changeMaster(on?1:0)},
     equip(id){const b=list.find(o=>o.id===id);if(!b||!available(b))return;practiceItem=b.practice?b:null;if(!b.practice)use(b)},
-    repaint(){icons.clear();use(equipped)},
+    repaint(){icons.delete("katana");use(equipped)},
     icon,
     choose,
     preview,

@@ -43,7 +43,7 @@
     "id": "odachi",
     "name": "妖刀",
     "reading": "ようとう",
-    "description": "斬った跡に紫の炎が残る",
+    "description": "残り火で3秒間、次の物も斬れる",
     "access": "paid",
     "effect": "odachi",
     "sound": "odachi",

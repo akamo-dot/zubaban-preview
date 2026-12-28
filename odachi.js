@@ -4,61 +4,69 @@ const odachi=(()=>{
  const radius=8, duration=175;
  let active=null,marks=[],soundAt=-Infinity;
  function reset(){active=null;marks=[]}
- // Reuse a small atlas of curled translucent fire. The afterglow never
- // enters contact(), so a later target can fly through without being hit.
- let embers=[],atlas;
- const lifetime=2650;
- function clear(){reset();embers=[]}
- function fireAtlas(){
-   const c=document.createElement("canvas");c.width=384;c.height=128;
-   const ctx=c.getContext("2d"),im=ctx.createImageData(384,128);
-   for(let j=0;j<6;j++)for(let y=0;y<128;y++){
-     const h=1-y/127;
-     const spine=(Math.sin(6*h+j*2)*.43+Math.sin(14*h+j)*.18)*h;
-     for(let x=0;x<64;x++){
-       const u=x/32-1-spine;
-       const ripple=Math.sin(h*16+u*5+j)*.11+Math.cos(h*26-u*7+j)*.045;
-       const d=Math.abs(u+ripple*h)/(.045+.54*(1-h)**1.65);
-       const f=Math.exp(-d*d*2),core=f**3*(1-h);
-       const a=(.14*Math.exp(-d*d*.3)+f*.95)*(1-h**1.65);
-       const i=4*(y*384+j*64+x);
-       im.data[i]=83+92*h+159*core;im.data[i+1]=24+43*h+210*core;
-       im.data[i+2]=255;im.data[i+3]=255*a
-     }
-   }
-   ctx.putImageData(im,0,0);return c
+ let embers=[],residual=null,nextCheck=0;
+ let pausedAt=null;
+ const lifetime=3000,atlas=new Image();
+ const prepare=()=>{if(!atlas.src)atlas.src="./public/art/yoto-flame.webp"};
+ function clear(){reset();embers=[];nextCheck=0;pausedAt=null}
+ function pause(){pausedAt??=performance.now()}
+ function resume(){
+   if(pausedAt===null)return;
+   const gap=performance.now()-pausedAt;
+   for(const m of embers){m.now+=gap;m.births=m.births.map(t=>t+gap)}
+   for(const m of marks)m.now+=gap;
+   pausedAt=null
  }
+ // Every root ages from the instant the blade crossed that location.
  function burn(g,m,time){
-   const {points,r,unit,L,now,ux,uy}=m;
-   const age=(time-now)/lifetime,fade=(1-age*age)**2;
-   const alpha=fade*(.69+.31*Math.exp(-age*7));
-   const t=(time-now)/1000,seed=m.seed;
-   g.save();
-   g.lineCap="round";g.lineJoin="round";
+   const {points,unit,L,now,ux,uy}=m,r=unit*8,age=(time-now)/lifetime;
+   const alpha=Math.max(0,1-age**3);
+   g.save();g.lineCap="round";g.lineJoin="round";
    g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
-   for(const [width,color] of [[3.3,"#4922fb33"],[1.7,"#6b2bff70"],[.68,"#6c3bff"],[.23,"#e6deff"]]){
-     g.globalAlpha=alpha;g.lineWidth=r*width*(1-age*.76);g.strokeStyle=color;g.stroke()
+   for(const [width,color] of [[3.3,"#4922fb33"],[1.65,"#6b2bff70"],[.64,"#6c3bff"],[.22,"#fff1ff"]]){
+     g.globalAlpha=alpha;g.lineWidth=r*width*(1-age*.55);g.strokeStyle=color;g.stroke()
    }
-   const n=Math.min(38,Math.ceil(L/unit/9));
-   atlas??=fireAtlas();
-   for(let i=0;i<n;i++){
-     const phase=(i*.618+seed+t*(1.31+.35*Math.sin(i)))%1;
-     const f=(i+.5)/n,idx=f*16,j=Math.floor(idx),k=idx-j;
-     const a=points[j],b=points[j+1],x=a[0]+k*(b[0]-a[0]),y=a[1]+k*(b[1]-a[1]);
-     const wave=i*3.71+seed*20,tip=Math.sin(f*Math.PI)**.38;
-     const height=r*(2.6+2.8*Math.sin(phase*Math.PI)+1.2*Math.sin(wave+t*5))*tip*(1-.45*age);
-     g.save();g.translate(x,y);
-     g.rotate(.24*Math.sin(t*4+wave)+(Math.abs(uy)>.75?(i%2?1:-1)*1.06:0));
-     g.globalAlpha=alpha*(.6+.4*Math.sin(phase*Math.PI));
-     g.drawImage(atlas,i%6*64,0,64,128,-height*.42,-height*.96,height*.84,height);
-     g.restore();
-     if(i%2===0){
-       g.globalAlpha=alpha*Math.sin(Math.PI*phase);
-       g.fillStyle=i%4?"#dbafff":"#968aff";
-       g.fillRect(x+r*Math.sin(wave+t*3)*phase*1.7,y-phase*r*7,unit*1.35,unit*2.6)
+   const frame=(Math.floor(time*.024)+m.seed)%36;
+   const fx=frame%6*256,fy=Math.floor(frame/6)*96;
+   const tall=Math.abs(uy)>.82;
+   for(let i=0;i<16;i++){
+     const [x,y]=points[i],[u,v]=points[i+1],dx=u-x,dy=v-y;
+     const t=(time-m.births[i])/1000,fade=Math.max(0,1-(t/3)**3);
+     const h=Math.min(10*r,L*.48)*(1-Math.exp(-7*t))*(.65+.35*Math.sin((i+.5)*Math.PI/16))*(.42+.58*fade);
+     if(h<.1||!fade)continue;
+     if(atlas.naturalWidth){
+       g.save();g.globalAlpha=fade*.93;
+       // The local Y axis points up the screen, including on a backhand cut.
+       // A vertical slash needs some horizontal volume close to its roots.
+       if(tall){
+         const w=Math.min(h*.67,4*r);
+         g.globalAlpha=fade*.65;
+         g.drawImage(atlas,fx+(i%4)*64,fy+3,64,92,x-w/2,y-h,w,h)
+       }else{
+         g.transform(dx,dy,0,h,x,y);
+         g.drawImage(atlas,fx+i*16,fy+3,16,92,0,-1,1+.55*unit/Math.hypot(dx,dy),1)
+       }
+       g.restore()
      }
+     const p=(t*1.42+i*.618)%1;
+     g.fillStyle="#ddc3ff";g.globalAlpha=fade*Math.sin(Math.PI*p);
+     g.fillRect(x+Math.sin(i*9+t*5)*p*r,y-p*h,unit,2*unit)
    }
    g.restore()
+ }
+ // Check only the line at the roots. Never turn the tall flame artwork
+ // into an invisible hit box. Keep the original swing context for scoring.
+ function linger(visit){
+   const now=performance.now();
+   if(pausedAt!==null||!embers.length||now<nextCheck)return;
+   nextCheck=now+30;
+   try{
+     for(let i=embers.length-1;i>=0;i--){
+       const m=embers[i];
+       if(now-m.now<35||now-m.now>=lifetime)continue;
+       residual=m.s;visit(m)
+     }
+   }finally{residual=null}
  }
  function swing(a,b,unit=1){
    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
@@ -88,15 +96,21 @@ const odachi=(()=>{
    marks=marks.filter(v=>now-v.now<duration);
    if(marks.length>13)marks.shift();
    marks.push(m);
-   if(!s.flame){
-     s.flame={seed:Math.random()};embers.push(s.flame);
+   if(!s.flame||!embers.includes(s.flame)){
+     s.flame={seed:Math.floor(Math.random()*36),births:[]};embers.push(s.flame);
      if(embers.length>6)embers.shift()
    }
-   Object.assign(s.flame,{points,r,unit,L,now,ux,uy});
+   prepare();
+   const prev=s.flame;
+   const births=Array.from({length:16},(_,i)=>{
+     const j=Math.floor(16*(.15+((i+.5)/16-.15/1.3)*1.3*L/(prev.L||1))/1.3);
+     return Math.max(prev.births[j]??now,now-550)
+   });
+   Object.assign(prev,{...m,births,r:unit*2.4});
    return m
  }
  function paint(g){
-   const now=performance.now();
+   const now=pausedAt??performance.now();
    marks=marks.filter(v=>now-v.now<duration);
    embers=embers.filter(m=>now-m.now<lifetime);
    for(const m of embers)burn(g,m,now);
@@ -145,5 +159,12 @@ const odachi=(()=>{
    mix.play("heavy",.78,.88);mix.play("edge",.81,.61,.018);
    osc("sine",168,64,.22,.39);osc("triangle",264,122,.16,.12,.014)
  }
- return {clear,swing,paint,contact,reset,tone,get current(){return active}}
+ function tally(){
+   const s=residual||active;
+   if(!s)return ledger.cut();
+   if(s.counted)return false;
+   s.counted=true;
+   return ledger.cut(s)
+ }
+ return {pause,resume,tally,prepare,linger,get lingering(){return residual},clear,swing,paint,contact,reset,tone,get current(){return residual||active}}
 })();

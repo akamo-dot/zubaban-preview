@@ -1139,7 +1139,7 @@
       combo++;
       comboT = rules.comboTime;
       best1 = Math.max(best1, combo);
-      cuts++;if(ledger.cut()){playStats.cut();dashSwing()}
+      cuts++;if(visualSword==="odachi"?odachi.tally():ledger.cut()){playStats.cut();dashSwing()}
       strokeN++;
       hud();
     }
@@ -1387,7 +1387,7 @@
         say("間一髪！");
       }
     }
-    cuts++;if(ledger.cut()){playStats.cut();dashSwing()}
+    cuts++;if(visualSword==="odachi"?odachi.tally():ledger.cut()){playStats.cut();dashSwing()}
     combo++;
     comboT = rules.comboTime;
     strokeN++;
@@ -1406,7 +1406,7 @@
   let visualSword="katana";
   function start() {
     playStats.pause(false);
-    visualSword=catalog.dashWeapon();
+    visualSword=catalog.dashWeapon();if(visualSword==="odachi")odachi.prepare();
 
     $("dashShare").textContent = "共有";
       $("dashName").hidden =
@@ -1732,7 +1732,7 @@
     clearInput();ledger.clock(true);
     arcade.win(state==="result");$("runOwner").hidden=state!=="result";
     document.body.classList.toggle("paused96",state==="pause");phase = state;playStats.pause(state!=="run");
-    if(state==="pause"){mix.flush();arcadeMusic.pause()}
+    if(state==="pause"){odachi.pause();mix.flush();arcadeMusic.pause()}
     $("menu").hidden = false;
     $("hud").hidden = true;
     $("ttl").textContent = title;
@@ -1800,6 +1800,7 @@
     continue132(button,"dash",restore);
   };
   function resume() {
+    odachi.resume();
     document.body.classList.remove("paused96");ledger.clock(false);
     playStats.pause(false);
     audio();mix.enter("dash");
@@ -2540,6 +2541,14 @@
     if(!course.boss && ((dist>=357&&dist<380)||(dist>=472&&dist<498)))speed*=.69;
     const adv = advance(dt);
     if(adv===null||(!over&&course.era+1<dashRoute.length&&dist>=rules.gates[course.era]))return;
+    if(visualSword==="odachi"&&!over&&!course.warp)odachi.linger(m=>{
+      for(const q of items.slice()){
+        if(q.z<.8||q.z>reach()||q.cut||q.life||m.s.seen.has(q)||!items.includes(q))continue;
+        const d=DEF[q.n];
+        const line=odachi.contact(m,v=>inside(q,v),toG(q,q.c),Math.hypot(d.w,d.h)*sc(q.z));
+        if(line){m.s.seen.add(q);sweep(q,toL(q,line[0]),toL(q,line[1]))}
+      }
+    });
     for (const q of items) {
       if(q.stagger>0){q.stagger-=dt0;continue}
       if (q.life) {

@@ -967,6 +967,13 @@ function makeDesk(target, images, host) {
     const act = inp.on && t - inp.at < 0.12;
     if (K) kStep(dt0);
     const froze = K && K.ph !== "fall";
+    if(!froze&&sword==="odachi")odachi.linger(m=>{
+      for(const q of parts.slice()){
+        if(!q.body||q.cut||m.s.seen.has(q)||q.body.isStatic||q.body.speed<.04)continue;
+        const l=odachi.contact(m,p=>inside(q,p),[q.x,q.y],Math.hypot(q.o.w,q.o.h));
+        if(l&&cutNow(q,...l))m.s.seen.add(q)
+      }
+    });
     if (K && K.ph === "fall")
       slow = K.t < 0.55 ? 0.16 : Math.min(1, 0.16 + (K.t - 0.55) * 1.5);
     else if (froze) slow = 0;

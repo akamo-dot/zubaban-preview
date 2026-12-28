@@ -413,7 +413,7 @@ function sound(o) {
   slash(Math.min(12, holdN), ["bulb","beads"].includes(o.t)?"glass":o.photo?.sound);
 }
 function tally(n) {
-  cnt += n;if(ledger.cut()){playStats.cut();pathA.record('normal')}
+  cnt += n;if(gear.id==="odachi"?odachi.tally():ledger.cut()){playStats.cut();pathA.record('normal')}
   holdN += n;
   combo += n;
   maxc = Math.max(maxc, combo);
@@ -465,15 +465,17 @@ function cutPiece(q, A, B) {
     l: Math.max(L * 0.5, q.rad) + 26,
     t: 0,
   });
-  tally(1);
-  sound(q.o);
+  const after=gear.id==="odachi"&&odachi.lingering;
+  if(!after){tally(1);sound(q.o)}
 
   if (q.o.explosive) {
+    if(after){tally(1);sound(q.o)}
     blast(q);
     return true;
   }
   if (q.a < F.dust || (q0.length > F.limit&&!risky(q))) {
     feedback.emit("cut", gear.id, dx, dy);
+    if(after){tally(1);sound(q.o)}
     pop(q, 6);
     return true;
   }
@@ -490,6 +492,7 @@ function cutPiece(q, A, B) {
     [P, Q] = split(q.p, a[0], a[1], nx, ny);
   if (P.length < 3 || Q.length < 3 || area(P) < 40 || area(Q) < 40)
     return false;
+  if(after){tally(1);sound(q.o)}
   q0.splice(q0.indexOf(q), 1);
   recycle(q);
   const cs = Math.cos(q.r),
@@ -877,6 +880,13 @@ function step(dt) {
   safe99=Math.max(0,safe99-dt);
   grace = Math.max(0, grace - dt);
   if (state!=="over" && inp.on && gear.id === "beam" && !trail.length) blades.move(true, 0);
+  if(state==="play"&&gear.id==="odachi")odachi.linger(m=>{
+    for(const q of q0.slice()){
+      if(q.bomb||q.arc===m.s||q.fade||q.gen>1||t-q.born<.03||m.s.seen.has(q)||!q0.includes(q))continue;
+      const line=odachi.contact(m,p=>inside(q,...p),[q.x,q.y],q.rad);
+      if(line&&cutPiece(q,...line)){m.s.seen.add(q);brand.hit(q.o.t,m.s)}
+    }
+  });
   if (state === "setsuna") duelStep(dt);
   if (state === "trial") trialStep(dt);
   if (state === "play" && combo) {

@@ -133,7 +133,7 @@ window.matGame = (() => {
     }
   }
   let currentTarget,trialRoom=false;
-  function beginPractice(){odachi.clear();ledger.begin("practice",blade.name,currentTarget);playStats.begin("practice",blade.name,currentTarget,ken)}
+  function beginPractice(){odachi.clear();if(blade.id==='odachi')odachi.prepare();ledger.begin("practice",blade.name,currentTarget);playStats.begin("practice",blade.name,currentTarget,ken)}
   $("armory").addEventListener("close",()=>playStats.pause(false));
   $("suiteFinish").onclick=()=>scene?.finish?.();
   $("suiteRetry").onclick=()=>$("new").click();
@@ -233,6 +233,10 @@ window.matGame = (() => {
     $("read").removeAttribute("data-result");
   }
   function noteSwing(a, b) {
+    if(blade.id==="odachi"&&!ken&&odachi.current){
+      if(odachi.current.practiceCounted)return;
+      odachi.current.practiceCounted=true;direction=null;
+    }
     const delta = a && [b[0] - a[0], b[1] - a[1]];
     if (
       !delta ||

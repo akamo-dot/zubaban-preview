@@ -932,6 +932,20 @@ function makeSuite(t,images,host){
    if(mix.phase!=="beat"&&clock>=air&&!document.hidden&&!mute){
      air=clock+1.5;nz("bandpass",t.air,t.air*.88,1.8,2.1,mix.gain(mix.db.air)*.65,0,false,.51)
    }
+   if(sword==="odachi"&&!frozen)odachi.linger(m=>{
+     for(const q of pieces.slice()){
+       if(q.gen||q.wait>0||(!sky&&!q.falling&&!q.body)||m.s.seen.has(q))continue;
+       const line=odachi.contact(m,p=>{
+         const [x,y]=local(q,p);
+         return q.art.solid(x,y)&&inP(q.P,x,y)
+       },[q.x,q.y],Math.hypot(q.art.w,q.art.h));
+       if(!line||!section(q,...line))continue;
+       m.s.seen.add(q);
+       const oldSeen=seen,oldScored=scored;
+       seen=m.s.seen;seen.delete(q);scored=!!m.s.practiceCounted||ken;
+       try{strike(...line,q)}finally{m.s.seen.add(q);seen=oldSeen;scored=oldScored}
+     }
+   });
    paperStep(dt);burstStep(dt);
    if(sky)floatStep(dt);else{physics.advance(dt,pieces);if(id==="museum"||pantry)shatterVase();physics.retire(pieces,realStep);pour(dt)}
  }

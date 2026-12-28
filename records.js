@@ -157,7 +157,7 @@ const ledger=(()=>{
    return (fresh?"自己新記録　":"自己最高まで ")+format(k,Math.abs(v-base))+(fresh?"更新":"")
  }
  return {clock:clock132,eligible(){clock132();return !!run&&!run.revived&&run.ms>=30000},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
- cut(){if(run&&!run.done&&run.seq!==seq){run.cuts++;run.seq=seq;return true}return false},
+ cut(flame){if(run&&!run.done&&(flame||run.seq!==seq)){run.cuts++;if(!flame)run.seq=seq;return true}return false},
  next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){data=read(key,data);row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;run.ms=0;clock132(false);return true}return false},
  get dev(){return new URLSearchParams(location.search).get("dev")==="1"}}
 })();

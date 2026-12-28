@@ -39,7 +39,7 @@ function reviewUI(){
  el("modes").before(el("journey"));el("identity").append(node("span","level96",catalog.title||el("journey").querySelector("span").textContent));
  const stop=dialog("stop96","一時停止");
 
- let started;function close(){if(mode==="setsuna"&&Z?.shown)Z.shown+=performance.now()-started;stop.close();ledger.clock(false);playStats.pause(false);arcadeMusic.play(mode)}
+ let started;function close(){odachi.resume();if(mode==="setsuna"&&Z?.shown)Z.shown+=performance.now()-started;stop.close();ledger.clock(false);playStats.pause(false);arcadeMusic.play(mode)}
  const audioButton=button("snd96","",()=>{el("snd").click();audioButton.textContent=el("snd").textContent;el("matSound").textContent=audioButton.textContent});
  const bg=button("bg96","背景",()=>{{el("bg").click();bg.textContent="背景　"+(bgi+1)+" / "+BGS.length}});
  stop.append(button("","再開",close),button("","やり直す",()=>{close();launch(mode,lastTarget)}),button("","ホーム",()=>{close();toMenu()}),audioButton,bg);
@@ -47,7 +47,7 @@ function reviewUI(){
  const pauseButton=button("pause96","一時停止",()=>{
    if(stop.open||matGame.active)return;guide129.hide();
    audioButton.textContent=el("snd").textContent;bg.textContent="背景";
-   started=performance.now();stop.showModal();ledger.clock(true);playStats.pause(true);arcadeMusic.pause();mix.flush();blades.stop()
+   started=performance.now();odachi.pause();stop.showModal();ledger.clock(true);playStats.pause(true);arcadeMusic.pause();mix.flush();blades.stop()
  });
  pauseButton.className="pause96";document.body.append(pauseButton);
  el("end").prepend(el("medal"));

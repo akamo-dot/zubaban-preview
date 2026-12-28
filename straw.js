@@ -767,6 +767,14 @@ function makeStraw(target, images, host) {
     const act = inp.on && t - inp.at < 0.12;
     if (K) kStep(dt0);
     const froze = K && K.ph !== "fall";
+    if(!froze&&sword==="odachi"&&!kengo)odachi.linger(m=>{
+      for(const q of parts.slice()){
+        if(!q.body||q.fixed||q.body.speed<.04||q.arc===m.s||m.s.seen.has(q)||q.burnt)continue;
+        const l=odachi.contact(m,p=>inside(q,p));
+        const pair=l&&slash2(q,...l);
+        if(pair){m.s.seen.add(q);for(const part of pair)part.burnt=true}
+      }
+    });
     if (K && K.ph === "fall")
       slow = K.t < 0.55 ? 0.16 : Math.min(1, 0.16 + (K.t - 0.55) * 1.5);
     else if (froze) slow = 0;
