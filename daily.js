@@ -3,7 +3,8 @@
 const daily=(()=>{
  const key="zubaban.daily.",today=playStats.day();
  const first=playStats.read(key+"seen","")!==today&&playStats.read(key+"done",null)?.date!==today;
- const read=()=>playStats.read(key+"done",null);
+ let last;
+ const read=()=>last||playStats.read(key+"done",null);
  const save=(k,v)=>{try{previewLocal.setItem(key+k,JSON.stringify(v))}catch{}};
  let intro=false,heard=false,flash=false,quietUntil=0;
  const day=Math.floor(Date.parse(today)/86400000);
@@ -18,13 +19,13 @@ const daily=(()=>{
      update();setInterval(update,250)
    }
    if(first)prepare();
-   if(!intro){if(read()?.date!==today)controls()}else shatterScreen(true);
+   if(!intro){controls()}else shatterScreen(true);
  }
  function enable(){if(!mute){audio();arcadeMusic.wake()}}
  function after(){
    intro=false;
    if(first){save("seen",today);present()}
-   else {if(!heard)flash=true;if(read()?.date!==today)controls()}
+   else {if(!heard)flash=true;controls()}
  }
  function homeInput(e){
    if(intro||dialog?.open||$("menu").hidden||e.target.closest?.("#daily111"))return;
@@ -37,22 +38,74 @@ const daily=(()=>{
      Promise.all([ac?.resume(),mix.primeEdge()]).then(play).catch(()=>{})
    }
  }
+ const names={apple:"りんご",melon:"スイカ",pumpkin:"かぼちゃ",onion:"玉ねぎ",pine:"パイナップル",cake:"ケーキ",cabbage:"キャベツ"};
+ const points=r=>Math.round(200*r.pct);
+ const ratio=r=>(r.first??r.pct).toFixed(2)+"% ／ "+(100-(r.first??r.pct)).toFixed(2)+"%";
  function controls(){
-   const later=document.createElement("button");later.id="later111";later.textContent="今日の一太刀";later.onclick=present;
-   if(read()?.date!==today)$("menu").append(later)
+   let card=$("later111");
+   if(!card){card=document.createElement("button");card.id="later111";$("journey").before(card)}
+   const r=read();
+   card.innerHTML="<b>今日の一太刀</b><span></span>";
+   card.lastChild.textContent=r?.date===today?ratio(r)+"　"+points(r)+"点 ›":"まだ斬っていない ›";
+   card.onclick=()=>present()
  }
- function present(){
-   $("later111")?.remove();
-   if(dialog?.open||read()?.date===today)return;
-   save("seen",today);phase="covered";
+ function week(d,leave,animate){
+   phase="week";d.className="weekly";
+   const badge=$("audioState");
+   d.innerHTML='<h2>今日の記録</h2><div class="plate118"><img alt=""><b></b><strong></strong><span></span></div><div class="days118"></div><div class="stats118"></div><footer><button>共有</button><button>ホームへ</button></footer><button class="again118">記録なしで練習</button>';
+   if(badge)d.append(badge);
+   const days=d.querySelector(".days118"),plate=d.querySelector(".plate118");
+   const list=playStats.read(key+"week",[]).filter(r=>r.date!==today);
+   list.push(read());
+   const played=[];
+   let selected;
+   function select(r,btn){
+     selected=r;
+     for(const b of days.children)b.setAttribute("aria-pressed",String(b===btn));
+     plate.querySelector("img").src=r.image||"public/art/"+subject+"_out.webp";
+     plate.querySelector("b").textContent=r.date.slice(5).replace("-","/")+"　"+(names[r.id]||names[subject]);
+     plate.querySelector("strong").textContent=ratio(r);
+     plate.querySelector("span").textContent=points(r)+"点"
+   }
+   const now=new Date(today+"T12:00:00");
+   for(let i=0;i<7;i++){
+     const dt=new Date(now);dt.setDate(dt.getDate()-(now.getDay()+6-i)%7);
+     const date=playStats.day(dt),r=list.find(x=>x.date===date);
+     const btn=document.createElement("button");days.append(btn);
+     btn.textContent="月火水木金土日"[i];btn.disabled=!r;btn.title=date;
+     if(!r){btn.append(document.createElement("small"));btn.lastChild.textContent="－";continue}
+     played.push(r);
+     const img=new Image();img.src=r.image||"public/art/"+subject+"_out.webp";img.alt="";
+     btn.append(img,document.createElement("small"));btn.lastChild.textContent=r.pct.toFixed(2)+"%";
+     btn.onclick=()=>select(r,btn);
+     if(date===today){select(r,btn);if(animate)btn.className="stamp118"}
+   }
+   const best=played.reduce((a,b)=>points(a)>points(b)?a:b);
+   const avg=Math.round(played.reduce((s,r)=>s+points(r),0)/played.length);
+   d.querySelector(".stats118").innerHTML="<div>"+(played.length===1?"今日から記録スタート":"7日間の平均<b>"+avg+"点</b>")+"</div><div>7日間の最高<b>"+points(best)+"点　"+(names[best.id]||names[subject])+"</b></div>";
+   const [share,home]=d.querySelectorAll("footer button");
+   share.onclick=async()=>{
+     const text="ズバババーン　今日の一太刀　"+selected.date+" "+(names[selected.id]||names[subject])+" "+ratio(selected)+" "+points(selected)+"点";
+     const url=new URL("./",location.href).href;
+     try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+" "+url);share.textContent="コピー済み"}}catch(e){if(e.name!=="AbortError")prompt("共有用テキスト",text+" "+url)}
+   };
+   home.onclick=leave;
+   d.querySelector(".again118").onclick=()=>{leave();present(true)};
+   if(animate&&!mute)mix.dodon()
+ }
+ function present(practice=false){
+   if(dialog?.open)return;
+   save("seen",today);phase="covered";swipe=finger=null;
+   controls();
    const loading=prepare();
    const d=dialog=document.createElement("dialog");d.id="daily111";
    d.innerHTML='<h2>今日の一太刀</h2><div class="dailyStage"><canvas width="720" height="720"></canvas><div class="silk111"></div></div><p></p><footer><button>開ける</button><button>あとで</button></footer>';
    document.body.append(d);d.showModal();if($("audioState"))d.append($("audioState"));
    const c=d.querySelector("canvas"),b=c.getContext("2d"),title=d.querySelector("h2"),hint=d.querySelector("p"),buttons=d.querySelector("footer"),[open,later]=d.querySelectorAll("button");
    b.scale(2,2);
-   function leave(){if(phase==="covered")controls();if($("audioState"))document.body.append($("audioState"));d.close();d.remove();mix.setPhase("");finger=null}
-   d.oncancel=e=>{e.preventDefault();if(["covered","done"].includes(phase))leave()};
+   function leave(){controls();if($("audioState"))document.body.append($("audioState"));d.close();d.remove();mix.setPhase("");finger=null}
+   d.oncancel=e=>{e.preventDefault();if(["covered","done","week","ready"].includes(phase))leave()};
+   if(!practice&&read()?.date===today){week(d,leave,false);return}
    later.onclick=leave;
    function show(){
      if(!d.open)return;
@@ -78,34 +131,39 @@ const daily=(()=>{
      if(swipe){
        b.fillStyle="rgba(3,7,25,.38)";b.fillRect(-180,-180,720,720);
        b.shadowBlur=12;b.shadowColor="#22bfff";b.lineWidth=3;b.strokeStyle="white";
-       b.beginPath();b.moveTo(...swipe.a);b.lineTo(...swipe.z);b.stroke()
+       b.beginPath();b.moveTo(...(swipe.start||swipe.a));b.lineTo(...swipe.z);b.stroke()
      }
      b.restore()
    }
    function pos(e){const r=c.getBoundingClientRect();return [(e.clientX-r.x)*360/r.width-180+object.w/2,(e.clientY-r.y)*360/r.height-180+object.h/2]}
-   c.onpointerdown=e=>{
+   d.addEventListener("touchmove",e=>{if(phase!=="week"&&e.cancelable)e.preventDefault()},{passive:false});
+   d.onpointerdown=e=>{
      if(phase!=="ready"||finger!=null)return;
-     enable();finger=e.pointerId;c.setPointerCapture(finger);
+     enable();finger=e.pointerId;d.setPointerCapture(finger);
      swipe={a:pos(e),z:pos(e)};feedback.emit("touch","katana");blades.ready();paint()
    };
-   c.onpointermove=e=>{
+   d.onpointermove=e=>{
      if(finger!==e.pointerId)return;
      const a=swipe.a,z=swipe.z=pos(e),len=hyp(z[0]-a[0],z[1]-a[1]);paint();
      swipe.line=null;if(len<18)return;
      const dx=(z[0]-a[0])/len,dy=(z[1]-a[1])/len;
-     const span=ends(object.hull,...a,dx,dy);if(!span||span[0]>len||span[1]<0)return;
+     const span=ends(object.hull,...a,dx,dy);swipe.start=null;if(!span||span[0]>len||span[1]<0)return;
+     if(span[0]<0){swipe.start=[a[0]+span[0]*dx,a[1]+span[0]*dy];paint()}else swipe.start=null;
+     if(len<span[1]||inP(object.hull,...z))return;
      swipe.line={x:a[0],y:a[1],dx,dy};
      if(!swipe.sounded){practiceHit("katana",object.photo.sound);swipe.sounded=true}
    };
-   c.onpointercancel=()=>{if(finger==null)return;finger=swipe=null;mix.setPhase("");paint()};
-   c.onpointerup=e=>{
+   d.onpointercancel=()=>{if(finger==null)return;finger=swipe=null;mix.setPhase("");paint()};
+   d.onpointerup=e=>{
      if(e.pointerId!==finger)return;
-     c.onpointermove(e);finger=null;
+     d.onpointermove(e);finger=null;
      const l=swipe.line;
      if(l)bits=chop(object,180-object.w/2,180-object.h/2,[l],true);
-     if(!l||bits.length!==2){swipe=null;mix.setPhase("");paint();hint.textContent="物の上をなぞってください";return}
+     if(!l||bits.length!==2){swipe=null;mix.setPhase("");paint();hint.textContent="端まで斬り抜いてください";return}
      phase="beat";feedback.emit("lift","katana");blades.sheathe();hint.textContent="";
-     const a=bits.map(o=>area(o.p)),pct=Math.round(10000*Math.min(...a)/(a[0]+a[1]))/100;
+     const vertical=Math.abs(l.dy)>Math.abs(l.dx)+.001;
+     const a=bits.slice().sort((u,v)=>vertical?u.x-v.x:u.y-v.y).map(o=>area(o.p));
+     const first=Math.round(10000*a[0]/(a[0]+a[1]))/100,pct=Math.min(first,Math.round(100*(100-first))/100);
      setTimeout(()=>{
        blades.scatter(1,"straw");practiceHit("katana",object.photo.sound);swipe=null;
        const begin=performance.now();
@@ -121,9 +179,21 @@ const daily=(()=>{
          }
          if(u<1)return requestAnimationFrame(frame);
          phase="done";title.textContent=pct===50?"真っ二つ":"今日の一太刀";
-         hint.textContent=pct.toFixed(2)+"%　／　"+(100-pct).toFixed(2)+"%";
-         if(pct===50&&!mute)mix.dodon();save("done",{date:today,pct});
-         open.textContent="ホーム";later.remove();buttons.style.visibility="visible"
+         const r={date:today,pct,first,id:object.t};
+         hint.textContent=ratio(r);
+         if(practice){
+           open.textContent="ホーム";later.remove();buttons.style.visibility="visible";return
+         }
+         const thumb=document.createElement("canvas");thumb.width=thumb.height=320;
+         thumb.getContext("2d").drawImage(c,0,0,320,320);
+         r.image=thumb.toDataURL("image/webp",.91);
+         save("week",[...playStats.read(key+"week",[]).filter(x=>x.date!==today).slice(-6),r]);
+         last=r;save("done",r);controls();
+         function advance(){
+           if(!d.open||phase!=="done")return;
+           d.onclick=null;week(d,leave,true)
+         }
+         d.onclick=advance;setTimeout(advance,1500)
        }requestAnimationFrame(frame)
      },mix.beat*1000)
    };

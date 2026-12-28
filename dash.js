@@ -3141,7 +3141,7 @@
   let lastM = 0,hudInset=0;
   function size() {
     vw = innerWidth;
-    vh = innerHeight;
+    vh = document.getElementById('c').getBoundingClientRect().height || innerHeight;
     dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = vw * dpr;
     cv.height = vh * dpr;

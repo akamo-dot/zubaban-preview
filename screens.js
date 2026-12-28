@@ -35,15 +35,7 @@ function reviewUI(){
  el("feelDialog").querySelector("details").before(el("install"));
  installed();
  const shop=button("shop96","ショップ",catalog.shop);el("menu").querySelector("nav").append(shop);
- window.living96=()=>{
-   if(playStats.read("living.prompt",false))return;
-   try{previewLocal.setItem("living.prompt","true")}catch{}
-   const d=dialog("invite96","次はリビングを斬る？");
-   d.append(button("","リビングを見る",async()=>{
-      d.close();if(!matGame.active)await matGame.enter();
-      const card=el("cards").querySelector('[data-id="suite_tv"]');card?.scrollIntoView({block:"center"});card?.focus()
-   }),button("","あとで",()=>d.close()));d.showModal()
- };
+
  el("modes").before(el("journey"));el("identity").append(node("span","level96",catalog.title||el("journey").querySelector("span").textContent));
  const stop=dialog("stop96","一時停止");
  const onMat=()=>matGame.active;
@@ -85,7 +77,7 @@ function resultPanel(show){
  if(!id(owner).hidden)move(owner);
  if(window.earned102){const bonus=document.createElement("b");bonus.textContent=window.earned102;bonus.style.color="#ffda79";panel.append(bonus);window.earned102=""}
  move(dash?'revive':'continue99'); move(dash?'go':'again');
- if(!dash&&mode==='spot')move('retryTarget');
+
  panel.append(nav);
  for(const k of dash?['dashShare','dashRank96','home']:['send','er','em'])move(k,nav);
  box.restore=()=>{back.forEach(fn=>fn());box.remove()};

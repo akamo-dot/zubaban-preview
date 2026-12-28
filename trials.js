@@ -329,7 +329,7 @@ const trialPool=["cabbage","apple","melon","pumpkin","clock","earth","neko","dar
 let trialChoice="",lastTarget="";
 function pickTrial(exclude,loaded=false){
   const options=trialPool.filter(k=>k!==exclude&&(!loaded||photos.has(k)));
-  return options[Math.floor(Math.random()*options.length)]||"cabbage";
+  return options[Math.floor(Math.random()*options.length)]||(exclude==="cabbage"?"apple":"cabbage");
 }
 function registerTrials(){
   for(const [key,name,cut,sound] of trialExtras){
@@ -748,7 +748,7 @@ function closeTrial(v) {
   ending(v);
   if(mode==="sen"||mode==="spot"){
     $("retryGear").hidden=true;
-    $("retryTarget").hidden=mode!=="spot";
+    $("retryTarget").hidden=true;
     $("again").textContent="もう一回ズバる";
     $("em").textContent="ホーム";
   }

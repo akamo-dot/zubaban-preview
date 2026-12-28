@@ -59,7 +59,7 @@ async function launch(k,target="") {
   if(k==="sen")preparePlate();
   if(k==="spot"){
     registerTrials();
-    trialChoice=target||pickTrial(lastTarget);
+    trialChoice=pickTrial(lastTarget);
     for(const id of trialPool)ensurePhoto(id).catch(()=>{});
   }
   const needed = {

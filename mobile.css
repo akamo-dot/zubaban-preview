@@ -1,0 +1,79 @@
+
+:root{--pageH:100dvh;--top118:env(safe-area-inset-top,0px);--bottom118:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
+html,body,body #c,body #street,body #intro,body #menu,body #practice,body #daily111,body.triumph::before,body #snow{height:var(--pageH)!important;max-height:none!important;bottom:auto}
+html,body{background:#071426}
+body #victory{bottom:auto;height:calc(var(--pageH) - var(--top118) - var(--bottom118))}
+body #menu#menu:has(#identity):not([hidden]){
+ padding:calc(43px + var(--top118)) 0 calc(16px + var(--bottom118))!important;
+ gap:8px;justify-content:flex-start!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch
+}
+body #menu#menu:has(#identity)>:is(h1,nav,#identity,#modes,#journey,#later111){flex:none!important;margin-block:0!important}
+body #menu#menu:has(#identity) h1{order:-4}
+body #menu#menu:has(#identity) h1 small{display:block!important}
+body #menu#menu #later111,body #menu#menu:has(#identity) #journey{width:min(94vw,610px);position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap;min-height:34px;height:34px;padding:0 12px;box-shadow:none;font:bold clamp(12px,3.5vw,16px) sans-serif}
+body #menu#menu #later111{order:-3;height:47px;color:#fff4ce;background:linear-gradient(120deg,#68231d,#301520 65%,#481719);border:1px solid #c99758}
+#later111 b{font:900 clamp(16px,4.3vw,21px) serif}
+#later111 span{color:#ffe3ad}
+body #menu#menu:has(#identity) #journey b{font-size:clamp(13px,3.5vw,16px)}
+body #menu#menu:has(#identity) #journey:before{font-size:12px}
+body #snd#snd,body #menu #feelSettings#feelSettings{transform:none!important;filter:none!important;backdrop-filter:none!important;text-shadow:none!important;opacity:1!important;font:700 13px/1.4 sans-serif!important;top:calc(6px + var(--top118))!important;background:#0a1626!important}
+body #menu#menu #modes#modes button[id]:not([hidden]){
+ background:var(--art) center center/auto 119% no-repeat,var(--tone,#162132)!important;
+ box-shadow:inset 0 0 0 400px rgba(1,6,17,.58)!important;background-origin:border-box!important;
+ align-items:center!important;overflow:hidden
+}
+
+body #menu#menu #modes#modes #maki:not([hidden]){--art:url(public/art/card_desk.webp);}
+body #menu#menu #modes#modes button[id]:not([hidden]) :is(span,small){align-self:center!important;margin:0!important;text-align:center!important;padding:0!important;transform:none!important}
+body #menu#menu #modes#modes :is(#runCity,#m0):not([hidden]) small{width:calc(100% - 20px)!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;letter-spacing:0!important}
+body #menu#menu #modes#modes :is(#runCity,#m0):not([hidden]) small:not(:has(em)){display:block!important}
+body #menu#menu #modes#modes button[id]:not([hidden]) small em{width:100%;border:0;position:relative;justify-items:center;letter-spacing:0;grid-template-columns:100%;font-variant-numeric:tabular-nums}
+#modes#modes small em+em:before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#ffffff42}
+body #menu#menu #modes#modes small em b{display:block!important;text-align:center;letter-spacing:0}
+@media(max-width:365px){body #menu#menu #modes#modes small em{letter-spacing:-.45px!important}}
+body button:focus:not(:focus-visible){outline:none!important}
+body button:focus-visible{outline:1px solid #ffe091!important;outline-offset:-4px!important}
+body dialog button,body #victory button,body #end button{box-shadow:none!important}
+body #daily111{padding:var(--top118) 0 var(--bottom118);touch-action:none;overscroll-behavior:none}
+#daily111.reveal{user-select:none}
+#daily111:not(.weekly) footer button{box-shadow:none!important}
+#daily111:not(.weekly) .dailyStage{flex:none;width:min(100%,calc((var(--pageH) - var(--top118) - var(--bottom118) - 222px)),480px)}
+
+#daily111.weekly[open]{justify-content:safe center;gap:clamp(6px,1.4svh,16px);overflow-y:auto;touch-action:pan-y;padding-inline:10px}
+#daily111.weekly>*{flex:none}
+#daily111.weekly h2{font-size:clamp(23px,6vw,31px)}
+.plate118{display:grid;justify-items:center;font:bold 15px/1.5 sans-serif}
+.plate118 img{width:min(62vw,29svh,270px);height:min(62vw,29svh,270px);object-fit:contain}
+.plate118 strong{font:900 clamp(23px,6vw,33px)/1.45 serif;color:#ffe4a4}
+.plate118 span{font-size:23px}
+.days118,.stats118{display:grid;width:100%;grid-template-columns:repeat(7,1fr);gap:3px}
+#daily111 .days118 button{height:auto;padding:6px 0;border-radius:8px;border-color:#435571;font:700 12px sans-serif;display:grid;place-items:center;grid-template-rows:16px 1fr 15px}
+#daily111 .days118 button[aria-pressed=true]{background:#633322;border-color:#ffcb76;color:#ffdc94}
+.days118 img{width:100%;aspect-ratio:1;object-fit:contain}
+.days118 small{font:700 clamp(9px,2.45vw,12px) Arial;grid-row:3}
+.stamp118 :is(img,small){animation:stamp118 .48s ease-out both}
+@keyframes stamp118{from{transform:translateY(-60px) scale(2.2);opacity:0}70%{transform:scale(.9)}}
+.stats118{grid-template-columns:1fr 1fr;background:#ffffff0c;padding:10px 0;border-radius:12px;font:bold 12px/1.6 sans-serif;align-items:center}
+.stats118 b{display:block;font-size:13px;color:#ffe1a1}
+#daily111.weekly footer{width:100%;grid-template-columns:1fr 1fr;gap:8px}
+#daily111.weekly footer button{min-height:44px;font-size:17px}
+#daily111.weekly .again118{border:0;background:transparent;color:#add2ec;font-size:14px}
+
+#daily111.weekly button{width:100%;min-width:0}
+#daily111.weekly .days118{grid-template-columns:repeat(7,minmax(0,1fr))}
+#daily111.weekly .days118 img{height:auto;min-width:0}
+#daily111.weekly .again118{width:auto}
+#daily111:not(.weekly) footer button{width:100%}
+#daily111:not(.weekly) .dailyStage{background:none;box-shadow:none}
+#daily111:not(.weekly) .dailyStage canvas{background:none}
+body #menu#menu #modes#modes :is(#runCity,#m0):not([hidden]) small em{border:0!important}
+
+
+button,#daily111{-webkit-tap-highlight-color:transparent}
+@media(max-width:365px){body #menu#menu #later111 span{font-size:11px}}
+
+body #c,body #menu,body #practice,body #intro,body #street{inset:0!important;width:100%!important}
+body #practice #matActions{bottom:calc(9px + var(--bottom118))}
+body #practice #read{top:calc(10px + var(--top118))}
+body #practice #picker{padding-top:calc(56px + var(--top118));padding-bottom:calc(12px + var(--bottom118))}
+body #menu#menu #modes#modes :is(#maki,#runCity):not([hidden]){background-size:var(--photoSize,cover)!important;background-position:var(--photoOrigin,center)!important}

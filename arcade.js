@@ -94,7 +94,7 @@ const arcade=(()=>{
      el("detail87").textContent=X.place===1?"自己新記録":"水色の帯を狙って一太刀"
    }
    if(el("medal")){
-     el("detail87").textContent=ledger.difference()+"\n"+(["normal","hard"].includes(mode)?catalog.reward("slice",ledger.last?.swings||0):pathA.reward);
+     el("detail87").textContent=ledger.difference()+(mode==="spot"?"":"\n"+(["normal","hard"].includes(mode)?catalog.reward("slice",ledger.last?.swings||0):pathA.reward));
      el("send").hidden=false
    }
    if(meal||matchMedia("(prefers-reduced-motion: reduce)").matches||el("snow"))return;

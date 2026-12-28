@@ -31,8 +31,6 @@ window.matGame = (() => {
     $("matSound").textContent = mute ? "音 なし" : "音 あり";
   }
   function close() {
-    const invite=currentTarget==="仕事机"&&ledger.active&&swings>0;
-    if(invite)queueMicrotask(()=>living96());
     if(scene)gear.settle();
     ledger.leave();playStats.finish();
     if(scene)blades.beamOff();

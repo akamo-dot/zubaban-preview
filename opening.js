@@ -64,7 +64,7 @@ function setupHome() {
 // Snapshot once. Use the same radial fracture and glass sound as the last missed object.
 function shatterScreen(title){
   const canvas=$("intro"),c=canvas.getContext("2d"),still=document.createElement("canvas");
-  const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio,1500/Math.max(w,h));
+  const w=innerWidth,h=parseFloat(document.documentElement.style.getPropertyValue('--pageH'))||innerHeight,d=Math.min(2,devicePixelRatio,1500/Math.max(w,h));
   still.width=canvas.width=Math.round(w*d);still.height=canvas.height=Math.round(h*d);
   const b=still.getContext("2d"),reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   b.scale(d,d);b.fillStyle="#050916";b.fillRect(0,0,w,h);

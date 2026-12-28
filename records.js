@@ -85,7 +85,7 @@ const ledger=(()=>{
    };
    for(const [id,ks] of [["runCity",dash],["m0",slice]]){
      const none=ks.every(t=>best(t)==null);
-     write(id,ks.map((t,i)=>"<em>"+tiers[i]+value(t)+"</em>").join("")+(none?'<div style="grid-column:1/-1;margin-top:4px">まだ記録なし</div>':""),ks)
+     write(id,none?"まだ記録なし":ks.map((t,i)=>"<em>"+tiers[i]+value(t)+"</em>").join(""),ks)
    }
    for(const [i,k] of Object.keys(names).entries()){
      const r=row(k);
