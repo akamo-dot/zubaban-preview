@@ -1,12 +1,5 @@
 "use strict";
 function setupHome() {
-  const read = (k, d) => {
-    try {
-      return previewLocal.getItem(k) || d;
-    } catch {
-      return d;
-    }
-  };
   document.body.classList.remove("opening");
   const menu = $("menu"),
     m = $("modes"),

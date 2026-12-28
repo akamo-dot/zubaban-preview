@@ -2,7 +2,7 @@
 // The music bus shares the game's context, limiter and mute control.
 const arcadeMusic=(()=>{
  const levels={home:.31,normal:.205,hard:.2,sen:.195,spot:.18,setsuna:.092,practice:.16,dash:.195};
- let fallback="",balance,low,duckBus,ctx,out,bus,live,wanted="",pending="",visible=!document.hidden,paused=false;
+ let balance,low,duckBus,ctx,out,bus,live,wanted="",pending="",visible=!document.hidden,paused=false;
  const data=new Map(),buffers=new Map();
  function fetchTrack(key){
    if(!data.has(key))data.set(key,assets99.bytes("./public/audio/arc-"+key+".mp3").catch(()=>{data.delete(key);return null}));
@@ -30,7 +30,7 @@ const arcadeMusic=(()=>{
    decode(key).then(buf=>{
      if(ctx!==context||pending!==key)return;
      pending="";
-     if(!buf&&key==="hard"&&wanted===key){fallback="normal";wanted=fallback;sync();return}
+     if(!buf&&key==="hard"&&wanted===key){wanted="normal";sync();return}
      if(!buf||wanted!==key||!visible||paused||live?.key===key)return;
      if(live){fade(live.gain,0,.22);live.source.stop(ctx.currentTime+.24)}
      const source=ctx.createBufferSource(),gain=ctx.createGain();

@@ -151,7 +151,7 @@ window.matGame = (() => {
   };
   $("new").onclick = () => {
     if(!scene)return;
-    if(catalog.can(scene.state.id)||catalog.can(blade.id)||trialRoom)return select();
+    if(catalog.can(blade.id)||trialRoom||catalog.can("claw")||catalog.can("beam"))return select();
     audio();blades.stop();mix.flush();mix.setPhase("");feedback.emit("reset");
     beginPractice();
     if(scene.finish){scene.reset();scene.render();return}

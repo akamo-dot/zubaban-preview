@@ -1697,7 +1697,7 @@
       mine + "個を斬った　最大" + best1 + "連斬　最高" + best + "m",
       "もう一回ズバる",
     );
-    $("sub").textContent=ledger.difference()+" ・ "+catalog.reward("dash",m);
+    $("sub").textContent=ledger.difference()+"\n"+catalog.reward("dash",m);
     const owner=$("runOwner"),key=arcade.dashKey+"-owner";
     let who=arcade.profile||"プレイヤー";
     function show(){
@@ -3194,7 +3194,7 @@
     })
     .catch((e) => {
       console.error(e);
-      phase = "failed";
+      phase = "failed";$("menu").hidden=false;$("hud").hidden=true;
       $("sub").textContent =
         "読み込めませんでした。通信状態を確認して再度お試しください。";
       $("go").textContent = "もう一度読み込む";

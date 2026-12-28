@@ -212,6 +212,7 @@ const gear = (() => {
               ? "無料"
               : "マスター";
       if (!locked) status.textContent = (o===selected?"✓ ":"")+(o.access==="future"?"使用可":o.practice&&!onUse?"試し斬りへ":o===selected?"選択中":"使用可");
+      if(catalog.can(o.id))status.textContent="お試し";
       if(o===loan)status.textContent="仕事机で貸出中";
       b.append(picture(o), name, status);
       if(id==="cards"){
@@ -369,7 +370,7 @@ const gear = (() => {
     init,
     settle(kind){
       catalog.end(kind);
-      if(!available(equipped))use(list[0]);
+      if(!available(equipped))use(list.find(o=>o.id==="katana"&&available(o))||list[0]);
       if(practiceItem&&!available(practiceItem))practiceItem=null
     },
     get all(){return unlocked},get full(){return trueMaster},

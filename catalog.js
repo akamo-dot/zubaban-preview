@@ -2,7 +2,7 @@
 const catalog=(()=>{
  const key="zubaban.rewards.1",stats="zubaban.store.events.",swingKeys=["kirihodai-v1-rec","kirihodai-v1-hard","zubaban-shura"];
  const read=()=>playStats.read(key,{earned:{},room:0,weapon:0,used:{},swings:null});
- let config,items=[],current={},pending={},desk=false;
+ let config,items=[],current={},pending={};
  const item=id=>items.find(v=>v.id===id),price=id=>"¥"+item(id).price;
  const save=d=>previewLocal.setItem(key,JSON.stringify(d));
  const runner=!!document.getElementById("dashShare");
@@ -84,11 +84,12 @@ const catalog=(()=>{
  }
  function offer(id,go){
    const p=item(id);if(!p)return;
+   if(current[p.kind]){const d=sheet("お試し中");d.insertAdjacentHTML("beforeend","<p>次のプレイで別の武器を選べます。</p>");d.showModal();return}
    const d=sheet(p.name),k=p.kind,n=read()[k],i=k==="room"?0:1;
    d.id="offer99";
    d.insertAdjacentHTML("beforeend",card(p)+"<p>"+label(k)+"　"+n+"枚</p>"+(n?'<button class="use99">お試し券で遊ぶ</button><p>'+(i?"1プレイだけ使えます":"元に戻すか退出すると終了します")+"</p>":"<p>斬り放題で "+config.thresholds.slice[i]+"太刀<br>または疾走斬りで "+config.thresholds.dash[i]+"m<br>各1回、獲得できます</p>"));
    if(n)d.querySelector(".use99").onclick=e=>{
-     if(!read()[k])return d.close();
+     if(!read()[k]||current[k])return d.close();
      e.currentTarget.disabled=true;pending[k]=id;d.close();go()
    };
    wire(d)
@@ -113,7 +114,7 @@ const catalog=(()=>{
    let a;try{a=JSON.parse(previewSession.getItem("dashWeapon"))}catch{}
    if(!a)return "katana";
    if(a.trial){pending.weapon=a.id;previewSession.removeItem("dashWeapon");return activate(a.id)?a.id:"katana"}
-   return !item(a.id)||a.unlock?a.id:"katana"
+   return !item(a.id)||(a.unlock&&["1","2"].includes(previewSession.getItem("settings.unlock")))||ledger.dev&&a.unlock?a.id:"katana"
  }
  function revival(mode,cb){
    if(typeof window.adBreak!=="function"){cb();return}

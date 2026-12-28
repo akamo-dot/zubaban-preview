@@ -14,6 +14,7 @@ const ledger=(()=>{
        if(!/^[mt]\//.test(id))continue;
        const t=id.startsWith("t/"),m=alias(id.slice(2));
        if(!t)data.total+=cuts;
+       if(t&&!targets.includes(m))continue;
        if(!t&&["dash","hard"].includes(m)){data[m+"History"]=(data[m+"History"]||0)+plays;continue}
        const r=row(m);r.plays+=plays;r.cuts+=cuts;
      }
@@ -86,7 +87,7 @@ const ledger=(()=>{
      const r=row(k),v=best(k);
      write("m"+(i+2),v==null&&!r.plays?"まだ記録なし":(k==="setsuna"?"最速 ":"最高 ")+format(k,v)+tag(k)+" ・ "+r.plays+"回"+(r.last==null?"":"<br>前回 "+format(k,r.last)),[k])
    }
-   const all=Object.keys(data.rows).filter(k=>!["practice",...slice,...dash,...Object.keys(names),"point"].includes(k));
+   const all=targets.filter(k=>data.rows[k]);
    const top=all.sort((a,b)=>row(b).cuts-row(a).cuts)[0];
    const total=all.reduce((s,t)=>s+row(t).cuts,0);
    write("maki",total?"合計 "+total.toLocaleString()+"太刀<br>"+(targets.includes(top)?top:"その他")+" "+row(top).cuts+"太刀":"まだ記録なし",[]);

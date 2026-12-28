@@ -87,7 +87,7 @@
     "event": "desk",
     "goal": 3,
     "label": "剣豪で仕事机",
-    "reward": "称号・達人",
+    "reward": "称号・剣豪",
     "opens": [
       "hard",
       "catalog"

@@ -680,7 +680,7 @@ function finish() {
     arcade.win(false);brand.reset();$("resultBrand").hidden=true;
     for(const p of [...wreck,...q0])recycle(p);
     q0=[];wreck=[];fx=[];cracks=[];marks=[];later=[];trail=[];life=3;
-    safe99=grace=2;flash=0;nextS=.55;combo=0;stroke=null;st=0;state="play";
+    safe99=grace=2;impact.clear();inp.on=false;inp.id=null;flash=0;nextS=.55;combo=0;stroke=null;st=0;state="play";
     mix.enter(mode);arcadeMusic.play(mode);playStats.begin(mode,gear.current.name);
     say("復活！","2秒間 無敵",.7)
   });

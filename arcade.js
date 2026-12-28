@@ -21,7 +21,7 @@ const arcade=(()=>{
    d.dataset.game=id;
    d.querySelectorAll("button[data-tier]").forEach((b,i)=>{
      b.disabled=!can(id,i);
-     b.querySelector("small").textContent=b.disabled?"🔒 "+names[i-1]+"で "+gates[id][i]+(id==="dash"?unit:"太刀"):"最高 "+record(id,i)+unit;
+     b.querySelector("small").textContent=b.disabled?"🔒 "+names[i-1]+"で "+gates[id][i]+(id==="dash"?unit:"太刀"):"最高 "+record(id,i)+unit+(id==="normal"?" ・ "+catalog.read().swings[i]+"太刀":"");
      b.onclick=()=>{if(!can(id,i))return;level=i;d.close();if(id==="dash")try{previewSession.setItem("runTier",i)}catch{}go(i)}
    });
    d.showModal()
@@ -93,7 +93,7 @@ const arcade=(()=>{
      el("detail87").textContent=X.place===1?"自己新記録":"水色の帯を狙って一太刀"
    }
    if(el("medal")){
-     el("detail87").textContent=ledger.difference()+"　・　"+(["normal","hard"].includes(mode)?catalog.reward("slice",ledger.last?.swings||0):pathA.reward);
+     el("detail87").textContent=ledger.difference()+"\n"+(["normal","hard"].includes(mode)?catalog.reward("slice",ledger.last?.swings||0):pathA.reward);
      el("send").hidden=false
    }
    if(matchMedia("(prefers-reduced-motion: reduce)").matches||el("snow"))return;

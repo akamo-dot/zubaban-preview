@@ -37,6 +37,7 @@ function render(){
  for(const days of imports.length?imports:[local()])for(const [day,rows] of Object.entries(days)){
    if(day<s.day(d)||day>s.day())continue;
    for(const [key,row] of Object.entries(rows)){
+     if(["t/車庫","t/職員室","t/結婚式場","t/お父さんの宝物棚"].includes(key))continue;
      if(!/^[mtbk]\/[^/]{1,60}$/.test(key)||!Array.isArray(row)||row.length!==5||!row.every(n=>Number.isSafeInteger(n)&&n>=0&&n<1e10))continue;
      const a=data.get(key)||[0,0,0,0,0];row.forEach((n,i)=>a[i]+=n);data.set(key,a)
    }
@@ -59,7 +60,7 @@ function render(){
 $("on").checked=s.enabled();$("on").onchange=e=>previewLocal.setItem(s.offKey,JSON.stringify(!e.target.checked));
 $("sort").onchange=$("period").onchange=render;
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{group=b.dataset.k;render()});
-$("erase").onclick=()=>{if(confirm("プレイ集計だけを消しますか？ ゲームの記録は残ります。")){for(const k of Object.keys(previewLocal))if(k.startsWith(s.prefix)||k.startsWith("zubaban.store.events."))previewLocal.removeItem(k);render()}};
+$("erase").onclick=()=>{if(confirm("プレイ集計だけを消しますか？ ゲームの記録は残ります。")){for(const k of Object.keys(previewLocal))if(k.startsWith(s.prefix)||k.startsWith("zubaban.store.events."))previewLocal.removeItem(k);$("commerce").replaceChildren();render()}};
 $("save").onclick=()=>{const a=document.createElement("a");a.download="zubaban-"+s.day()+".json";a.href=URL.createObjectURL(new Blob([JSON.stringify({version:"zubaban1",days:local()})],{type:"application/json"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
 $("files").onchange=async e=>{try{
  const batch=[];for(const f of e.target.files){if(f.size>2000000)throw Error();const v=JSON.parse(await f.text());if(v.version!=="zubaban1"||!v.days||Object.values(v.days).some(x=>!x||typeof x!=="object"))throw Error();batch.push(v.days)}
