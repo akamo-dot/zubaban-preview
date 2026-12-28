@@ -229,21 +229,44 @@ function toss(k, x, y, vx, vy, z = 1) {
 }
 
 /* ---------- 降らせ方：一筆でまとめて斬れる並びを混ぜる ---------- */
+// Whole objects share gravity, so closest approach is linear in relative space.
+function flightGap(a,b){
+  const x=a.x-b.x,y=a.y-b.y,vx=a.vx-b.vx,vy=a.vy-b.vy;
+  const remaining=q=>(Math.sqrt(q.vy*q.vy+2*F.gravity*Math.max(0,GY-q.y))-q.vy)/F.gravity;
+  const dt=clamp(-(x*vx+y*vy)/(vx*vx+vy*vy||1),0,Math.min(remaining(a),remaining(b)));
+  return Math.hypot(x+dt*vx,y+dt*vy)-a.rad-b.rad
+}
+function placeSkull(){
+  const others=q0.filter(q=>!q.gen);
+  const q=toss("bomb",W/2,-110,0,95+lv*12);
+  q.bomb=true;q.rad*=.84;
+  const edge=Math.max(38,q.rad+7),first=Math.floor(Math.random()*11);
+  for(const lag of [0,75,145,215]){
+    q.y=-110-lag;
+    for(let i=0;i<11;i++){
+      q.x=edge+(W-2*edge)*((first+7*i)%11)/10;
+      q.vx=clamp((W/2-q.x)*.11,-18,18);
+      if(others.every(other=>flightGap(q,other)>=16))return true
+    }
+  }
+  // No safe lane in this wave. Do not warn for a skull that won't appear.
+  q0.pop();recycle(q);return false
+}
 function wave() {
-  const interval = waveOf();
+  const existing=q0.filter(q=>q.bomb),start=q0.length;
+  const interval=waveOf();
   sent++;
-  if (mode === "hard" && sent > 2 && Math.random() < 0.5) {
-    if(!mix.old){nz("bandpass",1840,930,6,.086,.3);nz("bandpass",1300,620,5,.074,.26,.102)}
-    for (let i = 0; i < (lv > 2 && Math.random() < 0.35 ? 2 : 1); i++) {
-      const q = toss(
-        "bomb",
-        rnd(W * 0.16, W * 0.84),
-        -110 - i * 90,
-        rnd(-26, 26),
-        95 + lv * 12,
-      );
-      q.bomb = true;
-      q.rad *= 0.84;
+  if(mode==="hard"){
+    const group=q0.slice(start);
+    // Keep the formation intact when a previous skull is still passing.
+    if(existing.length&&group.length){
+      while(group.some(a=>existing.some(b=>flightGap(a,b)<16))){
+        for(const a of group)a.y-=36
+      }
+    }
+    if(sent>2&&Math.random()<.5&&placeSkull()){
+      if(lv>2&&Math.random()<.35)placeSkull();
+      if(!mix.old){nz("bandpass",1840,930,6,.086,.3);nz("bandpass",1300,620,5,.074,.26,.102)}
     }
   }
   return mode === "hard" ? interval * (arcade.tier===2?.64:.84) : interval;
@@ -306,7 +329,7 @@ function waveOf() {
       toss("apple", m + (i - 1.5) * 74, top - i * 56, 0, v + 30, 0.85);
     return 1.5;
   }
-  if (r < 0.48) {
+  if (r < 0.48 && !q0.some(q=>q.bomb)) {
     for (const s of [-1, 1]) {
       const id = pick();
       toss(
@@ -577,7 +600,7 @@ function crack(x, y0) {
     y = n < 3 && y0 ? y0 : GY * [0.84, 0.52, 0.42][n - 1],
     R0 = [H * 0.42, H * 0.8, H * 1.2][n - 1];
   impact.fracture(x, y, n, R0);
-  brokenGlassSound();
+  if(life>0)brokenGlassSound();
 }
 function brokenGlassSound(){
   if(!mix.old){recording("crack",.95);recording("shatter",.85,.86,.035)}
@@ -591,7 +614,7 @@ function miss(q) {
   if (q.o.hit) return;
   q.o.hit = true;
   life--;
-  if(!mix.old)osc("sine",208,78,.15,.55);else thud(1.2);
+  if(life>0){if(!mix.old)osc("sine",208,78,.15,.55);else thud(1.2)}
 
   crack(clamp(q.x, W * 0.2, W * 0.8));
   combo = 0;
@@ -621,7 +644,7 @@ function finish() {
   const rec = recs[mode];
   for (const q of q0) keepBit(q);
   q0 = [];
-  state = "over";
+  state = "over";later.length=0;
   blades.stop();
   st = 0;
   stroke = null;
@@ -688,7 +711,7 @@ function pile(dt) {
         q.vx *= -0.3;
       }
       if (q.y > GY - q.rr) {
-        if (q.vy > 260) hit(0.14);
+        // The results pile is silent so the two drum strokes stand alone.
         q.y = GY - q.rr;
         q.vy *= -0.18;
         q.vx *= 0.86;
@@ -795,7 +818,7 @@ function step(dt) {
   if (ring) ring += dt;
   moved = Math.max(0, moved - dt);
   grace = Math.max(0, grace - dt);
-  if (inp.on && gear.id === "beam" && !trail.length) blades.move(true, 0);
+  if (state!=="over" && inp.on && gear.id === "beam" && !trail.length) blades.move(true, 0);
   if (state === "setsuna") duelStep(dt);
   if (state === "trial") trialStep(dt);
   if (state === "play" && combo) {

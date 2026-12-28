@@ -129,9 +129,31 @@ const mix=(()=>{
    if(p==="beat"||p==="wait")flush();
    arcadeMusic.shape()
  }
- let drum;
+ let drum,verdict;
  function taiko(){
    if(!ctx||document.hidden)return;
+   if(mode==="normal"||mode==="hard"){
+     // Short pickup, then a broad low drum with a much longer membrane decay.
+     const sr=ctx.sampleRate;
+     if(!verdict||verdict.sampleRate!==sr){
+       verdict=ctx.createBuffer(1,Math.ceil(sr*2.2),sr);
+       const wave=verdict.getChannelData(0);
+       for(const [at,gain,base,decay] of [[0,.48,99,15],[.205,1,62,2.65]]){
+         let wood=0;
+         for(let j=Math.round(at*sr);j<wave.length;j++){
+           const t=j/sr-at,phase=2*Math.PI*base*(t+.009*(1-Math.exp(-45*t)));
+           wood+=.22*(Math.random()*2-1-wood);
+           const body=.64*Math.sin(phase)+.43*Math.sin(phase*1.57)*Math.exp(-1.5*t)
+             +.31*Math.sin(phase*2.39)*Math.exp(-2.2*t)+.22*Math.sin(phase*3.28)*Math.exp(-4*t);
+           wave[j]+=gain*Math.min(1,t*800)*Math.exp(-decay*t)*(body+wood*1.24*Math.exp(-43*t)+.26*Math.sin(phase*5.6)*Math.exp(-22*t))
+         }
+       }
+       let peak=.001;for(const x of wave)peak=Math.max(peak,Math.abs(x));
+       for(let i=0;i<wave.length;i++)wave[i]*=.92/peak
+     }
+     const beat=ctx.createBufferSource();beat.buffer=verdict;beat.connect(out);
+     track(beat,10,"drum");arcadeMusic.duck();beat.start(ctx.currentTime+.065);return
+   }
    // Two bachi strikes on one skin, with inharmonic body resonances.
    if(!drum||drum.sampleRate!==ctx.sampleRate){
      const sr=ctx.sampleRate;
@@ -153,6 +175,7 @@ const mix=(()=>{
  }
  function end(best){
    if(result)return;
+   if(mode==="normal"||mode==="hard"){flush();epoch++}
    result=true;setPhase("");arcadeMusic.shape();
    if(["setsuna","sen","spot","normal","hard","dash"].includes(mode))taiko();else if(best)start("zuba")
  }

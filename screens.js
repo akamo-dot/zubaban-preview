@@ -29,7 +29,7 @@ function reviewUI(){
  el("feelDialog").querySelector("details").before(el("install"));
  installed();
  const shop=button("shop96","ショップ",()=>info("ショップ","準備中です。"));
- el("menu").querySelector("nav").append(shop);
+ shop.disabled=true;shop.title="準備中";el("menu").querySelector("nav").append(shop);
  const note=dialog("info96",""),copy=node("p","");note.append(copy,button("","閉じる",()=>note.close()));
  function info(title,str){note.querySelector("h2").textContent=title;copy.textContent=str;note.showModal()}
  window.ticketInfo=t=>info(t,"お試し券は腕前のごほうびで入手できます。券の配布は準備中です。");

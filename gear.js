@@ -6,7 +6,7 @@ const gear = (() => {
     practiceItem,
     unlocked = false, trueMaster = false, changeMaster,
     onUse = null;
-  const dev = new URLSearchParams(location.search).has("dev");
+
   const available = o=>o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id);
   const icons = new Map();
   function icon(id) {
@@ -301,9 +301,22 @@ const gear = (() => {
     use(list[0]);
     $("chooseGear").onclick = () => choose(null);
     $("gearClose").onclick = () => $("armory").close();
-    $("homeMaster").hidden=!ledger.dev;const switches=ledger.dev?[$("homeMaster")]:[];
+    const secret=document.createElement("button"),heading=$("feelHeading");
+    secret.id="secret98";secret.hidden=true;heading.after(secret);
+    const trigger=document.createElement("button");
+    trigger.textContent=heading.textContent;heading.replaceChildren(trigger);
+    let taps=0,at=0;
+    trigger.onclick=()=>{
+      const now=performance.now();
+      taps=now-at<900?taps+1:1;at=now;
+      if(taps<5)return;
+      taps=0;secret.hidden=false;if(!unlocked)changeMaster(1)
+    };
+    $("feelDialog").addEventListener("close",()=>{taps=0;secret.hidden=!unlocked});
+    $("homeMaster").hidden=!ledger.dev;
+    const switches=ledger.dev?[$("homeMaster"),secret]:[secret];
     const setMaster = (level) => {
-      level=ledger.dev?level:0;unlocked = level>0;
+      unlocked = level>0;
       trueMaster = level===2;
       for (const button of switches) {
         button.setAttribute("aria-pressed", String(unlocked));
@@ -324,11 +337,18 @@ const gear = (() => {
     try {
       initial=ledger.dev&&(previewLocal.getItem("kirihodai.master") ?? previewSession.getItem("kirihodai.master"))==="on";
     } catch {}
-    setMaster(initial?1:0);
+    let session=0;
+    try{session=Number(previewSession.getItem("settings.unlock"))}catch{}
+    setMaster(initial?1:[1,2].includes(session)?session:0);
+    secret.hidden=!unlocked;
     changeMaster = level => {
       setMaster(level);
-      // Only the original on/off preference survives a reload.
-      try {previewLocal.setItem("kirihodai.master",unlocked?"on":"off")} catch {}
+      // Settings access expires with the tab. Keep the developer URL independent.
+      try {
+        if(ledger.dev)previewLocal.setItem("kirihodai.master",unlocked?"on":"off");
+        else previewSession.setItem("settings.unlock",String(level))
+      }catch{}
+      ledger.home();
       const room=matGame.scene?.state?.id?.startsWith("suite_");
       if(room&&!trueMaster){
         if($("armory").open)$("armory").close();

@@ -12,7 +12,7 @@ body #menu nav button:is(#share,#mr,#shop96){min-width:26%;font:bold 15px sans-s
 #feelDialog #install{display:block;color:#fff;width:100%;background:#233452;border:1px solid #7b98ac;padding:9px;border-radius:9px}
 #install svg{display:none}
 #cards .tile em{font:600 11px/1.4 sans-serif;color:#d4dfef}
-body #cards .trial96,body #cards .trial96 *{opacity:1!important;filter:none!important}
+
 body #cards .trial96 small{color:#ffd285}
 .sheet96{box-sizing:border-box;width:min(92vw,404px);max-height:87dvh;overflow:auto;touch-action:pan-y;background:linear-gradient(145deg,#1e344d,#091527 60%);color:white;border:1px solid #738ba4;border-radius:20px;padding:20px;text-align:center;font:16px/1.6 sans-serif}
 .sheet96::backdrop{background:#020919bd}
@@ -73,3 +73,18 @@ body #menu #modes :is(#runCity,#m0):not([hidden]) small em{display:flex;flex-dir
 body #menu #modes :is(#runCity,#m0):not([hidden]) small em i{order:2}
 body #menu #modes :is(#runCity,#m0):not([hidden]) small:has(i) em:not(:has(i)){padding:0 0 10px}
 body #arena #read{font-size:clamp(13px,4vw,18px)}
+
+/* Keep the artwork legible, but reserve colour for playable choices. */
+body #menu #modes button.sealed:disabled,
+body #tiers button[data-tier]:disabled,
+body #cards .tile.locked,body #weapons .tile.locked,
+body #arena #ken:disabled,body #menu #shop96:disabled{
+ filter:grayscale(1) brightness(.74)!important;opacity:1!important;
+ border-color:#898989!important;box-shadow:inset 0 0 0 1px #ffffff18!important
+}
+body #cards .tile.locked img,body #weapons .tile.locked img{filter:grayscale(1)!important;opacity:.75!important}
+body #feelDialog #secret98{display:block;border:1px solid #ad8837;color:#ffe792;background:#302715;min-height:44px;width:100%;font:bold 15px sans-serif}
+body #feelDialog #secret98[hidden]{display:none}
+body #feelDialog #secret98[data-level="2"]{background:#5e2223;color:white;border-color:#fc8a80}
+#feelHeading{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#feelHeading button{font:inherit;color:inherit;background:none!important;box-shadow:none!important;padding:0!important;border:none!important;margin:0!important;touch-action:manipulation}

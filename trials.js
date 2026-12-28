@@ -1055,7 +1055,7 @@ function bombHit(q) {
   life--;
   crack(clamp(q.x, W * 0.2, W * 0.8), q.y);
   combo = 0;
-  boomSnd(0.8);
+  if(life>0)boomSnd(0.8);
   flash = calm ? 0 : 0.18;
   feedback.emit("explosion");
   fire(q.x, q.y, 1);
