@@ -15,7 +15,7 @@ function setupHome() {
   menu.querySelector("nav").prepend($("mr"));
   $("roomRow").hidden = true;
   ledger.home(true);
-  addEventListener("pageshow",e=>{if(e.persisted)ledger.home(true)});
+  addEventListener("pageshow",e=>{if(e.persisted){pathA.reload();ledger.home(true)}});
   $("hint").textContent = "";
   box.insertBefore($("chooseGear"), $("begin"));
   $("cancelMode").onclick = () => box.close();
@@ -52,7 +52,7 @@ function setupHome() {
     box.querySelector("p").textContent="ぶつかる前に斬れ。";
     $("chooseGear").hidden=false;
     $("begin").onclick=()=>{box.close();go(() => {
-      catalog.sessionDash(gear.id,gear.all);
+      catalog.sessionDash(gear.id,gear.all);pathA.play("dash");
       try {
         previewSession.setItem("dashGo", "yes");
         previewSession.setItem("dashMuted", mute?"yes":"no");

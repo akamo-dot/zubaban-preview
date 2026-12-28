@@ -668,7 +668,7 @@ function finish() {
     c: Math.max(rec.c, maxc),
     g: Math.max(rec.g, felled.length),
   };
-  try {
+  if(!ledger.dev)try {
     previewLocal.setItem(
       (mode === "hard" ? arcade.sliceKey : "kirihodai-v1-rec")+(["claw","odachi","shuriken"].includes(gear.id)?"-special":""),
       JSON.stringify(recs[mode]),

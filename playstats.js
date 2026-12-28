@@ -3,7 +3,7 @@
 const playStats=(()=>{
  const prefix="zubaban.stats.1.",offKey="zubaban.stats.off";
  const read=(key,fallback)=>{try{return JSON.parse(previewLocal.getItem(key))??fallback}catch{return fallback}};
- const enabled=()=>!read(offKey,false);
+ const enabled=()=>!new URLSearchParams(location.search).has('dev')&&!read(offKey,false);
  const day=(d=new Date())=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
  function prune(){
    const d=new Date();d.setDate(d.getDate()-89);

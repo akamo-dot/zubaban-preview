@@ -313,7 +313,7 @@ const gear = (() => {
     const trigger=document.createElement("button");
     trigger.textContent=heading.textContent;heading.replaceChildren(trigger);
     let taps=0,at=0;
-    trigger.onclick=()=>{
+    trigger.onclick=()=>{if(!ledger.dev)return;
       const now=performance.now();
       taps=now-at<900?taps+1:1;at=now;
       if(taps<5)return;
@@ -344,16 +344,14 @@ const gear = (() => {
     try {
       initial=ledger.dev&&(previewLocal.getItem("kirihodai.master") ?? previewSession.getItem("kirihodai.master"))==="on";
     } catch {}
-    let session=0;
-    try{session=Number(previewSession.getItem("settings.unlock"))}catch{}
-    setMaster(initial?1:[1,2].includes(session)?session:0);
+    setMaster(ledger.dev&&initial?1:0);
     secret.hidden=!unlocked;
-    changeMaster = level => {
+    changeMaster = level => {if(!ledger.dev)return;
       setMaster(level);
-      // Settings access expires with the tab. Keep the developer URL independent.
+      // The master switch is only available in the developer preview.
       try {
         if(ledger.dev)previewLocal.setItem("kirihodai.master",unlocked?"on":"off");
-        else previewSession.setItem("settings.unlock",String(level))
+
       }catch{}
       ledger.home();
       const room=matGame.scene?.state?.id?.startsWith("suite_");

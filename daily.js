@@ -2,7 +2,7 @@
 // Daily challenge uses the same object outlines and section sprites as 指定斬り.
 const daily=(()=>{
  const key=()=>friendTest.dailyKey,today=playStats.day();
- const first=()=>playStats.read(key()+"seen","")!==today&&playStats.read(key()+"done",null)?.date!==today;
+ const first=()=>pathA.p.firstDay!==today&&playStats.read(key()+"seen","")!==today&&playStats.read(key()+"done",null)?.date!==today;
  let last;
  const read=()=>last?.role===friendTest.role?last.data:playStats.read(key()+"done",null);
  const save=(k,v)=>{try{previewLocal.setItem(key()+k,JSON.stringify(v))}catch{}};
