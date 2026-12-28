@@ -143,3 +143,5 @@ body .nameOptions button[aria-pressed=true],body #profileEdit .nameOptions butto
 .namePicker input{display:block;width:100%;font:18px sans-serif;padding:12px;border-radius:10px;background:#020b16;border:1px solid #758aa0;color:white;margin:8px 0 18px}
 .nameActions{display:grid;grid-template-columns:1fr 2fr;gap:9px}
 body .nameActions button:last-child{background:#bf361e;border-color:#f08058}
+
+body.triumph #c.resultPile{z-index:4;pointer-events:none;background:transparent}

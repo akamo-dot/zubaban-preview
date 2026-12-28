@@ -129,7 +129,7 @@
       feedback.contact(p, GY + 16);
       if (v > 3.5 && t - thud > 0.07) {
         thud = t;
-        const k = clamp(v / 14, 0.15, 1);
+        const k = clamp(v / 14, 0.15, 1)*edgeGain(p,W);
         nz("lowpass", 700, 60, 1, 0.28, k, 0, true, 0.002, true);
       }
     }
@@ -206,9 +206,7 @@
         eng.world,
         M.Bodies.rectangle(x, y, a, b, { isStatic: true, friction: 0.5 }),
       );
-    w(CX, G + 100, W * 4, 200);
-    w(-R * 0.5 - 100, 0, 200, H * 4);
-    w(W + R * 0.5 + 100, 0, 200, H * 4);
+    w(CX, G + 100, W * 24, 200);
     const s = make([plane(TOP, 0)], [plane(GY, 0)], null, true);
     embody(s);
     parts = [s];
@@ -344,6 +342,7 @@
         q.r = q.body.angle;
         q.tip += (0.5 * Math.abs(Math.sin(q.r)) - q.tip) * Math.min(1, dt * 9);
       }
+    trimBodies(parts,eng.world,W,dt0,R*.62+6);
     for (const f of fx) {
       if (f.down || f.drop) f.l -= dt;
       if (f.down) continue;

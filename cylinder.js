@@ -460,7 +460,7 @@ function cylinder({
       const clipped=faceOf(p,T,B,false,p.section.rim);
       if(clipped.length>=3)faces.push({p,pts:clipped.map(([x,z])=>[x,at(p,x,z)])})
     }
-    const ys=boundary.concat(...faces.map(f=>f.pts)).map(p=>p[1]);
+    const contour=boundary.concat(...faces.map(f=>f.pts)),ys=contour.map(p=>p[1]);
     if(!ys.length)return null;
     const lo=Math.floor(Math.min(...ys))-3,hi=Math.ceil(Math.max(...ys))+3;
     const [c,b]=bitmap(R*2+8,hi-lo),side=outline(boundary);
@@ -488,7 +488,7 @@ function cylinder({
       b.restore();
       if(p.beam&&p.h){b.save();b.clip(path);b.globalAlpha=p.h;b.strokeStyle="#ff530b";b.lineWidth=2;b.stroke(path);b.restore()}
     }
-    return {c,lo,side,tip:q.tip}
+    return {c,lo,side,tip:q.tip,contour}
   }
   function bake(q) {
     const sh = (p) => ({
@@ -567,7 +567,8 @@ function cylinder({
       b.scale(unit, unit);
     }
     b.translate(R + 4, -lo);
-    const side = outline(upper.concat(lower.reverse()));
+    const surface=upper.concat(lower.reverse());
+    const side = outline(surface);
     if (upper.length > 1) {
       b.save();
       b.clip(side);
@@ -738,7 +739,7 @@ function cylinder({
       b.stroke();
     }
     if (tile) b.restore();
-    return { c, lo, tip: q.tip, side, tile, sx, sy, w, h };
+    return { c, lo, tip: q.tip, side, tile, sx, sy, w, h, contour:withStand?surface.concat(...faces.map(f=>f.pts)):null };
   }
   function solid(q, g) {
     if (

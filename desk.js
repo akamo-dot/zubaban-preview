@@ -300,7 +300,7 @@ function makeDesk(target, images, host) {
       candy.vy+=910*dt;candy.x+=candy.vx*dt;candy.y+=candy.vy*dt;
       candy.r+=candy.vx*dt/14;
       if(candy.y>FY-15){candy.y=FY-15;candy.vy*=-.43;candy.vx*=.87}
-      if(candy.x>W-18||candy.x<18)candy.vx*=-1;
+      if(outsideForSecond(candy,candy.x < -18||candy.x>W+18,dt))candy=null;
     }
     for(const m of motes){
       m.age+=dt;
@@ -314,10 +314,10 @@ function makeDesk(target, images, host) {
         m.vx*=.87;m.vy=Math.min(155,m.age*110);
       }
       m.y+=m.vy*dt;m.x+=m.vx*dt;
-      if(m.x<9||m.x>W-9){m.vx*=-1;m.x=clamp(m.x,9,W-9)}
+
       if(m.y>=FY-7*m.z){m.rest=true;m.y=FY-rnd(2,16);m.r=rnd(-.4,.4)}
     }
-    motes=motes.filter(m=>m.kind!=="juice"||m.age<1.1).slice(0,Math.max(0,130-parts.length-reserved));
+    motes=motes.filter(m=>!outsideForSecond(m,m.x < -40||m.x>W+40,dt)&&(m.kind!=="juice"||m.age<1.1)).slice(0,Math.max(0,130-parts.length-reserved));
   }
   function drawProps(g){
     for(const m of motes){
@@ -378,9 +378,7 @@ function makeDesk(target, images, host) {
           collisionFilter: { category: 1, mask: 14 },
         }),
       );
-    w(CX, FY + 100, W * 4, 200);
-    w(-120, 0, 200, H * 6);
-    w(W + 120, 0, 200, H * 6);
+    w(CX, FY + 100, W * 24, 200);
   }
   const order = (a, b) => a.o.layer - b.o.layer;
   M.Events.on(eng, "collisionStart", (e) => {
@@ -397,7 +395,7 @@ function makeDesk(target, images, host) {
 
       if (t - thud > 0.05) {
         thud = t;
-        const k = clamp(v / 13, 0.12, 1) * (0.35 + 0.65 * big)*(m==="glass"?GLASS_GAIN:1);
+        const k = edgeGain(p,W)*clamp(v / 13, 0.12, 1) * (0.35 + 0.65 * big)*(m==="glass"?GLASS_GAIN:1);
         if (m === "wood") {
           nz("lowpass", 620, 70, 1, 0.24, 1.1 * k, 0, true, 0.002, true);
           nz(
@@ -992,6 +990,7 @@ function makeDesk(target, images, host) {
         }
       }
     }
+    trimBodies(parts,eng.world,W,froze?0:dt0);
     for (const f of fx) {
       f.l -= dt;
       const G = f.k === "smoke" ? 0 : f.k === "sheet" ? 150 : 720;
@@ -1036,9 +1035,9 @@ function makeDesk(target, images, host) {
           f.y = FY - 2;
         }
       }
-      if (f.k === "key" && (f.x < 4 || f.x > W - 4)) f.vx *= -1;
+
     }
-    fx = fx.filter((f) => f.l > 0);
+    fx = fx.filter((f) => f.l > 0&&!outsideForSecond(f,f.x < -90||f.x>W+90,dt0));
     if (fx.length > 700) fx.splice(0, fx.length - 700);
   }
   let zapT = 0;

@@ -85,7 +85,7 @@ function makeStraw(target, images, host) {
       feedback.contact(p, GY + 16);
       if (v > 3.5 && t - thud > 0.07) {
         thud = t;
-        const k = clamp(v / 14, 0.15, 1);
+        const k = clamp(v / 14, 0.15, 1)*edgeGain(p,W);
         if(veg){osc("triangle",heavy?161:297,heavy?60:119,.093,k*(heavy?.56:.3));nz("bandpass",heavy?453:985,166,1,.072,k*.36);continue}
         nz("lowpass", 700, 60, 1, 0.28, k, 0, true, 0.002, true);
       }
@@ -177,9 +177,7 @@ function makeStraw(target, images, host) {
         eng.world,
         M.Bodies.rectangle(x, y, a, b, { isStatic: true, friction: veg&&y===0?0:0.5 }),
       );
-    w(CX, G + 100, W * 4, 200);
-    w((veg?-4:-R * 0.5) - 100, 0, 200, H * 4);
-    w(W + (veg?4:R * 0.5) + 100, 0, 200, H * 4);
+    w(CX, G + 100, W * 24, 200);
     const s = make([plane(TOP, 0)], [plane(GY, 0)], null, true);
     if(veg){s.T[0].end=s.B[0].end=true;w(CX,GY+10,175,20)}
     embody(s);
@@ -792,6 +790,7 @@ function makeStraw(target, images, host) {
         q.r = q.body.angle;
         q.tip += ((veg?.2*(1-Math.cos(q.r)):0.5*Math.abs(Math.sin(q.r))) - q.tip) * Math.min(1, dt * 9);
       }
+    trimBodies(parts,eng.world,W,froze?0:dt0,R*.62+6);
     for (const f of fx) {
       f.l -= dt;
       if (f.smoke) {
@@ -812,7 +811,7 @@ function makeStraw(target, images, host) {
       }
       f.a += f.w * dt;
     }
-    fx = fx.filter((f) => f.l > 0);
+    fx = fx.filter((f) => f.l > 0&&!outsideForSecond(f,f.x < -90||f.x>W+90,dt0));
     if(images.candy && fx.length>120) fx.splice(0,fx.length-120);
   }
   function paintBase(g) {

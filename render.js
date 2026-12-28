@@ -254,6 +254,14 @@ function render() {
   g.save();
 
   g.scale(S, S);
+  if(state==="over"&&cv.classList.contains("resultPile")){
+    // Keep the Fuji backdrop and the result controls on their own layers.
+    g.clearRect(0,0,W+1,H+1);
+    g.translate(0,H-GY-9);
+    for(const q of wreck)draw(q);
+    g.restore();
+    return;
+  }
   g.fillStyle = "#000";
   g.fillRect(-60, -60, W + 120, H + 120);
   g.save();

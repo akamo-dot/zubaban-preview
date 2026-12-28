@@ -681,7 +681,8 @@ function finish() {
     showLife(0);showLife(3);say("復活！","2秒間 無敵",.7)
   });
   wreck.forEach((q, i) => {
-    q.x = rnd(30, W - 30);
+    q.x = rnd(38, W - 38);
+    q.outTime=0;
     q.y = -20 - i * 15;
     q.vx = rnd(-30, 30);
     q.vy = 0;
@@ -706,6 +707,39 @@ function poke(x, y) {
     }
   }
 }
+
+// A viewport is not a collider. Keep crossing pieces in the solver until
+// their entire rotated silhouette has stayed outside for a full second.
+function outsideForSecond(q,out,dt){
+  if(!out){q.outTime=0;return false}
+  q.outTime=(q.outTime||0)+dt;
+  return q.outTime>=1
+}
+function pastEdge(q,width,points,cx,cy,pad){
+  if(!(q.x<0||q.x>width)||!points.length)return false;
+  const c=Math.cos(q.r),s=Math.sin(q.r),left=q.x<0;
+  return points.every(([x,y])=>{
+    const u=q.x+(x-cx)*c-(y-cy)*s;
+    return left?u < -pad:u > width+pad
+  })
+}
+function trimBodies(parts,world,width,dt,pad=6){
+  for(let i=parts.length-1;i>=0;i--){
+    const q=parts[i],body=q.body;
+    if(!body||body.isStatic)continue;
+    const bounds=body.bounds;
+    const contour=q.cache?.contour;
+    const out=contour?pastEdge(q,width,contour,q.cx,q.cy,4):
+      bounds.max.x < -pad || bounds.min.x > width+pad;
+    if(!outsideForSecond(q,out,dt))continue;
+    Matter.Composite.remove(world,body);
+    q.body=null;parts.splice(i,1)
+  }
+}
+function edgeGain(pair,width){
+  const hit=pair.bodyA.isStatic?pair.bodyB:pair.bodyA;
+  return hit.bounds.max.x<0||hit.bounds.min.x>width ? .65 : 1
+}
 function pile(dt) {
   for (let k = 0; k < 2; k++) {
     const h = dt / 2;
@@ -715,14 +749,6 @@ function pile(dt) {
       q.x += q.vx * h;
       q.y += q.vy * h;
       q.r += q.w * h;
-      if (q.x < q.rr) {
-        q.x = q.rr;
-        q.vx *= -0.3;
-      }
-      if (q.x > W - q.rr) {
-        q.x = W - q.rr;
-        q.vx *= -0.3;
-      }
       if (q.y > GY - q.rr) {
         // The results pile is silent so the two drum strokes stand alone.
         q.y = GY - q.rr;
@@ -759,6 +785,16 @@ function pile(dt) {
           b.w *= 0.96;
         }
       }
+  }
+  for(let i=wreck.length-1;i>=0;i--){
+    const q=wreck[i],s=q.spr;
+    let out=q.x+q.rad+6<0||q.x-q.rad-6>W;
+    if(s&&(q.x<0||q.x>W)){
+      const w=s.w/s.k,h=s.h/s.k,c=Math.cos(q.r),sn=Math.sin(q.r);
+      const x=q.x+(s.x0+w/2-q.c[0])*c-(s.y0+h/2-q.c[1])*sn;
+      out=Math.abs(x-W/2)>(W+Math.abs(c)*w+Math.abs(sn)*h)/2+1
+    }
+    if(outsideForSecond(q,out,dt)){recycle(q);wreck.splice(i,1)}
   }
 }
 function drawEnd() {

@@ -77,6 +77,7 @@ const arcade=(()=>{
 
  }
  function win(show,v){
+   el("c")?.classList.toggle("resultPile",show&&!!el("medal")&&["normal","hard"].includes(mode));
    const meal=show&&!!el("medal")&&mode==="sen";document.body.classList.toggle("plate111",meal);
    document.body.classList.toggle("triumph",show);if(show)document.getElementById("hearts102")?.remove();resultPanel(show);
    if(!show){el("snow")?.remove();return}
