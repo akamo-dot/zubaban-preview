@@ -1,0 +1,120 @@
+{
+  "free": [
+    "desk",
+    "maki",
+    "root",
+    "kyuri",
+    "kitchen",
+    "katana",
+    "ken"
+  ],
+  "pack": {
+    "id": "pack",
+    "name": "ズバパック",
+    "price": 480,
+    "public": true,
+    "includes": [
+      "suite_tv",
+      "suite_pantry",
+      "suite_museum",
+      "suite_balloon",
+      "beam",
+      "claw",
+      "adFreeRevival"
+    ],
+    "copy": "部屋4つの値段で、武器2本つき",
+    "notice": "今後追加する部屋と武器は含みません"
+  },
+  "items": [
+    {
+      "id": "suite_tv",
+      "name": "リビング",
+      "kind": "room",
+      "price": 120,
+      "public": true
+    },
+    {
+      "id": "suite_pantry",
+      "name": "食器棚",
+      "kind": "room",
+      "price": 120,
+      "public": true
+    },
+    {
+      "id": "suite_museum",
+      "name": "美術館",
+      "kind": "room",
+      "price": 120,
+      "public": true
+    },
+    {
+      "id": "suite_balloon",
+      "name": "バルーン",
+      "kind": "room",
+      "price": 120,
+      "public": true
+    },
+    {
+      "id": "beam",
+      "name": "ビームサーベル",
+      "kind": "weapon",
+      "price": 160,
+      "public": true
+    },
+    {
+      "id": "claw",
+      "name": "三本かぎ爪",
+      "kind": "weapon",
+      "price": 160,
+      "public": true
+    },
+    {
+      "id": "suite_garage",
+      "name": "車庫",
+      "kind": "room",
+      "price": null,
+      "public": false
+    },
+    {
+      "id": "suite_treasure",
+      "name": "お父さんの宝物棚",
+      "kind": "room",
+      "price": null,
+      "public": false
+    },
+    {
+      "id": "suite_staff",
+      "name": "職員室",
+      "kind": "room",
+      "price": null,
+      "public": false
+    },
+    {
+      "id": "suite_wedding",
+      "name": "結婚式場",
+      "kind": "room",
+      "price": null,
+      "public": false
+    }
+  ],
+  "thresholds": {
+    "slice": [
+      80,
+      200,
+      300
+    ],
+    "dash": [
+      1000,
+      3000,
+      5000
+    ]
+  },
+  "titles": {
+    "slice": "百花の剣士",
+    "dash": "風の剣士"
+  },
+  "lights": {
+    "slice": "#ff93c7",
+    "dash": "#9effc3"
+  }
+}

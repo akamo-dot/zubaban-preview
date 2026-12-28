@@ -204,7 +204,7 @@ const actions = (() => {
           w: quiz ? 340 : 180,
           h: quiz ? 340 : 180,
         };
-        catalog.set(k, item);
+        photoCatalog.set(k, item);
         const tex = await Promise.all(
           [z, z + 4].map(async (n) => {
             let c = mk(r[2], r[3]);

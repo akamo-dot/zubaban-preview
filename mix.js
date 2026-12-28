@@ -4,7 +4,7 @@ const mix=(()=>{
  const ring=.172, silence=.45;
  const db={edge:0,heavy:3,boom:4,hit:2,saya:0,pop:-1,shatter:-2,draw:-2,kamae:-3,crack:-5,button:-10,music:-14,air:-20,zuba:0};
  const synthDb={spot:-6,sen:-3,normal:-2,hard:-2,dash:-1,practice:-1,setsuna:0,home:0};
- const trim={home:-3,practice:-9,hard:-2,setsuna:-4,dash:-1,normal:0,sen:0,spot:0};
+ const trim={home:-3,practice:-9,hard:0,setsuna:-4,dash:-1,normal:0,sen:0,spot:0};
  const gain=d=>10**(d/20);
  let wet,amount,ctx,out,mode="home",stage="",phase="",result=false,old=false,epoch=0,edge=null,boot=false;
  let manifest,voices=[],lastChop=-1,spacing=0;
@@ -14,17 +14,17 @@ const mix=(()=>{
  const primers=new Map();
  function prime(name){
    const url="./public/audio/"+name;
-   if(!primers.has(name))primers.set(name,fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+   if(!primers.has(name))primers.set(name,assets99.bytes(url).catch(()=>null));
    return primers.get(name)
  }
  if(document.getElementById("menu")&&!document.getElementById("dashShare")){
-   manifest=fetch("./public/audio/index.json").then(r=>r.json()).catch(()=>{manifest=null;return {}});
+   manifest=assets99.json("./public/audio/index.json").catch(()=>{manifest=null;return {}});
    manifest.then(list=>{for(const key of ["edge","saya"])for(const name of list[current(key)]||[])prime(name)})
  }
  function load(keys){
    if(!ctx)return;
    const c=ctx;
-   manifest??=fetch("./public/audio/index.json").then(r=>r.json()).catch(()=>{manifest=null;return {}});
+   manifest??=assets99.json("./public/audio/index.json").catch(()=>{manifest=null;return {}});
    return manifest.then(list=>Promise.all(keys.map(k=>{
      if(c!==ctx)return;
      const name=current(k);

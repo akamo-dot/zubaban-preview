@@ -3,21 +3,22 @@
 const MODES = [
     ["normal", "斬り放題", "光が消えるまで斬る"],
     ["hard", "ハード", "ドクロは斬るな"],
-    ["setsuna", "刹那", "合図で巻藁を斬る"],
-    ["sen", "千切り", "キャベツを薄く均一に"],
+    ["setsuna", "刹那斬り", "合図で巻藁を斬る"],
+    ["sen", "千枚斬り", "キャベツを薄く均一に"],
     ["spot", "指定斬り", "水色の線の間を斬る"],
     ["point", "急所斬り", "弱点を見抜いて一太刀で崩す"],
   ],
   UNIT = { shura:"斬",normal: "斬", hard: "斬", sen: "点", spot: "本", point: "点" },
   asc = (m) => m === "setsuna",
   fmt = (m, v) => (asc(m) ? (v / 1000).toFixed(3) + "秒" : v + UNIT[m]);
-let ranks = { shura:[],normal: [], hard: [], setsuna: [], sen: [], spot: [], point: [] },
+const divisions=["normal","hard","shura"];let ranks = {normalClaw:[],hardClaw:[],shuraClaw:[], shura:[],normal: [], hard: [], setsuna: [], sen: [], spot: [], point: [] },
   pend = null,
   tab = "normal";
 try {
   const v = JSON.parse(previewLocal.getItem("kirihodai-v1-rank"));
   if(v?.point?.length&&!v.pointScored){ranks.pointLegacy=v.point;v.point=[]}
   else if(v?.pointLegacy)ranks.pointLegacy=v.pointLegacy;
+  for(const k of divisions)if(Array.isArray(v?.[k+"Claw"]))ranks[k+"Claw"]=v[k+"Claw"].slice(0,10);
   if(Array.isArray(v?.shura))ranks.shura=v.shura.slice(0,10);
   for (const [k] of MODES)
     if (Array.isArray(v?.[k]))
@@ -57,22 +58,26 @@ function ending(v) {
   $("end").hidden = false;
   $("bg").hidden = true;
   arcade.win(true,fmt(mode,v));
-  if (!(v > 0)) return;
-  const boardKey=mode==="hard"&&arcade.tier===2?"shura":mode;
+  if (!(v > 0)||ledger.last?.revived) return;
+  const boardKey=division99();
   const n = placeOf(boardKey, v);
   if (n > 10) return;
   const row={n:arcade.profile||"プレイヤー",v};
+  if(divisions.includes(mode))row.swings=ledger.swings;
   if(mode==="sen")row.cuts=X.lines.length;
-  const list=ranks[boardKey];list.splice(n-1,0,row);list.length=Math.min(10,list.length);
-  pend={m:boardKey,v,row,place:n};
+  const list=ranks[boardKey];list.splice(n-1,0,row);const removed=list.length>10?list.pop():null;
+  pend={m:boardKey,v,row,place:n,removed};
   saveRank(row.n);
   $("owner89").onclick=()=>arcade.rename(row.n,saveRank);
 }
 function showRank(m, me) {
   tab = m;
+  const base=m.replace("Claw","");
+  $("divide99").hidden=!divisions.includes(base);
+  $("divide99").value=m.endsWith("Claw")?"claw":"normal";
   $("rank").hidden = false;
   [...$("tabs").children].forEach((b, i) =>
-    b.setAttribute("aria-pressed", String((MODES.filter(a=>a[0]!=="point")[i]?.[0]||"shura") === m)),
+    b.setAttribute("aria-pressed", String((MODES.filter(a=>a[0]!=="point")[i]?.[0]||"shura") === base)),
   );
   const l = $("list");
   l.textContent = "";
@@ -90,7 +95,7 @@ function showRank(m, me) {
       [
         "em",
         (m === "sen" && Number.isInteger(q.cuts) ? q.cuts + "回　" : "") +
-          fmt(m, q.v),
+          fmt(base, q.v),
       ],
     ]) {
       const e = document.createElement(t);
@@ -105,7 +110,7 @@ function saveRank(n) {
   if (!isGuest(n)) players = [n, ...players.filter((name) => name !== n)];
   pend.row.n=n;
   $("owner89").hidden=false;
-  $("owner89").textContent=pend.place+"位　"+n+"　✎ 名前変更";
+  $("owner89").textContent="この端末で"+pend.place+"位　"+n+"　✎ 名前変更";
   try {
     previewLocal.setItem("kirihodai-v1-rank", JSON.stringify({...ranks,pointScored:true}));
     if(!isGuest(n))previewLocal.setItem(playerKey,JSON.stringify([...new Set([n,...JSON.parse(previewLocal.getItem(playerKey)||"[]"),...players])]));
@@ -124,7 +129,7 @@ const shuraTab=document.createElement("button");shuraTab.textContent="修羅";sh
 $("close").onclick = () => {
   $("rank").hidden = true;
 };
-$("er").onclick = () => showRank(mode==="hard"&&arcade.tier===2?"shura":mode);
+$("er").onclick = () => showRank(division99());
 $("mr").onclick = () => showRank(tab);
 $("playHome").onclick = $("em").onclick = toMenu;
 MODES.forEach(([k, n, d], i) => {
@@ -141,3 +146,19 @@ MODES.forEach(([k, n, d], i) => {
   if(k==="point")b.hidden=true;b.onclick=()=>window.modeReady(k,n,d);
   $("modes").append(b);
 });
+
+function division99(){
+ return divisions.includes(mode)?divisions[arcade.tier]+(gear.id==="claw"?"Claw":""):mode
+}
+const divide99=document.createElement("select");divide99.id="divide99";
+divide99.add(new Option("通常の部","normal"));divide99.add(new Option("かぎ爪の部","claw"));
+divide99.onchange=()=>showRank(tab.replace("Claw","")+(divide99.value==="claw"?"Claw":""));
+$("list").before(divide99);
+const dash99=document.createElement("button");dash99.id="dashTop99";dash99.textContent="疾走斬り";
+dash99.onclick=()=>window.dashRanks99();$("tabs").append(dash99);
+function retract99(){
+ if(!pend)return;
+ const a=ranks[pend.m];a.splice(a.indexOf(pend.row),1);if(pend.removed)a.push(pend.removed);
+ pend=null;$("owner89").hidden=true;
+ try{previewLocal.setItem("kirihodai-v1-rank",JSON.stringify({...ranks,pointScored:true}))}catch{}
+}

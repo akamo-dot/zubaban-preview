@@ -453,7 +453,7 @@ function render() {
       (gear.id === "beam" ? "rgba(210,165,255," : "rgba(255,255,255,") +
       clamp(b.l * 4.5, 0, 1) +
       ")";
-    if(gear.id==="katana" && (pathA.p.mastered||gear.all)){
+    if(gear.id==="katana" && (pathA.p.mastered||gear.all||catalog.title)){
       g.strokeStyle=pathA.light+Math.round(255*clamp(b.l*4.5,0,1)).toString(16).padStart(2,"0");
     }
     if (gear.id === "beam") {

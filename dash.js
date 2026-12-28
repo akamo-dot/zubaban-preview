@@ -35,8 +35,8 @@
 
   const impacts = [],
     tracks = [0, 1, 2, 3, 4].map((i) =>
-      fetch(i===4?"./public/audio/glass-76.wav":"./city/impact" + i + ".wav")
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
+      assets99.bytes(i===4?"./public/audio/glass-76.wav":"./city/impact" + i + ".wav")
+        
         .catch(() => null),
     );
   function impactLayer(index, rate, volume, delay = 0) {
@@ -338,7 +338,10 @@
       }[id] || (m === "stone" ? 0.73 : m === "paper" ? 1.19 : 1);
     const item=DEF[id]||{mat:"metal",h:.1},voice=item.voice||itemVoice(item);
     const heavy=!side&&item.h>1.65;
-    mix.play(heavy?"heavy":"edge",clamp(rate*voice.pitch,.74,1.28),side?.38:heavy?.74:.58);
+    const gain=side?.38:heavy?.74:.58;
+    if(visualSword==="beam"){osc("sine",182,75,.23,.4);osc("triangle",274,119,.19,.14)}
+    else if(visualSword==="claw")for(const i of [0,1,2])mix.play("edge",1.22-.14*i,gain*.6,.033*i);
+    else mix.play(heavy?"heavy":"edge",clamp(rate*voice.pitch*(visualSword==="kitchen"?1.25:1),.74,1.35),gain);
     if(item.out==="glass"||m==="ceramic"||["car","micro","vase","fridge","dispenser"].includes(id)){
       mix.play("crack",rate,.61);mix.play("shatter",rate,.6,.033)
     }
@@ -647,18 +650,11 @@
       const { n, entry } = queue.shift();
       entry.started = true;
       running++;
-      const im = new Image();
-      im.decoding = "async";
-      im.src = "./city/" + DEF[n].id + "_out.webp?run=2";
-      im.decode()
-        .then(async () => {
-          entry.tex = im;
-          if (nearArt.get(n) !== entry) return;
-          const cut = new Image();
-          cut.decoding = "async";
-          cut.src = "./city/" + DEF[n].id + "_in.webp?run=2";
-          await cut.decode();
-          entry.cut = cut;
+      assets99.image("./city/"+DEF[n].id+"_out.webp?run=2")
+        .then(async im=>{
+          entry.tex=im;
+          if(nearArt.get(n)!==entry)return;
+          entry.cut=await assets99.image("./city/"+DEF[n].id+"_in.webp?run=2");
         })
         .catch(() => {})
         .finally(() => {
@@ -681,34 +677,9 @@
       return false;
     }
   }
-  async function retryAsset(path, decode) {
-    for (let attempt = 0; ; attempt++) {
-      const url = new URL(path, location.href);
-      if (attempt) url.searchParams.set("retry", String(attempt));
-      try {
-        return await decode(url.href);
-      } catch (error) {
-        if (attempt >= 2) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 350 * 3 ** attempt));
-      }
-    }
-  }
-  const jsonAsset = (path) =>
-    retryAsset(path, async (url) => {
-      const res = await fetch(url);
-      if (!res.ok) throw Error(String(res.status));
-      return res.json();
-    });
-  const image = async (name) => {
-    const im = await retryAsset(
-      (name==="root-face"?"./public/art/":"./city/") + name + ".webp?run=2",
-      async (url) => {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        return img;
-      },
-    );
+  const jsonAsset=assets99.json;
+  const image = async name=>{
+    const im=await assets99.image((name==="root-face"?"./public/art/":"./city/")+name+".webp?run=2");
     if (phase === "load")
       $("go").textContent =
         "準備中　" + Math.min(99,Math.floor((++loaded / 307) * 100)) + "%";
@@ -776,9 +747,7 @@
           icon = n === "aid" ? "heart" : n === "lid" ? "guard" : null,
           [tex, it, far] = d.night ? await Promise.all([n==="echo"?Promise.resolve(soundRing()):n==="stew"?splash():texture(n==="sugarShot"?"sugarStar":n),texture(d.inside)]).then(([a,b])=>[a,b,a]) : icon
             ? await (async () => {
-                const img = new Image();
-                img.src = "./city/" + icon + ".svg";
-                await img.decode();
+                const img=await assets99.image("./city/"+icon+".svg");
                 return [img, img, img];
               })()
             : await Promise.all(
@@ -1373,7 +1342,9 @@
     big = { s, l: 1 };
   };
   let cur = { w: 0 };
+  let visualSword="katana";
   function start() {
+    visualSword=catalog.dashWeapon();
 
     $("dashShare").textContent = "共有";
       $("dashName").hidden =
@@ -1705,7 +1676,8 @@
       $("dashShare").hidden =
         false;
     const wasBoss=!!course.boss;
-    const canContinue=hp===0&&over>0&&!course.revived&&dist<rules.end;
+    const canContinue=hp===0&&over>0&&!course.revived&&dist<rules.end&&ledger.eligible(Math.floor(dist));
+    if(canContinue)catalog.event("復活表示","dash");
     $("revive").hidden=!canContinue;
     $("revive").disabled=false;
     $("revive").textContent=typeof window.adBreak==="function"?"広告を見て続きから":"無料で続きから（1回限り）";
@@ -1725,24 +1697,23 @@
       mine + "個を斬った　最大" + best1 + "連斬　最高" + best + "m",
       "もう一回ズバる",
     );
-    const goal=[500,1500,5000][arcade.tier];
-    $("sub").textContent=ledger.difference()+" ・ "+(best>=goal?["ハード解放","修羅解放","走破"][arcade.tier]:["ハード","修羅","走破"][arcade.tier]+"まで "+(goal-best)+"m");
+    $("sub").textContent=ledger.difference()+" ・ "+catalog.reward("dash",m);
     const owner=$("runOwner"),key=arcade.dashKey+"-owner";
     let who=arcade.profile||"プレイヤー";
     function show(){
-      owner.textContent=who+"　✎ 名前変更";
+      owner.textContent=(ledger.last?.place?"この端末で"+ledger.last.place+"位　":"復活あり　")+who+"　✎ 名前変更";
       if(m===best)try{previewLocal.setItem(key,who)}catch{}
     }
     owner.onclick=()=>arcade.rename(who,n=>{who=n;show()});
     show();mode = -1;
   }
   $("revive").onclick=()=>{
-    if(phase!=="result"||hp!==0||course.revived||$("revive").disabled)return;
+    if($("revive").hidden||phase!=="result"||hp!==0||course.revived||$("revive").disabled)return;
     const button=$("revive"),token=course.token;
     const valid=()=>phase==="result"&&course.token===token&&!course.revived;
     const restore=()=>{
       if(!valid())return;
-      course.revived=true;button.hidden=true;$("quit").hidden=false;
+      catalog.event("復活使用","dash");course.revived=true;button.hidden=true;$("quit").hidden=false;
       $("dashShare").hidden=$("dashName").hidden=true;
       ledger.revive();$("runOwner").hidden=true;mode=1;over=stopT=flash=shake=combo=comboT=0;
       hp=rules.lives;safe=2;hitT=9;mask=big=null;
@@ -1783,7 +1754,7 @@
   $("dashShare").onclick = async () => {
     let title = "ズバババーン",
       text =
-        title + "　疾走・"+arcade.name+" " + Math.floor(dist) + "m　" + mine + "個を斬った！",
+        title + "　疾走斬り・"+arcade.name+" " + Math.floor(dist) + "m　" + mine + "個を斬った！",
       url = new URL("./dash.html", location.href).href;
     try {
       if (navigator.share) await navigator.share({ title, text, url });
@@ -3064,7 +3035,7 @@
     }
     if (trail.length > 1) {
       g.lineCap = "round";
-      for (const [w, c, v] of mode === 2
+      for (const [w, c, v] of visualSword==="claw"?[[7,"#49d7ff",.55],[2.5,"white",.95]]:visualSword==="kitchen"?[[9,"#ffdbae",.45],[4,"white",.9]]:visualSword==="beam"||mode === 2
         ? [
             [26, "#7a1cff", 0.3],
             [13, "#c14dff", 0.55],
@@ -3081,8 +3052,11 @@
           g.globalAlpha = v * clamp(b.l * 12, 0, 1);
           g.lineWidth = 1 + (((w * b.l) / 0.115) * i) / trail.length;
           g.beginPath();
-          g.moveTo(a.x, a.y);
-          g.lineTo(b.x, b.y);
+          const d=Math.hypot(b.x-a.x,b.y-a.y)||1;
+          for(const offset of visualSword==="claw"?[-10,0,10]:[0]){
+            const dx=(b.y-a.y)*offset/d,dy=(a.x-b.x)*offset/d;
+            g.moveTo(a.x+dx,a.y+dy);g.lineTo(b.x+dx,b.y+dy)
+          }
           g.stroke();
         }
       }
@@ -3166,12 +3140,7 @@
     try {
       const old = world;
       world = streetScene($("street"));
-      await world.load(async (name) => {
-        const im = new Image();
-        im.src = "./city/" + name + ".webp?run=2";
-        await im.decode();
-        return im;
-      });
+      await world.load(image);
       await prepareSides();
       const remap = (p) => world.props[old.props.indexOf(p)];
       for (const q of items) if (q.side) q.side = remap(q.side);
@@ -3193,8 +3162,8 @@
     size();
     if (phase !== "load") render();
   });
-  art()
-    .then(prepareSides)
+  Promise.all([art(),catalog.ready])
+    .then(()=>prepareSides())
     .then(() => {
       prefetch(0);
       phase = "title";
@@ -3211,7 +3180,7 @@
           // Navigation may lose user activation. Never advance silently while audio is blocked.
           if(mute||!ac||ac.state==="running")start();
           else {
-            $("go").textContent="タップして疾走";
+            $("go").textContent="タップして疾走斬り";
             const begin=()=>{
               if(phase==="title"&&ac.state==="running"&&!document.hidden)start();
               if(phase!=="title")ac.removeEventListener("statechange",begin);
@@ -3228,7 +3197,7 @@
       phase = "failed";
       $("sub").textContent =
         "読み込めませんでした。通信状態を確認して再度お試しください。";
-      $("go").textContent = "再読み込み";
+      $("go").textContent = "もう一度読み込む";
       $("go").disabled = false;
       $("go").onclick = () => location.reload();
     });

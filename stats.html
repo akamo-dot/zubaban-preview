@@ -18,16 +18,16 @@ article{padding:14px 0;border-bottom:1px solid #263951}strong{font-size:17px}.tr
 <div class="row"><h2 id="head"></h2><select id="sort" aria-label="並び順"><option value="1">時間順</option><option value="0">回数順</option><option value="3">再挑戦率順</option><option value="2">斬った数順</option><option value="4">早期離脱率順</option></select></div>
 <main></main>
 <details><summary>数字の読み方</summary>
-<p>棒の長さは最長の項目に対するプレイ時間。画面を閉じた時間、疾走の一時停止中、最後の操作から15秒を超えた待ち時間は除外します。</p>
-<p>再挑戦率は、ホームを挟まず同じモードで続けて遊んだ回数の割合。斬る物や武器も前回と同じ場合に加算します。早期離脱は開始10秒未満で結果を待たずに一覧やホームへ戻った割合です。疾走では10秒未満で「やめる」を押すか、一時停止からホームに戻った場合を含みます。ブラウザーを閉じた場合は離脱に含みません。</p>
-<p>試し斬りは対象を開くかリセットすると1回。途中で持ち替えた武器はそれぞれ1回と数え、時間と斬った数は使用中の武器に割り振ります。疾走の復活は同じプレイです。斬った数は各モードの成功判定で、空振りを含みません。</p></details>
+<p>棒の長さは最長の項目に対するプレイ時間。画面を閉じた時間、疾走斬りの一時停止中、最後の操作から15秒を超えた待ち時間は除外します。</p>
+<p>再挑戦率は、ホームを挟まず同じモードで続けて遊んだ回数の割合。斬る物や武器も前回と同じ場合に加算します。早期離脱は開始10秒未満で結果を待たずに一覧やホームへ戻った割合です。疾走斬りでは10秒未満で「やめる」を押すか、一時停止からホームに戻った場合を含みます。ブラウザーを閉じた場合は離脱に含みません。</p>
+<p>試し斬りは対象を開くかリセットすると1回。途中で持ち替えた武器はそれぞれ1回と数え、時間と斬った数は使用中の武器に割り振ります。疾走斬りの復活は同じプレイです。斬った数は各モードの成功判定で、空振りを含みません。</p></details>
 <p>名前や指の軌跡は保存しません。端末内に日別の合計を最長90日分残し、自動送信はしません。</p>
-<footer><button id="save">この端末を書き出す</button><label class="pick">ファイルを集計<input type="file" id="files" multiple accept=".json" hidden></label><button id="reset" hidden>端末に戻る</button></footer>
+<details><summary>ショップ・お試し券・復活</summary><div id="commerce"></div></details><footer><button id="save">この端末を書き出す</button><label class="pick">ファイルを集計<input type="file" id="files" multiple accept=".json" hidden></label><button id="reset" hidden>端末に戻る</button></footer>
 <p id="note"></p><p>複数台を比べるときは各端末から最新のファイルを1つずつ選択してください。選択した分だけ一時的に合算します。</p>
 <button id="erase">この端末の集計を消す</button>
 <script src="playstats.js"></script>
 <script>
-const $=id=>document.getElementById(id),s=playStats,labels={normal:"斬り放題",hard:"ハード",spot:"指定斬り",setsuna:"刹那",sen:"千切り",dash:"疾走",practice:"試し斬り"};
+const $=id=>document.getElementById(id),s=playStats,labels={normal:"斬り放題",hard:"ハード",spot:"指定斬り",setsuna:"刹那斬り",sen:"千枚斬り",dash:"疾走斬り",practice:"試し斬り"};
 let group="m",imports=[];
 const local=()=>Object.fromEntries(Object.keys(previewLocal).filter(k=>k.startsWith(s.prefix)).map(k=>[k.slice(s.prefix.length),s.read(k,{})]));
 const fmt=x=>{const n=Math.round(x/1000);return n<60?n+"秒":n<3600?Math.floor(n/60)+"分"+n%60+"秒":Math.floor(n/3600)+"時間"+Math.floor(n/60)%60+"分"};
@@ -59,11 +59,19 @@ function render(){
 $("on").checked=s.enabled();$("on").onchange=e=>previewLocal.setItem(s.offKey,JSON.stringify(!e.target.checked));
 $("sort").onchange=$("period").onchange=render;
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{group=b.dataset.k;render()});
-$("erase").onclick=()=>{if(confirm("プレイ集計だけを消しますか？ ゲームの記録は残ります。")){for(const k of Object.keys(previewLocal))if(k.startsWith(s.prefix))previewLocal.removeItem(k);render()}};
+$("erase").onclick=()=>{if(confirm("プレイ集計だけを消しますか？ ゲームの記録は残ります。")){for(const k of Object.keys(previewLocal))if(k.startsWith(s.prefix)||k.startsWith("zubaban.store.events."))previewLocal.removeItem(k);render()}};
 $("save").onclick=()=>{const a=document.createElement("a");a.download="zubaban-"+s.day()+".json";a.href=URL.createObjectURL(new Blob([JSON.stringify({version:"zubaban1",days:local()})],{type:"application/json"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
 $("files").onchange=async e=>{try{
  const batch=[];for(const f of e.target.files){if(f.size>2000000)throw Error();const v=JSON.parse(await f.text());if(v.version!=="zubaban1"||!v.days||Object.values(v.days).some(x=>!x||typeof x!=="object"))throw Error();batch.push(v.days)}
  imports=batch;$("note").textContent="";render()
 }catch{$("note").textContent="集計用のJSONファイルを選んでください。"}e.target.value=""};
 $("reset").onclick=()=>{imports=[];render()};render()
+
+const commerce={};
+for(const k of Object.keys(previewLocal))if(k.startsWith("zubaban.store.events.")){
+ for(const [event,count] of Object.entries(s.read(k,{})))commerce[event]=(commerce[event]||0)+count
+}
+for(const [event,count] of Object.entries(commerce)){
+ const row=document.createElement("p");row.textContent=event+"　"+count+"回";$("commerce").append(row)
+}
 </script></html>

@@ -7,7 +7,7 @@ const gear = (() => {
     unlocked = false, trueMaster = false, changeMaster,
     onUse = null;
 
-  const available = o=>o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id);
+  const available = o=>catalog.can(o.id)|| (o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id));
   const icons = new Map();
   function icon(id) {
     if (icons.has(id)) return icons.get(id);
@@ -197,11 +197,11 @@ const gear = (() => {
       const locked = o!==loan&&!available(o);
       b.className =
         "tile" + (locked ? " locked" : "") + (o === selected ? " chosen" : "");
-      if(locked && o.type==="suite"){
-        b.classList.add("trial96");
-        b.setAttribute("aria-label",name.textContent+" 鍵付き ¥120 お試し");
-        status.innerHTML=lock+" ¥120　お試し";
-      }else if(locked && o.access==="paid"){b.classList.add("paid");b.disabled=true;b.setAttribute("aria-label",o.name+" 有料・未購入");status.innerHTML=lock+" 有料"}else if (locked) {
+      if(locked&&catalog.item(o.id)){
+        b.classList.add("trial96");const price=catalog.price(o.id);
+        b.setAttribute("aria-label",name.textContent+" 鍵付き "+price+" お試し");
+        status.innerHTML=lock+" "+price+"　お試し";
+      }else if (locked) {
         status.innerHTML=lock+" 腕前 "+o.level;
         b.setAttribute("aria-label", o.name + "　腕前 "+o.level+"で開く");
       } else
@@ -219,7 +219,7 @@ const gear = (() => {
       }
       b.onclick = () => {
         audio();
-        if(locked&&o.type==="suite")return ticketInfo(name.textContent);
+        if(locked&&catalog.item(o.id))return catalog.offer(o.id,()=>action(o));
         if (o!==loan&&!available(o)) status.textContent="腕前 "+o.level+" で開く";
         else action(o);
       };
@@ -267,6 +267,7 @@ const gear = (() => {
       "weapons",
       choices,
       (b) => {
+        if(!catalog.item(b.id)&&$("arena").hidden)catalog.end("weapon");
         if(!deskSelection){practiceItem = b.practice ? b : null;
           if (!b.practice) use(b)}
         $("armory").close();
@@ -295,6 +296,7 @@ const gear = (() => {
         (await fetch("./" + n + ".json")).json(),
       ),
     );
+    await catalog.ready;stages=stages.filter(o=>catalog.public(o.id));
     const im = new Image();
     im.alt = "";
     $("chooseGear").prepend(im);
@@ -365,6 +367,11 @@ const gear = (() => {
   }
   return {
     init,
+    settle(kind){
+      catalog.end(kind);
+      if(!available(equipped))use(list[0]);
+      if(practiceItem&&!available(practiceItem))practiceItem=null
+    },
     get all(){return unlocked},get full(){return trueMaster},
     master(on){if(unlocked!==on)changeMaster(on?1:0)},
     equip(id){const b=list.find(o=>o.id===id);if(!b||!available(b))return;practiceItem=b.practice?b:null;if(!b.practice)use(b)},

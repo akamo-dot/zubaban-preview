@@ -24,13 +24,13 @@ const pathA=(()=>{
     }
     const badge=p.gold?"剣聖":p.mastered?"免許皆伝":r.name;
     $("journey").innerHTML="<span>腕前 "+p.level+"　"+badge+"</span><b>"+(p.gold?"試し斬り":goal+"　›")+"</b>";
-    if($("level96"))$("level96").textContent="腕前 "+p.level+" ・ "+badge;
+    if($("level96"))$("level96").textContent="腕前 "+p.level+" ・ "+(catalog.title||badge);
     $("journey").title=r.reward;
     $("progressText").textContent=p.gold?"剣聖":goal+" → "+r.reward;
     $("remain").innerHTML=p.gold?"皆伝":'あと <strong>'+ left+'</strong> '+(r.event==="total"||r.event==="normal"?"太刀":"回")+"！";
     $("remain").classList.toggle("last",left<=5);
 
-    $("lightChoice").hidden=!p.mastered&&!all();
+    $("lightChoice").hidden=!p.mastered&&!all()&&!catalog.title;
     $("goldTitle").hidden=!p.gold;
     modeAt.forEach((n,i)=>{const b=$("m"+i);b.disabled=i!==0&&!allowed(n);b.classList.toggle("sealed",b.disabled);b.querySelector("small").textContent=b.disabled?"腕前 "+n+" で開く":i?MODES[i][2]:"自己最高 "+recs.normal.n+" 斬"});
     if(document.querySelector("#maki small")&&$("menu").hidden)ledger.home();
@@ -120,7 +120,7 @@ const pathA=(()=>{
     get reward(){return p.gold?"剣聖":rule().reward+"まで あと"+remaining()+(["normal","total"].includes(rule().event)?"太刀":"回")},
     get freeze(){return performance.now()<freeze},
     get p(){return p},get limit(){return levels[2].goal},
-    get light(){return p.gold?"#ffce44":p.mastered||all()?p.light:"#b2faff"},
+    get light(){return p.gold?"#ffce44":p.mastered||all()||catalog.title?p.light:"#b2faff"},
     resetRun(){run=0;update()},
     finishRun(){if(p.level===6&&++p.tries>=rule().fallback)promote();run=0;save();update()},
     complete(id,n,ken,stats){

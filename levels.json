@@ -5,7 +5,7 @@
     "event": "kyuri",
     "goal": 20,
     "label": "包丁できゅうり",
-    "reward": "大根",
+    "reward": "称号・台所番",
     "opens": [
       "root"
     ]
@@ -16,7 +16,7 @@
     "event": "root",
     "goal": 30,
     "label": "大根",
-    "reward": "巻藁",
+    "reward": "称号・素振り",
     "opens": [
       "maki"
     ]
@@ -50,7 +50,7 @@
     "event": "ken",
     "goal": 3,
     "label": "剣豪で解放",
-    "reward": "仕事机",
+    "reward": "称号・腕利き",
     "opens": [
       "desk",
       "normal"
@@ -62,7 +62,7 @@
     "event": "normal",
     "goal": 80,
     "label": "斬り放題で一度に",
-    "reward": "千切り・指定斬り",
+    "reward": "千枚斬り・指定斬り",
     "fallback": 10,
     "opens": [
       "sen",
@@ -74,8 +74,8 @@
     "name": "達人",
     "event": "trials",
     "goal": 5,
-    "label": "千切り・指定斬り",
-    "reward": "刹那",
+    "label": "千枚斬り・指定斬り",
+    "reward": "刹那斬り",
     "opens": [
       "setsuna",
       "point"
@@ -87,7 +87,7 @@
     "event": "desk",
     "goal": 3,
     "label": "剣豪で仕事机",
-    "reward": "ハード・全対象",
+    "reward": "称号・達人",
     "opens": [
       "hard",
       "catalog"

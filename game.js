@@ -116,10 +116,14 @@ function clean() {
   $("bg").hidden = false;
   say("", "");
 }
+let safe99=0;
 function start(m = "normal") {
+  if(ledger.active||state==="over")gear.settle();
+  safe99=0;$("continue99").hidden=true;
   ledger.leave();clean();
   $("playHome").hidden = false;
   mode = m;
+  if(!gear.fixed(m)&&catalog.item(gear.id)&&!gear.all&&!catalog.activate(gear.id))gear.settle();
   if(m==="hard")recs.hard=arcade.hardRecord;
   ledger.begin(m,gear.fixed(m)?(m==="sen"?"包丁":"日本刀"):gear.current?.name,null,()=>m==="spot"?[X?.n||0]:m==="sen"?[X?.total||0]:m==="setsuna"?[Z?.ms||false]:[cnt,maxc]);
   playStats.begin(m,gear.fixed(m)?(m==="sen"?"包丁":"日本刀"):gear.current?.name);
@@ -144,7 +148,7 @@ function start(m = "normal") {
   );
 }
 function toMenu() {
-  ledger.leave();playStats.menu();
+  ledger.leave();gear.settle();playStats.menu();
   clean();
   state = "menu";
   arcadeMusic.play("home");
@@ -611,7 +615,7 @@ function drawCracks() {if(flair.reduce)return;
   impact.glass();
 }
 function miss(q) {
-  if (q.o.hit) return;
+  if (q.o.hit||safe99>0) return;
   q.o.hit = true;
   life--;
   if(life>0){if(!mix.old)osc("sine",208,78,.15,.55);else thud(1.2)}
@@ -667,6 +671,19 @@ function finish() {
   } catch {}
   say("", "");
   ending(cnt);
+  const button=$("continue99");button.hidden=life>0||!ledger.eligible(cnt);
+  if(!button.hidden)catalog.event("復活表示","slice");
+  button.onclick=()=>catalog.revival("slice",()=>{
+    if(button.hidden||state!=="over"||!ledger.revive())return;
+    catalog.event("復活使用","slice");retract99();
+    button.hidden=true;$("end").hidden=true;$("playHome").hidden=false;
+    arcade.win(false);brand.reset();$("resultBrand").hidden=true;
+    for(const p of [...wreck,...q0])recycle(p);
+    q0=[];wreck=[];fx=[];cracks=[];marks=[];later=[];trail=[];life=3;
+    safe99=grace=2;flash=0;nextS=.55;combo=0;stroke=null;st=0;state="play";
+    mix.enter(mode);arcadeMusic.play(mode);playStats.begin(mode,gear.current.name);
+    say("復活！","2秒間 無敵",.7)
+  });
   wreck.forEach((q, i) => {
     q.x = rnd(30, W - 30);
     q.y = -20 - i * 15;
@@ -817,6 +834,7 @@ function step(dt) {
   bump *= Math.exp(-9 * dt);
   if (ring) ring += dt;
   moved = Math.max(0, moved - dt);
+  safe99=Math.max(0,safe99-dt);
   grace = Math.max(0, grace - dt);
   if (state!=="over" && inp.on && gear.id === "beam" && !trail.length) blades.move(true, 0);
   if (state === "setsuna") duelStep(dt);

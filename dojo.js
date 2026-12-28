@@ -33,6 +33,7 @@ window.matGame = (() => {
   function close() {
     const invite=currentTarget==="仕事机"&&ledger.active&&swings>0;
     if(invite)queueMicrotask(()=>living96());
+    if(scene)gear.settle();
     ledger.leave();playStats.finish();
     if(scene)blades.beamOff();
     mix.enter("practice");
@@ -59,7 +60,7 @@ window.matGame = (() => {
     const order = ["desk","maki","root","kyuri","suite_tv","suite_pantry","suite_museum","suite_balloon"];
     const priority=o=>order.includes(o.id)?order.indexOf(o.id):10;
     gear.stages(
-      targets.filter(o=>gear.full||!["suite_garage","suite_treasure","suite_wedding","suite_staff"].includes(o.id)).sort(
+      targets.filter(o=>catalog.public(o.id)).sort(
         (a, b) =>
           priority(a)-priority(b)||Number(a.type==='suite')-Number(b.type==='suite')||a.level-b.level,
       ),
@@ -111,9 +112,11 @@ window.matGame = (() => {
       scene=t.type==="board"||t.type==="suite"?base:trainScene(base,host,t.id);
       pathA.update();
       scene.render();
+      if(catalog.item(t.id)&&!gear.all&&!catalog.activate(t.id))throw Error("ticket");
+      if(catalog.item(blade.id)&&!gear.all&&!catalog.activate(blade.id))throw Error("ticket");
       if(mix.old)arrivalSound(1.2);
       storage.set("target", t.id);
-      currentTarget=t.name;beginPractice();
+      trialRoom=catalog.can(t.id);currentTarget=t.name;beginPractice();
     } catch (e) {
       if (id === epoch) {
         close();
@@ -123,11 +126,11 @@ window.matGame = (() => {
       console.error(e);
     }
   }
-  let currentTarget;
+  let currentTarget,trialRoom=false;
   function beginPractice(){ledger.begin("practice",blade.name,currentTarget);playStats.begin("practice",blade.name,currentTarget,ken)}
   $("armory").addEventListener("close",()=>playStats.pause(false));
   $("suiteFinish").onclick=()=>scene?.finish?.();
-  $("suiteRetry").onclick=()=>{beginPractice();scene.reset()};
+  $("suiteRetry").onclick=()=>$("new").click();
   $("suiteList").onclick=select;
   $("suiteNext").onclick=()=>{
     const rooms=targets.filter(o=>o.type==="suite"&&gear.available(o));
@@ -137,7 +140,7 @@ window.matGame = (() => {
   };
   $("leave").onclick = select;
   $("practiceHome").onclick = $("titleBack").onclick = () => {
-    close();
+    close();gear.settle();
     $("tune").open = false;
     document.body.append($("tune"));
     $("practice").hidden = true;
@@ -148,6 +151,7 @@ window.matGame = (() => {
   };
   $("new").onclick = () => {
     if(!scene)return;
+    if(catalog.can(scene.state.id)||catalog.can(blade.id)||trialRoom)return select();
     audio();blades.stop();mix.flush();mix.setPhase("");feedback.emit("reset");
     beginPractice();
     if(scene.finish){scene.reset();scene.render();return}
@@ -171,6 +175,7 @@ window.matGame = (() => {
     playStats.pause(true);
     gear.choose((b) => {
       blade = b;
+      if(catalog.item(b.id)&&!gear.all&&!catalog.activate(b.id))return;
       scene.switchBlade(b.effect);playStats.config(blade.name,ken);
       settings();
     },false,currentTarget==="仕事机"?blade:null);

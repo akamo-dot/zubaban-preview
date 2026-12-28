@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#10191f" />
 
-    <link rel="apple-touch-icon" href="./180.png?v=51"><meta name="apple-mobile-web-app-title" content="ズバババーン"><link rel="icon" href="./192.png?v=51"><title>疾走｜ズバババーン</title>
+    <link rel="apple-touch-icon" href="./180.png?v=51"><meta name="apple-mobile-web-app-title" content="ズバババーン"><link rel="icon" href="./192.png?v=51"><title>疾走斬り｜ズバババーン</title>
     <style>
       * {
         box-sizing: border-box;
@@ -172,7 +172,7 @@
 #revive[hidden]{display:none}#revive:not([hidden])+#go{font-size:16px;height:44px;background:#273c50;border-color:#66869e}
 #dashName{color:#ffcf99;letter-spacing:.15em;font-weight:800}#dashShare{display:block;width:100%;margin-top:8px;background:#183145;border:1px solid #7792ab66;border-radius:10px;font-size:15px;height:42px}#dashShare{background:#122336}section{border-radius:18px!important}#go{background:linear-gradient(110deg,#e04324,#af2114);border:1px solid #ff996e;border-radius:11px}#dashShare[hidden]{display:none}@media(max-height:520px){#menu{overflow:auto;align-items:safe center}section{padding:8px!important}#ttl{font-size:30px!important;margin:4px}#dashShare{height:33px;margin:3px auto}}
 #menu,#hud{z-index:8}#tag{margin-top:6px}#dashName{font-size:15px;color:#fff1d0}#dashShare{height:39px}#sub{font-size:15px;line-height:1.6}#menu:has(#dashShare:not([hidden])) section{background:#071421f5}#ttl{font-size:clamp(36px,min(9vh,14vw),72px);white-space:nowrap}#menu #tag{letter-spacing:.06em}</style>
-  <script src="glass.js"></script><link rel="stylesheet" href="./arcade.css"></head>
+  <link rel="stylesheet" href="./arcade.css"></head>
   <body>
     <canvas id="street" aria-hidden="true" style="pointer-events:none"></canvas>
     <canvas id="c" aria-label="迫る物を指でなぞって斬る"></canvas>
@@ -184,7 +184,7 @@
     <main id="menu">
       <section>
         <small id="dashName" hidden>ズバババーン</small><button id="runOwner" hidden style="font-size:14px;padding:6px 14px;height:auto;width:auto;min-height:36px"></button><div id="tag">街からゲームセンターまで　0 — 5000 m</div>
-        <h1 id="ttl">疾走</h1>
+        <h1 id="ttl">疾走斬り</h1>
         <p id="sub">破片も斬って連斬を伸ばそう。<br>ライフは3つ。光る物を斬って進もう。</p>
         <div id="guide"><span><img src="./city/heart.svg" alt="ハート">斬ってライフを1つ回復</span><span><img src="./city/guard.svg" alt="盾">斬って次の衝突を1回防ぐ</span></div>
         <button id="revive" hidden>無料で続きから（1回限り）</button>
@@ -195,7 +195,7 @@
         </nav>
       </section>
     </main>
-<script src="combo.js"></script><script src="swipe-guard.js"></script><script src="arcade.js"></script><script src="playstats.js"></script><script src="records.js"></script><link rel="stylesheet" href="screens.css"><script src="screens.js"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script>
+<link rel="stylesheet" href="screens.css"><script>
       function loadScript(file, attempts = 0) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
@@ -211,13 +211,13 @@
       function failedStart() {
         const go = document.getElementById("go");
         if (!go.disabled) return;
-        document.getElementById("sub").textContent = "起動できませんでした。Safariなどのブラウザで開き直してください。";
+        document.getElementById("sub").textContent = "通信に失敗しました。";
         go.disabled = false;
-        go.textContent = "再読み込み";
+        go.textContent = "もう一度読み込む";
         go.onclick = () => location.reload();
       }
       window.addEventListener("error", failedStart, { once: true });
-      loadScript("street.js").then(() => loadScript("dash.js")).catch(failedStart);
+      ["assets","glass","combo","swipe-guard","arcade","playstats","records","catalog","screens","mix","music","flair","street","dash"].reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
     </script>
   </body>
 </html>

@@ -271,7 +271,7 @@ async function boot() {
     }
   };
   await pathA.init();
-  setupHome();
+  setupHome();catalog.migrate();
   warmCatalog();
   let last = performance.now();
   function loop(n) {

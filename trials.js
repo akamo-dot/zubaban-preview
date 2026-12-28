@@ -239,7 +239,7 @@ function drawDuel() {
     }
   }
 }
-/* ---------- 技の三番勝負：千切り・指定斬り・急所斬り ---------- */
+/* ---------- 技の三番勝負：千枚斬り・指定斬り・急所斬り ---------- */
 const F1 = 'px "Yuji Boku","Hiragino Mincho ProN",serif',
   F2 = '"Hiragino Sans","Noto Sans JP",sans-serif';
 const lab = (a, x, y, f, c = "#fff", w = 6) => {
@@ -334,14 +334,14 @@ function pickTrial(exclude,loaded=false){
 function registerTrials(){
   for(const [key,name,cut,sound] of trialExtras){
     const id="dash_"+key;
-    catalog.set(id,{id,name,out:"../city/"+key+".webp",in:"../city/"+cut+".webp",w:320,h:320,sound,juice:["#ffce80","#fff6cf"]});
+    photoCatalog.set(id,{id,name,out:"../city/"+key+".webp",in:"../city/"+cut+".webp",w:320,h:320,sound,juice:["#ffce80","#fff6cf"]});
   }
 }
 function switchTrial(){
   const box=$("targetList");
   box.replaceChildren();
   for(const k of ["",...trialPool]){
-    const b=document.createElement("button"),item=catalog.get(k);
+    const b=document.createElement("button"),item=photoCatalog.get(k);
     if(k){
       const img=new Image();img.src="./public/"+item.out;img.alt="";img.loading="lazy";
       b.append(img);b.classList.toggle("selected",k===lastTarget);
@@ -401,7 +401,7 @@ function trial() {
       bad: null,
     };
     $("senActions").hidden = false;
-    say("千切り", "端から薄く。同じ所を二度切るな", 1.6);
+    say("千枚斬り", "端から薄く。同じ所を二度切るな", 1.6);
   } else {
     X = {firstTarget:trialChoice, n: 0, phase: "next", t: 0.3, good: 0 };
     if(mode==="point"){life=3;Object.assign(X,{total:0,bonus:0,hits:0,swings:0,precision:0})}
@@ -490,7 +490,7 @@ function hitTrial(best) {
   spark = 1;
   if(mix.old)click();
 }
-/* 千切り：一度でも交わる、または重なる線は「二度切り」 */
+/* 千枚斬り：一度でも交わる、または重なる線は「二度切り」 */
 function senCut(a,b){if(gear.id==="claw")for(const [x,y] of clawLines(a,b,8))singleSenCut(x,y);else singleSenCut(a,b)}
 function singleSenCut(a, b) {
   const q = X,
@@ -1048,7 +1048,7 @@ function drawTrial() {
   }
 }
 function bombHit(q) {
-  if (grace > 0) return;
+  if (grace > 0||safe99>0) return;
   grace = 0.7;
   q0.splice(q0.indexOf(q), 1);
   recycle(q);

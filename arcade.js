@@ -10,18 +10,18 @@ const arcade=(()=>{
  let level=0,photo="",player=get("zubaban-profile",{});
  const record=(id,i)=>id==="dash"?get(dashKeys[i],0):Math.max(get(sliceKeys[i],{}).n||0,i===0?+get("kirihodai-v1-best",0):0);
  function masterEnabled(){try{return ["1","2"].includes(previewSession.getItem("settings.unlock"))||new URLSearchParams(location.search).get("dev")==="1"&&previewLocal.getItem("kirihodai.master")==="on"}catch{return false}}
- const can=(id,i)=>(el("dashShare")?masterEnabled():gear.all)||i===0||record(id,i-1)>=gates[id][i];
+ const can=(id,i)=>(el("dashShare")?masterEnabled():gear.all)||i===0||(id==="dash"?record(id,i-1):catalog.read().swings[i-1])>=gates[id][i];
  if(el("dashShare")){
    try{const n=Number(previewSession.getItem("runTier"));if([1,2].includes(n)&&can("dash",n))level=n}catch{}
  }
  function choose(id,go){
 
    const d=el("tiers"),unit=id==="dash"?" m":"斬";
-   d.querySelector("h2").textContent=id==="dash"?"疾走":"斬り放題";
+   d.querySelector("h2").textContent=id==="dash"?"疾走斬り":"斬り放題";
    d.dataset.game=id;
    d.querySelectorAll("button[data-tier]").forEach((b,i)=>{
      b.disabled=!can(id,i);
-     b.querySelector("small").textContent=b.disabled?"🔒 "+names[i-1]+"で "+gates[id][i]+unit:"最高 "+record(id,i)+unit;
+     b.querySelector("small").textContent=b.disabled?"🔒 "+names[i-1]+"で "+gates[id][i]+(id==="dash"?unit:"太刀"):"最高 "+record(id,i)+unit;
      b.onclick=()=>{if(!can(id,i))return;level=i;d.close();if(id==="dash")try{previewSession.setItem("runTier",i)}catch{}go(i)}
    });
    d.showModal()
@@ -81,11 +81,11 @@ const arcade=(()=>{
    if(!show){el("snow")?.remove();return}
    if(el("medal"))el("score87").textContent=v;
    if(el("medal")&&["sen","normal","hard"].includes(mode)){
-     el("caption87").textContent=mode==="sen"?"千切り　"+X.lines.length+"回":("斬り放題　"+names[level]);
-     el("detail87").textContent=mode==="sen"?(X.newBest?"自己新記録":"千切り完了"):"最大 "+maxc+" 連斬　・　最高 "+recs[mode]?.n+" 斬";
+     el("caption87").textContent=mode==="sen"?"千枚斬り　"+X.lines.length+"回":("斬り放題　"+names[level]);
+     el("detail87").textContent=mode==="sen"?(X.newBest?"自己新記録":"千枚斬り完了"):"最大 "+maxc+" 連斬　・　最高 "+recs[mode]?.n+" 斬";
    }
    if(el("medal")&&mode==="setsuna"){
-     el("caption87").textContent="刹那　・　一閃";
+     el("caption87").textContent="刹那斬り　・　一閃";
      el("detail87").textContent=Z.phase==="foul"?"合図を待ってから画面に触れる":Z.best||!ranks.setsuna.length?"自己最速":"最速　"+fmt("setsuna",ranks.setsuna[0].v)
    }
    if(el("medal")&&mode==="spot"){
@@ -93,7 +93,7 @@ const arcade=(()=>{
      el("detail87").textContent=X.place===1?"自己新記録":"水色の帯を狙って一太刀"
    }
    if(el("medal")){
-     el("detail87").textContent=ledger.difference()+"　・　"+pathA.reward;
+     el("detail87").textContent=ledger.difference()+"　・　"+(["normal","hard"].includes(mode)?catalog.reward("slice",ledger.last?.swings||0):pathA.reward);
      el("send").hidden=false
    }
    if(matchMedia("(prefers-reduced-motion: reduce)").matches||el("snow"))return;

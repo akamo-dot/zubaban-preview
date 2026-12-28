@@ -113,7 +113,7 @@ const brand = (() => {
   let item = "",
     n = 0;
   function hit(id, swing) {
-    item = catalog.get(id)?.name || item;
+    item = photoCatalog.get(id)?.name || item;
     if (swing) {
       if (swing.scored) return;
       swing.scored = true;

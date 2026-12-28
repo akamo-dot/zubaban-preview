@@ -26,6 +26,7 @@ function setupHome() {
   $("hint").textContent = "";
   box.insertBefore($("chooseGear"), $("begin"));
   $("cancelMode").onclick = () => box.close();
+  box.onclose=()=>{if($("wipe").hidden)gear.settle()};
   function go(fn) {
     const el = $("wipe");
     if (!el.hidden) return;
@@ -36,6 +37,7 @@ function setupHome() {
   }
   window.modeReady = (id, title, desc) => {
     box.querySelector("h2").textContent = title;
+    $("begin").textContent="ズバる";
     const lock=gear.fixed(id);
     $("chooseGear").hidden=!!lock;
     box.querySelector("p").textContent=(lock?(lock==="katana"?"日本刀":"包丁")+"　・　":"")+desc;
@@ -52,14 +54,18 @@ function setupHome() {
   arcade.setup();reviewUI();
   if(!new URLSearchParams(location.search).has("home"))shatterScreen(true);
   $("m0").onclick=()=>arcade.choose("normal",i=>window.modeReady(i?"hard":"normal","斬り放題 ・ "+arcade.name,i?"白い光を斬る。ドクロは避ける":"光が消えるまで斬る"));
-  prime.onclick = () =>arcade.choose("dash",()=>
-    go(() => {
+  prime.onclick = () =>arcade.choose("dash",()=>{
+    box.querySelector("h2").textContent="疾走斬り ・ "+arcade.name;
+    box.querySelector("p").textContent="武器で見た目と音が変わります。強さは同じです。";
+    $("chooseGear").hidden=false;
+    $("begin").onclick=()=>{box.close();go(() => {
+      catalog.sessionDash(gear.id,gear.all);
       try {
         previewSession.setItem("dashGo", "yes");
         previewSession.setItem("dashMuted", mute?"yes":"no");
       } catch {}
       location.href = "./dash.html"+(ledger.dev?"?dev=1":"");
-    }));
+    })};box.showModal()});
 }
 
 // Snapshot once. Use the same radial fracture and glass sound as the last missed object.
@@ -91,7 +97,7 @@ function shatterScreen(title){
   }
   let struck=false,frame=0,shown=0,broken=false;
   function assemble(time){
-    const progress=Math.min(1,Math.max(0,(time-.13)/.87));
+    const progress=Math.min(1,Math.max(0,(time-.20)/1.32));
     const ease=1-(1-progress)**2,zoom=3.95-2.95*ease;
     const scale=Math.min(w*.94,h*1.64)/700*zoom;
     c.save();c.fillStyle="#010510";c.fillRect(0,0,w,h);
@@ -100,10 +106,10 @@ function shatterScreen(title){
     c.translate(w/2,h/2);c.scale(scale,scale);c.translate(-108-242*ease,-150);
     c.translate(5,35);c.rotate(-.064);
     brand.tiles.forEach((tile,i)=>{
-      const age=time-[0,.25,.405,.55,.70,.845][i];if(age<0)return;
+      const age=time-[.08,.48,.72,.96,1.20,1.46][i];if(age<0)return;
       if(shown<=i){
         shown=i+1;
-        if(ac?.state==="running"){osc("sine",184-i*9,51,.21,i?.38:.69);nz("lowpass",1600,120,.8,.096,.22)}
+        if(ac?.state==="running"){arcadeMusic.duck();osc("sine",250-i*14,62,.185,i===0||i===5?.78:.57);osc("triangle",430-i*23,115,.12,.27);nz("bandpass",2950,330,1,.11,.41)}
       }
       const k=[1.1,.89,.94,1.12,.77,1.12][i];
       c.save();c.translate([58,159,257,367,460,560][i]+52*k,72+60*k);
@@ -111,28 +117,27 @@ function shatterScreen(title){
       c.drawImage(tile,-100*k,-102*k,200*k,204*k);c.restore()
     });c.restore()
   }
-  const hit=()=>{if(struck)return;struck=true;if(title&&ac?.state==="running")mix.play("edge",.87,1.22)};
+  const hit=()=>{if(struck)return;struck=true;if(title&&ac?.state==="running"){arcadeMusic.duck();mix.play("edge",.94,1.38);nz("bandpass",6800,510,.95,.19,.58);osc("triangle",1060,160,.13,.24)}};
   function dismiss(){
     cancelAnimationFrame(frame);canvas.hidden=true;canvas.width=canvas.height=1;
     canvas.onpointerdown=null;canvas.style.pointerEvents=""
   }
-  const start=performance.now(),impactTime=title?(reduced?.38:1.43):0;
+  const start=performance.now(),impactTime=title?(reduced?.55:2.25):0;
   canvas.hidden=false;canvas.style.pointerEvents=title?"auto":"none";
   canvas.onpointerdown=e=>{e.preventDefault();audio();if(reduced)dismiss()};
   function draw(now){
     const time=(now-start)/1000,t=time-impactTime;
     if(t>(reduced?.19:.85)||document.hidden||(!title&&state==="menu")){dismiss();return}
     c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
-    if(t>=-.15)hit();
+    if(t>=-.27)hit();
     if(title&&t>=0&&!broken){
       broken=true;
-      if(ac?.state==="running"){brokenGlassSound();mix.play("shatter",.61,.52,.235);osc("sine",107,35,.47,.53)}
+      if(ac?.state==="running"){brokenGlassSound();mix.play("shatter",.61,.31,.235);osc("sine",107,35,.47,.53)}
     }
     if(title&&!reduced&&t<0){
       assemble(time);
-      if(t>-.32&&t<-.15){c.save();c.globalCompositeOperation="lighter";c.globalAlpha=.68*Math.sin(Math.PI*(t+.32)/.17);c.drawImage(canvas,0,0,w,h);c.restore()}
-      if(ac?.state!=="running"&&!mute){c.fillStyle="#ffebbc";c.font="bold 14px sans-serif";c.textAlign="center";c.fillText("タップで音をオン",w/2,h*.83)}
-      if(t<-.15){frame=requestAnimationFrame(draw);return}
+      if(t>-.44&&t<-.27){c.save();c.globalCompositeOperation="lighter";c.globalAlpha=.68*Math.sin(Math.PI*(t+.44)/.17);c.drawImage(canvas,0,0,w,h);c.restore()}
+      if(t<-.27){frame=requestAnimationFrame(draw);return}
     }
     if(title&&!reduced&&t<0){ /* full lettering under the blade */ }else if(t<0||reduced){
       c.save();if(reduced&&t>0)c.globalAlpha=Math.max(0,1-t/.19);

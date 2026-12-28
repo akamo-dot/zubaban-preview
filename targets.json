@@ -22,7 +22,7 @@
     "name": "仕事机",
     "image": "art/desk_monitor_out.webp",
     "background": "art/office.webp",
-    "access": "paid",
+    "access": "free",
     "parts": [
       {
         "n": "leg",
@@ -225,7 +225,7 @@
   },
   {
     "id": "suite_tv",
-    "name": "テレビ台",
+    "name": "リビング",
     "type": "suite",
     "access": "free",
     "level": 1,
