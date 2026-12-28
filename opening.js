@@ -49,7 +49,7 @@ function setupHome() {
   $("m0").onclick=()=>arcade.choose("normal",i=>window.modeReady(i?"hard":"normal","斬り放題 ・ "+arcade.name,i?"白い光を斬る。ドクロは避ける":"光が消えるまで斬る"));
   prime.onclick = () =>arcade.choose("dash",()=>{
     box.querySelector("h2").textContent="疾走斬り ・ "+arcade.name;
-    box.querySelector("p").textContent="大太刀の記録は特別武器の部に残ります。";
+    box.querySelector("p").textContent="妖刀の記録は特別武器の部に残ります。";
     $("chooseGear").hidden=false;
     $("begin").onclick=()=>{box.close();go(() => {
       catalog.sessionDash(gear.id,gear.all);

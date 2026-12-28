@@ -133,7 +133,7 @@ window.matGame = (() => {
     }
   }
   let currentTarget,trialRoom=false;
-  function beginPractice(){ledger.begin("practice",blade.name,currentTarget);playStats.begin("practice",blade.name,currentTarget,ken)}
+  function beginPractice(){odachi.clear();ledger.begin("practice",blade.name,currentTarget);playStats.begin("practice",blade.name,currentTarget,ken)}
   $("armory").addEventListener("close",()=>playStats.pause(false));
   $("suiteFinish").onclick=()=>scene?.finish?.();
   $("suiteRetry").onclick=()=>$("new").click();
@@ -176,6 +176,7 @@ window.matGame = (() => {
     if(catalog.can(blade.id)||trialRoom||catalog.can("odachi")||catalog.can("claw")||catalog.can("beam"))return back();
     audio();blades.stop();mix.flush();mix.setPhase("");feedback.emit("reset");
     beginPractice();
+    odachi.clear();
     if(scene.finish){scene.reset();scene.render();return}
     scene.reset();
     arrivalSound(1.2);
@@ -198,7 +199,7 @@ window.matGame = (() => {
     gear.choose((b) => {
       blade = b;
       if(catalog.item(b.id)&&!gear.all&&!catalog.activate(b.id))return;
-      scene.switchBlade(b.effect);if(b.id==="odachi")guide129.start(b.id);playStats.config(blade.name,ken);
+      odachi.clear();scene.switchBlade(b.effect);if(b.id==="odachi")guide129.start(b.id);playStats.config(blade.name,ken);
       settings();
     },false,currentTarget==="仕事机"?blade:null);
   };

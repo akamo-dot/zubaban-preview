@@ -67,10 +67,41 @@ function forgedIcon(id,gilded){
    blade("M104 -8 Q249 -3 340 -17Q335 -7 314 -4Q231 10 104 8Z","M105 4Q250 5 323 -8L340 -17Q335 -7 314 -4Q231 10 104 8Z",-10,19);
    g.restore();rect(104,-9,12,18,brass);
  }else if(id==="odachi"){
-   wrap(84);rect(86,-28,8,56,brass,3);rect(88,-25,3,50,ebony);
-   blade("M94 -6 Q252 -4 342 -47Q337 -27 312 -16Q211 24 94 14Z","M95 9Q246 18 342 -47Q337 -27 312 -16Q211 24 94 14Z",-32,48);
-   rect(94,-6,14,21,brass);
-   g.strokeStyle="#fdd28b";g.lineWidth=1.6;g.beginPath();g.moveTo(108,-5);g.quadraticCurveTo(252,-4,341,-46);g.stroke()
+   // Silver cutting bevel over a violet, faceted core.
+   g.save();
+   const arc="M93 -11 Q225 -3 340 -45 Q321 -11 273 -3 Q195 17 93 11Z";
+   for(let i=0;i<12;i++){
+     const h=rand()*58-29;
+     g.beginPath();g.moveTo(76,0);
+     g.bezierCurveTo(120,h*2.8,191,-h*1.7,226,h*.56-6);
+     g.bezierCurveTo(261,h*2.82-12,290,-40-h*.64,340,-45);
+     g.strokeStyle=i%2?"#844dff55":"#5546ff69";g.shadowColor="#8746ff";g.shadowBlur=24;
+     g.lineWidth=.17+rand()*.94;g.stroke()
+   }
+   g.shadowColor="#6434ff";g.shadowBlur=34;
+   const body=shape(arc,grad(-10,25,"181139 2219b5 6e27ff 190b71 100851",90,2.9),"#b5a5ff",.8);
+   g.save();g.clip(body);g.shadowBlur=0;
+   for(let i=0;i<220;i++){
+     let x=93+rand()*250,y=rand()*60-41;
+     g.fillStyle=i%3?"#8a6fff26":"#08063475";
+     g.beginPath();g.moveTo(x,y);g.lineTo(x+12+rand()*32,y-4-rand()*12);
+     g.lineTo(x+rand()*17,y+rand()*6);g.fill()
+   }
+   g.restore();
+   shape("M93 6 Q155 11 195 4 L228 -2 Q305 -15 340 -45 Q321 -11 273 -3 Q195 17 93 11Z",grad(-20,48,"eefaff 596484 ffffff 5d5a85 d8e1ff ffffff 414466",108,187),"#fcfaff",.6);
+   g.shadowBlur=13;g.shadowColor="#d8acff";
+   for(const x of [127,197,289]){
+     const y=2-32*((x-100)/230)**2;
+     g.save();g.translate(x,y);g.rotate(-.38);g.scale(x===197?1:.65,.67);
+     shape("M-17 0 L-1 -1 0 -6 1 -1 18 0 1 1 0 6 -1 1Z","#fff6ff");g.restore()
+   }
+   g.restore();wrap(84);rect(77,-10,11,20,steel);
+   for(const x of [20,43,66]){
+     g.save();g.translate(x,0);
+     shape("M-6 0L0 -6 6 0 0 6Z",grad(-6,12,"fafbff 4437ee 121085 947fff"),"#e6ddff",.7);
+     g.restore()
+   }
+   rect(85,-26,8,52,brass,2);rect(87,-24,3,48,brass,1);
  }else if(id==="claw"){
    wrap(77);
    for(let i=-1;i<=1;i++){

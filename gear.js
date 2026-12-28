@@ -214,7 +214,7 @@ const gear = (() => {
       if (!locked) status.textContent = (o===selected?"✓ ":"")+(o.access==="future"?"使用可":o.practice&&!onUse?"試し斬りへ":o===selected?"選択中":"使用可");
       if(catalog.can(o.id))status.textContent="お試し";
       if(o===loan)status.textContent="仕事机で貸出中";
-      b.append(picture(o), name, status);if(o.id==="odachi"){name.textContent+="（おおだち）";b.title=o.description;if(locked)status.textContent=catalog.read().used.odachi?"試作中":"無料で1プレイ"}
+      b.append(picture(o), name, status);if(o.id==="odachi"){name.textContent+="（ようとう）";b.title=o.description;if(locked)status.textContent=catalog.read().used.odachi?"試作中":"無料で1プレイ"}
       if(id==="cards"){
         const n=document.createElement("em");n.textContent=ledger.stat(o.name);b.append(n)
       }

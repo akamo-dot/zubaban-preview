@@ -52,6 +52,7 @@ try {
 } catch {}
 let starting = false;
 async function launch(k,target="") {
+  odachi.clear();
   if (starting) return;
   audio();
   blades.loadSnd();

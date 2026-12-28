@@ -41,9 +41,9 @@
   },
   {
     "id": "odachi",
-    "name": "大太刀",
-    "reading": "おおだち",
-    "description": "長い刃で、まとめて斬る",
+    "name": "妖刀",
+    "reading": "ようとう",
+    "description": "斬った跡に紫の炎が残る",
     "access": "paid",
     "effect": "odachi",
     "sound": "odachi",

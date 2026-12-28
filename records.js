@@ -47,7 +47,7 @@ const ledger=(()=>{
  function begin(m,weapon,target,sample){
    leave();
    let k=m==="practice"?alias(target):m==="dash"?dash[arcade.tier]:m==="hard"?slice[arcade.tier]:m;
-   if((dash.includes(k)&&weapon==="大太刀")||(slice.includes(k)&&["大太刀","三本かぎ爪"].includes(weapon)))k+="Claw";
+   if((dash.includes(k)&&["大太刀","妖刀"].includes(weapon))||(slice.includes(k)&&["大太刀","妖刀","三本かぎ爪"].includes(weapon)))k+="Claw";
    from132=null;run={m,k,weapon,sample,base:best(k),cuts:0,pops:0,ms:0};clock132(false);last=null
  }
  function end(v,combo=0,aborted=false){

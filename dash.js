@@ -1412,7 +1412,7 @@
       $("dashName").hidden =
       $("dashShare").hidden =
         true;
-    if(phase==="pause")playStats.finish(false);guide129.start(visualSword==="odachi"?"odachi":"dash");newRun();lastWarning=-1;ledger.begin("dash",visualSword==="odachi"?"大太刀":null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash",visualSword==="odachi"?"大太刀":undefined);
+    if(phase==="pause")playStats.finish(false);guide129.start(visualSword==="odachi"?"odachi":"dash");newRun();lastWarning=-1;ledger.begin("dash",visualSword==="odachi"?"妖刀":null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash",visualSword==="odachi"?"妖刀":undefined);
     $("revive").hidden=true;
     $("bar").value = 0;
 
@@ -1642,6 +1642,7 @@
   const enemies = new Set(["fruitCart","berryRing","grabber","fallpole", "mailbeast", "dispenser","oniLamp","kasa","soulmirror","tubspirit","curry","speaker","copier","saucer"]);
   const course = {};
   function newRun() {
+    odachi.clear();
     Object.assign(course, {
       era:0,warp:null,boss:null, clearedBoss:false, recovery:0,
       lid: false,
@@ -2256,7 +2257,7 @@
     if(course.warp){
       const w=course.warp,target=dashRoute[w.next];w.age+=dt;
       if(w.age>=.32&&course.era!==w.next){
-        course.era=w.next;items=[];fx=[];trail=[];stagePool=[];
+        course.era=w.next;odachi.clear();items=[];fx=[];trail=[];stagePool=[];
         course.boss=null;course.lastX=null;course.pulse=0;course.wires.clear();
         shake=flash=stickT=0;glassHit=null;cam.x=cam.y=0;
         zone=zoneAt(dist);hud();

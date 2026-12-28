@@ -15,7 +15,13 @@ const catalog=(()=>{
  }
  const ready=assets99.json("./products.json").then(c=>{
    config=c;items=c.items.filter(o=>o.public);
-   const d=read();if(!d.swings){
+   const d=read();
+   if(!d.yotoTrial){
+     d.yotoTrial=true;
+     if(d.used.odachi){d.used.legacyOdachi=true;delete d.used.odachi}
+     save(d)
+   }
+   if(!d.swings){
      d.swings=swingKeys.map((k,i)=>Math.max(playStats.read(k,{}).n||0,i?0:playStats.read("kirihodai-v1-best",0),playStats.read("kirihodai-v1-rank",{})[["normal","hard","shura"][i]]?.[0]?.v||0));
      save(d)
    }
@@ -60,7 +66,7 @@ const catalog=(()=>{
    return i<0?"ごほうび全獲得":label(["room","weapon","title"][i])+"まで あと"+Math.max(0,config.thresholds[game][i]-n)+(game==="dash"?"m":"太刀")
  }
  function card(p){
-   if(p.prototype)return '<article data-sku="'+p.id+'"><img src="'+gear.icon(p.id).toDataURL()+'" style="object-fit:contain" alt=""><div><b>大太刀（おおだち）</b><p>長い刃で、まとめて斬る<br>試作中 ・ パック対象外</p><button>ほしい</button></div></article>';
+   if(p.prototype)return '<article data-sku="'+p.id+'"><img src="'+gear.icon(p.id).toDataURL()+'" style="object-fit:contain" alt=""><div><b>妖刀（ようとう）</b><p>斬った跡に紫の炎が残る<br>試作中 ・ パック対象外</p><button>ほしい</button></div></article>';
    return '<article data-sku="'+p.id+'"><img src="./public/art/shop-'+p.id+'.webp" alt=""><div><b>'+p.name+'</b><p>¥'+p.price+'</p><button>ほしい</button></div></article>'
  }
  function wire(d){
