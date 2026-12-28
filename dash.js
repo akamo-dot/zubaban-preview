@@ -2548,8 +2548,12 @@
       (q,p)=>q.z>=.8&&q.z<=reach()&&(!q.cut||recut(q))&&inside(q,p),
       (q,a,b)=>{const hp=q.health,was=q.cut;
         sweep(q,toL(q,a),toL(q,b));
+        if(q.health<hp&&shuriken.tally()){playStats.cut();dashSwing()}
         return hp!==q.health||was!==q.cut||!items.includes(q)
-      },q=>toG(q,q.c));
+      },q=>toG(q,q.c),q=>{
+        const gap=q.z-contactDepth(),closing=speed+(q.flySpeed||0)*[1,1.27,1.58][arcade.tier];
+        return gap<=adv+(q.flySpeed||0)*dt*1.58+.04?0:Math.min(.21,.078+.006*gap,.78*gap/closing)
+      });
     if(visualSword==="odachi"&&!over&&!course.warp)odachi.linger(m=>{
       for(const q of items.slice()){
         if(q.z<.8||q.z>reach()||q.cut||q.life||m.s.seen.has(q)||!items.includes(q))continue;

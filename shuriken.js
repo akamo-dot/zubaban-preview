@@ -31,13 +31,13 @@ const shuriken=(()=>{
      const box=cv.getBoundingClientRect(),p=point(e);
      const origin=point({clientX:box.left+box.width*.5,clientY:box.bottom-6});
      const unit=(origin[0]-point({clientX:box.left,clientY:box.top})[0])/195;
-     tracking={id:e.pointerId,p,origin,unit,sound,t:e.timeStamp,seen:new WeakSet()};
+     tracking={id:e.pointerId,p,origin,unit,sound,t:e.timeStamp,seq:0,blocked:new WeakMap()};
    });
    function trace(e,end){
      const s=tracking,p=point(e),a=s.p,dx=p[0]-a[0],dy=p[1]-a[1],len=Math.hypot(dx,dy);
      if(len>=s.unit*2||end&&!s.moved){
        const tap=!s.moved&&len<s.unit*7&&end;
-       traces.push({s,a:tap?p:a,p,age:0,len:tap?0:len,dir:tap?[.94,-.34]:[dx/len,dy/len],speed:tap?1:Math.max(.85,Math.min(1.22,len/s.unit/Math.max(8,e.timeStamp-s.t)))});
+       traces.push({s,seq:++s.seq,a:tap?p:a,p,age:0,len:tap?0:len,dir:tap?[.94,-.34]:[dx/len,dy/len],speed:tap?1:Math.max(.85,Math.min(1.22,len/s.unit/Math.max(8,e.timeStamp-s.t)))});
        s.moved=true;s.p=p;s.t=e.timeStamp
      }
    }
@@ -48,7 +48,7 @@ const shuriken=(()=>{
      tracking=null
    })
  }
- function step(dt,targets,contains,hit,center=q=>[q.x,q.y]){
+ function step(dt,targets,contains,hit,center=q=>[q.x,q.y],flight=null){
    if(!traces.length&&!darts.length)return;
    const list=targets();let thrown=0,impacts=0;
    for(const l of traces){
@@ -58,10 +58,11 @@ const shuriken=(()=>{
      for(let j=0;j<=samples&&darts.length<maxFlying;j++){
        const pt=[a[0]+dir[0]*len*j/(samples||1),a[1]+dir[1]*len*j/(samples||1)];
        for(const q of list){
-         if(s.seen.has(q)||q.star?.gesture===s||darts.some(m=>m.q===q)||!contains(q,pt))continue;
+         // A fresh pass after impact may recut a piece without lifting the finger.
+         if(l.seq<=(s.blocked.get(q)||0)||(q.star?.gesture===s&&l.seq<=q.star.until)||darts.some(m=>!m.done&&m.q===q)||!contains(q,pt))continue;
          const c=center(q),offset=contains(q,c)?[0,0]:[pt[0]-c[0],pt[1]-c[1]];
-         s.seen.add(q);
-         darts.push({q,gesture:s,dir,offset,age:0,ttl:.29/l.speed,unit:s.unit,origin:[s.origin[0]+(c[0]-s.origin[0])*.19,s.origin[1]],end:pt,bank:Math.sign(c[0]-s.origin[0])||1});
+         s.blocked.set(q,s.seq);
+         darts.push({q,gesture:s,dir,offset,age:0,ttl:(flight?flight(q):.29)/l.speed,unit:s.unit,origin:[s.origin[0]+(c[0]-s.origin[0])*.19,s.origin[1]],end:pt,bank:Math.sign(c[0]-s.origin[0])||1});
          if(!thrown++)s.sound("throw",1);
          if(darts.length===maxFlying)break
        }
@@ -74,7 +75,9 @@ const shuriken=(()=>{
      if(!list.includes(m.q)){m.done=true;continue}
      const c=center(m.q);
      m.end=c.map((v,i)=>v+m.offset[i]);
+     if(flight)m.ttl=Math.min(m.ttl,m.age-dt+flight(m.q));
      if(m.age<m.ttl)continue;
+     m.ttl=Math.max(.001,m.ttl);m.age=m.ttl;m.until=m.gesture.seq;m.gesture.blocked.set(m.q,m.until);
      m.done=true;
      if(!targets().includes(m.q))continue;
      const at=k=>m.end.map((v,i)=>v+k*m.dir[i]*1200*m.unit);
@@ -92,7 +95,7 @@ const shuriken=(()=>{
      g.beginPath();g.moveTo(...a);g.lineTo(...p);g.stroke()
    }
    for(const m of darts){
-     const t=m.age/m.ttl,u=t*(1.32-.32*t),r=m.unit*Math.max(4,49-32*t);
+     const t=Math.min(m.age/m.ttl,1)+Math.max(0,m.age-m.ttl)*3,u=t*(1.32-.32*t),r=m.unit*Math.max(4,49-32*t);
      const pos=k=>m.end.map((v,i)=>m.origin[i]+(v-m.origin[i])*k+(i? -58:31*m.bank)*m.unit*k*(1-k)*2);
      const [x,y]=pos(u),[a,b]=pos(Math.max(0,u-.21));
      g.save();g.globalAlpha=Math.min(1,Math.max(0,1-(m.age-m.ttl)/.085));

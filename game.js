@@ -886,6 +886,10 @@ function step(dt) {
       const hit=cutPiece(q,a,b);
       if(hit&&!q.bomb)brand.hit(q.o.t,m);
       return hit
+    },undefined,q=>{
+      if(q.giant)return .105;
+      const gap=GY-q.rad*.5-q.y,v=Math.max(0,q.vy)+F.gravity*dt;
+      return gap<=v*dt+1?0:Math.min(.19,.075+.00024*gap,.8*gap/v)
     });
   if(state==="play"&&gear.id==="odachi")odachi.linger(m=>{
     for(const q of q0.slice()){
