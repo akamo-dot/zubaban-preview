@@ -47,7 +47,7 @@ const pathA=(()=>{
        b.disabled=false;b.classList.toggle("sealed",locked);b.classList.toggle("just129",!locked&&p.newModes.includes(id));
        if(locked)b.querySelector("small").textContent=lock(id);
      });
-     $("ken").disabled=!allowed(5);$("ken").title=allowed(5)?"":lock("ken");
+     $("ken").disabled=$("blade").dataset.effect==="shuriken"||!allowed(5);$("ken").title=allowed(5)?"":lock("ken");
      $("levelPick").value=p.level;
      $("progress").hidden=p.gold||(!matGame.active&&(mode!=="normal"||p.level!==6))||(matGame.active&&gear.all)||(!matGame.active&&["menu","over"].includes(state))||(matGame.active&&$("arena").hidden)||state==="end";
    }
@@ -129,7 +129,7 @@ const pathA=(()=>{
  }
  function play(id){
    if(p.newModes.includes(id)){p.newModes=p.newModes.filter(x=>x!==id);save();update()}
-   guide129.start(gear.id==="odachi"&&["normal","hard"].includes(id)?"odachi":id)
+   guide129.start(["shuriken","odachi"].includes(gear.id)&&["normal","hard"].includes(id)?gear.id:id)
  }
  function mount(){
    const wrap=node("div");wrap.id="goal129";$("journey").before(wrap);

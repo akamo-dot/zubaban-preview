@@ -1,14 +1,14 @@
 "use strict";
 // All measurements are in the same world coordinates used by each canvas.
 const odachi=(()=>{
- const radius=8, duration=175;
+ const radius=8, duration=75;
  let active=null,marks=[],soundAt=-Infinity;
  function reset(){active=null;marks=[]}
  let embers=[],residual=null,nextCheck=0;
  let pausedAt=null;
- const lifetime=3000,atlas=new Image();
- const prepare=()=>{if(!atlas.src)atlas.src="./public/art/yoto-flame.webp"};
- function clear(){reset();embers=[];nextCheck=0;pausedAt=null}
+ const lifetime=3000,atlas=new Image(),vertical=new Image();
+ const prepare=()=>{if(!vertical.src)vertical.src="./public/art/yoto-rise.webp";if(!atlas.src)atlas.src="./public/art/yoto-flame.webp"};
+ function clear(){shuriken.clear();reset();embers=[];nextCheck=0;pausedAt=null}
  function pause(){pausedAt??=performance.now()}
  function resume(){
    if(pausedAt===null)return;
@@ -20,7 +20,7 @@ const odachi=(()=>{
  // Every root ages from the instant the blade crossed that location.
  function burn(g,m,time){
    const {points,unit,L,now,ux,uy}=m,r=unit*8,age=(time-now)/lifetime;
-   const alpha=Math.max(0,1-age**3);
+   const alpha=Math.max(0,1-age**3)*(.56+.44*Math.exp(-age*14));
    g.save();g.lineCap="round";g.lineJoin="round";
    g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
    for(const [width,color] of [[3.3,"#4922fb33"],[1.65,"#6b2bff70"],[.64,"#6c3bff"],[.22,"#fff1ff"]]){
@@ -28,21 +28,29 @@ const odachi=(()=>{
    }
    const frame=(Math.floor(time*.024)+m.seed)%36;
    const fx=frame%6*256,fy=Math.floor(frame/6)*96;
-   const tall=Math.abs(uy)>.82;
+   const tall=Math.abs(uy)>.77;
+   if(tall&&vertical.naturalWidth){
+     const top=uy>0?points[0]:points[16],base=uy>0?points[16]:points[0];
+     const len=base[1]-top[1],lean=(base[0]-top[0])/len;
+     const rise=1-Math.exp(-9*(time-m.births[uy>0?0:15])/1000);
+     const width=Math.min(12*r,L*.64)*(1-age*.62);
+     const head=Math.min(len*.44,11*r)*rise;
+     g.save();g.globalAlpha=Math.min(1,alpha*1.5);
+     g.transform(1,0,lean,1,top[0],top[1]);
+     g.drawImage(vertical,frame%6*80+1,Math.floor(frame/6)*320+2,78,316,
+        -width/2,-head,width,len+head+3*unit);
+     g.restore()
+   }
    for(let i=0;i<16;i++){
      const [x,y]=points[i],[u,v]=points[i+1],dx=u-x,dy=v-y;
      const t=(time-m.births[i])/1000,fade=Math.max(0,1-(t/3)**3);
      const h=Math.min(10*r,L*.48)*(1-Math.exp(-7*t))*(.65+.35*Math.sin((i+.5)*Math.PI/16))*(.42+.58*fade);
      if(h<.1||!fade)continue;
      if(atlas.naturalWidth){
-       g.save();g.globalAlpha=fade*.93;
+       g.save();g.globalAlpha=fade*(.48+.48*Math.exp(-t*1.4));
        // The local Y axis points up the screen, including on a backhand cut.
        // A vertical slash needs some horizontal volume close to its roots.
-       if(tall){
-         const w=Math.min(h*.67,4*r);
-         g.globalAlpha=fade*.65;
-         g.drawImage(atlas,fx+(i%4)*64,fy+3,64,92,x-w/2,y-h,w,h)
-       }else{
+       if(!tall){
          g.transform(dx,dy,0,h,x,y);
          g.drawImage(atlas,fx+i*16,fy+3,16,92,0,-1,1+.55*unit/Math.hypot(dx,dy),1)
        }
@@ -71,12 +79,20 @@ const odachi=(()=>{
  function swing(a,b,unit=1){
    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
    if(len<unit*.9)return;
-   if(!active||active.dx*dx+active.dy*dy<0){
+   const cos=active?(active.dx*dx+active.dy*dy)/(len*Math.hypot(active.dx,active.dy)):1;
+   if(!active||cos<-.28){
      const turning=!!active;
      active={origin:a,dx,dy,seen:new WeakSet(),n:0};
      if(turning)ledger.next()
    }
    const s=active;
+   // Follow a turning finger in short chords rather than sweeping a fan from one pivot.
+   if(s.flame&&s.flame.L>36*unit){
+     const {ux,uy}=s.flame;
+     if((dx*ux+dy*uy)/len<.945){
+       s.origin=a;s.flame=null;s.bent=true
+     }
+   }
    const x=b[0]-s.origin[0],y=b[1]-s.origin[1],d=Math.hypot(x,y);
    if(d<unit*5)return;
    if(!s.fired){
@@ -85,20 +101,18 @@ const odachi=(()=>{
      else if(typeof s.kick==="function")s.kick();
    }
    s.dx=dx;s.dy=dy;
-   const ux=x/d,uy=y/d,r=radius*unit,L=d*1.3;
-   const at=(t,h)=>[s.origin[0]+(L*t-.15*d)*ux-h*uy,s.origin[1]+(L*t-.15*d)*uy+h*ux];
+   const ux=x/d,uy=y/d,r=radius*unit,L=s.bent?d:d*1.3;
+   const at=(t,h)=>[s.origin[0]+(L*t-(s.bent?0:.15*d))*ux-h*uy,s.origin[1]+(L*t-(s.bent?0:.15*d))*uy+h*ux];
    const points=[];
    for(let i=0;i<=16;i++){
      const t=i/16,h=-Math.min(.036*L,.84*r)*4*t*(1-t);
      points.push(at(t,h))
    }
    const now=performance.now(),m={points,r,s,now,ux,uy,L,unit};
-   marks=marks.filter(v=>now-v.now<duration);
-   if(marks.length>13)marks.shift();
-   marks.push(m);
+   marks=[m];
    if(!s.flame||!embers.includes(s.flame)){
      s.flame={seed:Math.floor(Math.random()*36),births:[]};embers.push(s.flame);
-     if(embers.length>6)embers.shift()
+     if(embers.length>9)embers.shift()
    }
    prepare();
    const prev=s.flame;
@@ -117,7 +131,7 @@ const odachi=(()=>{
    g.save();g.lineCap="butt";g.lineJoin="round";
    for(const [w,color] of [[1,"#6431fa"],[.68,"#bfaaff"],[.28,"#ffffff"]]){
      for(const {points,r,ux,uy,now:start} of marks){
-       g.globalAlpha=Math.min(1,(duration-now+start)/95);
+       g.globalAlpha=Math.min(1,(duration-now+start)/45);
        g.beginPath();
        for(const [x,y] of points)g.lineTo(x-uy*r*w,y+ux*r*w);
        for(let i=points.length-1;i>=0;i--){

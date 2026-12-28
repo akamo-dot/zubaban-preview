@@ -162,6 +162,18 @@ const daily=(()=>{
      const l=swipe.line;
      if(l)bits=chop(object,180-object.w/2,180-object.h/2,[l],true);
      if(!l||bits.length!==2){swipe=null;mix.setPhase("");paint();hint.textContent="";return}
+     // Keep the fruit's own skin and silhouette. Tint only the exposed edge.
+     if(subject==="pine")for(const part of bits){
+       const face=document.createElement("canvas");
+       face.width=Math.ceil(object.w*3);face.height=Math.ceil(object.h*3);
+       const pen=face.getContext("2d");pen.scale(3,3);
+       pen.beginPath();for(const p of part.p)pen.lineTo(...p);pen.closePath();pen.clip();
+       pen.drawImage(object.tex[0],0,0,object.w,object.h);
+       pen.globalCompositeOperation="source-atop";
+       pen.beginPath();pen.moveTo(l.x-520*l.dx,l.y-520*l.dy);pen.lineTo(l.x+520*l.dx,l.y+520*l.dy);
+       pen.lineWidth=5;pen.strokeStyle="#ffe480e0";pen.stroke();
+       part.skin=face
+     }
      pathA.record("practice");friendTest.cut();phase="beat";feedback.emit("lift","katana");blades.sheathe();hint.textContent="";
      const vertical=Math.abs(l.dy)>Math.abs(l.dx)+.001;
      const a=bits.slice().sort((u,v)=>vertical?u.x-v.x:u.y-v.y).map(o=>area(o.p));
@@ -175,7 +187,8 @@ const daily=(()=>{
          for(const part of bits){
            const s=part.spr,v=Math.sign((part.c[0]-l.x)*-l.dy+(part.c[1]-l.y)*l.dx)||1;
            b.save();b.translate(part.x-l.dy*v*f*22,part.y+l.dx*v*f*22+14*u*u);b.rotate(v*f*.09);
-           if(s)b.drawImage(s.c,s.sx,s.sy,s.w,s.h,s.x0-part.c[0],s.y0-part.c[1],s.w/s.k,s.h/s.k);
+           if(part.skin)b.drawImage(part.skin,-part.c[0],-part.c[1],object.w,object.h);
+           else if(s)b.drawImage(s.c,s.sx,s.sy,s.w,s.h,s.x0-part.c[0],s.y0-part.c[1],s.w/s.k,s.h/s.k);
            else{b.translate(-part.c[0],-part.c[1]);b.beginPath();for(const p of part.p)b.lineTo(...p);b.clip();b.drawImage(object.tex[0],0,0,object.w,object.h)}
            b.restore()
          }

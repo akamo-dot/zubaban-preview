@@ -66,6 +66,7 @@ const catalog=(()=>{
    return i<0?"ごほうび全獲得":label(["room","weapon","title"][i])+"まで あと"+Math.max(0,config.thresholds[game][i]-n)+(game==="dash"?"m":"太刀")
  }
  function card(p){
+   if(p.id==="shuriken")return '<article data-sku="shuriken"><img src="'+shuriken.icon().toDataURL()+'" style="object-fit:contain" alt=""><div><b>手裏剣</b><p>なぞった物に手裏剣が飛ぶ<br>試作中 ・ パック対象外</p><button>ほしい</button></div></article>';
    if(p.prototype)return '<article data-sku="'+p.id+'"><img src="./public/art/yoto.png" style="object-fit:contain" alt=""><div><b>妖刀（ようとう）</b><p>残り火で3秒間、次の物も斬れる<br>試作中 ・ パック対象外</p><button>ほしい</button></div></article>';
    return '<article data-sku="'+p.id+'"><img src="./public/art/shop-'+p.id+'.webp" alt=""><div><b>'+p.name+'</b><p>¥'+p.price+'</p><button>ほしい</button></div></article>'
  }
@@ -76,7 +77,7 @@ const catalog=(()=>{
      observer.observe(a);
      const id=a.dataset.sku;
      a.querySelector("button").onclick=()=>{
-       if(id==="odachi")a.querySelector("button").textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id);
+       if(id==="odachi"||id==="shuriken")a.querySelector("button").textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id);
        let msg=d.querySelector("output");if(!msg){msg=document.createElement("output");d.querySelector("header").after(msg)}
        msg.textContent="ありがとう！発売準備中です";msg.hidden=false;clearTimeout(msg.timer);msg.timer=setTimeout(()=>msg.hidden=true,2100)
      }

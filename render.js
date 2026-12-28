@@ -16,6 +16,7 @@ function drawTargetBlade(q){
   g.restore()
 }
 function katana() {
+  if(gear.id==="shuriken"){const w=Math.min(vw*.16,60);g.drawImage(shuriken.icon(),(vw-w)/2,vh-w-9,w,w);return}
   if (state === "menu") {
     const space = vw - 132,
       w = Math.min(space - 16, 260, vh * 0.31);
@@ -454,7 +455,7 @@ function render() {
     g.stroke();
   }
   g.lineCap = "round";
-  if(gear.id==="odachi")odachi.paint(g);else if(gear.id==="claw")clawTrail(g,trail);else for (let i = 1; i < trail.length; i++) {
+  if(gear.id==="shuriken")shuriken.paint(g);else if(gear.id==="odachi")odachi.paint(g);else if(gear.id==="claw")clawTrail(g,trail);else for (let i = 1; i < trail.length; i++) {
     const a = trail[i - 1],
       b = trail[i];
     g.strokeStyle =

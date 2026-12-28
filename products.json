@@ -103,6 +103,14 @@
       "price": null,
       "public": true,
       "prototype": true
+    },
+    {
+      "id": "shuriken",
+      "name": "手裏剣",
+      "kind": "weapon",
+      "price": null,
+      "public": true,
+      "prototype": true
     }
   ],
   "thresholds": {

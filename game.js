@@ -125,7 +125,7 @@ function start(m = "normal") {
   mode = m;
   if(!gear.fixed(m)&&catalog.item(gear.id)&&!gear.all&&!catalog.activate(gear.id))gear.settle();
   if(m==="normal"||m==="hard"){
-    const key=(m==="hard"?arcade.sliceKey:"kirihodai-v1-rec")+(["claw","odachi"].includes(gear.id)?"-special":"");
+    const key=(m==="hard"?arcade.sliceKey:"kirihodai-v1-rec")+(["claw","odachi","shuriken"].includes(gear.id)?"-special":"");
     recs[m]=playStats.read(key,{n:0,c:0,g:0});
     if(key==="kirihodai-v1-rec")recs[m].n=Math.max(recs[m].n,best)
   }
@@ -413,7 +413,7 @@ function sound(o) {
   slash(Math.min(12, holdN), ["bulb","beads"].includes(o.t)?"glass":o.photo?.sound);
 }
 function tally(n) {
-  cnt += n;if(gear.id==="odachi"?odachi.tally():ledger.cut()){playStats.cut();pathA.record('normal')}
+  cnt += n;if(shuriken.current?shuriken.tally():gear.id==="odachi"?odachi.tally():ledger.cut()){playStats.cut();pathA.record('normal')}
   holdN += n;
   combo += n;
   maxc = Math.max(maxc, combo);
@@ -457,7 +457,7 @@ function cutPiece(q, A, B) {
   if (L < 8) return false;
   const dx = (B[0] - A[0]) / L,
     dy = (B[1] - A[1]) / L;
-  if(gear.id!=="odachi")marks.push({
+  if(gear.id!=="odachi"&&gear.id!=="shuriken")marks.push({
     x: (A[0] + B[0]) / 2,
     y: (A[1] + B[1]) / 2,
     dx,
@@ -529,7 +529,7 @@ function cutPiece(q, A, B) {
     m.vy = Math.min(q.vy * 0.45, 60) - dx * -s * 60 - rnd(F.liftMin, F.liftMax);
     m.w = q.w * 0.4 + s * rnd(F.spinMin, F.spinMax);
     if (q.o.t==="koma") m.w=s*8;
-    m.hold = hold;
+    m.hold = hold;if(shuriken.current)m.star=shuriken.current;
     if(arc){m.arc=arc;m.stagger=wait}
     kids.push(m);
   }
@@ -670,10 +670,10 @@ function finish() {
   };
   try {
     previewLocal.setItem(
-      (mode === "hard" ? arcade.sliceKey : "kirihodai-v1-rec")+(["claw","odachi"].includes(gear.id)?"-special":""),
+      (mode === "hard" ? arcade.sliceKey : "kirihodai-v1-rec")+(["claw","odachi","shuriken"].includes(gear.id)?"-special":""),
       JSON.stringify(recs[mode]),
     );
-    if (mode === "normal"&&!["claw","odachi"].includes(gear.id))
+    if (mode === "normal"&&!["claw","odachi","shuriken"].includes(gear.id))
       previewLocal.setItem("kirihodai-v1-best", recs.normal.n);
   } catch {}
   say("", "");
@@ -880,6 +880,13 @@ function step(dt) {
   safe99=Math.max(0,safe99-dt);
   grace = Math.max(0, grace - dt);
   if (state!=="over" && inp.on && gear.id === "beam" && !trail.length) blades.move(true, 0);
+  if((state==="play"||state==="giant")&&gear.id==="shuriken")shuriken.step(dt,targets,
+    (q,p)=>inside(q,...p),(q,a,b,m)=>{
+      if(q.giant){giantCut(a,b);return true}
+      const hit=cutPiece(q,a,b);
+      if(hit&&!q.bomb)brand.hit(q.o.t,m);
+      return hit
+    });
   if(state==="play"&&gear.id==="odachi")odachi.linger(m=>{
     for(const q of q0.slice()){
       if(q.bomb||q.arc===m.s||q.fade||q.gen>1||t-q.born<.03||m.s.seen.has(q)||!q0.includes(q))continue;

@@ -707,6 +707,7 @@ function makeStraw(target, images, host) {
     for (let i = 1; i <= n; i++)
       pt(l[0] + ((x - l[0]) * i) / n, l[1] + ((y - l[1]) * i) / n);
   }
+  shuriken.bind(cv,()=>sword==="shuriken",toW,(kind,gain)=>{audio();shuriken.fx(osc,nz,kind,gain)},host.signal);
   bind("pointerdown", (e) => {
     if (inp.on) return;
     audio();
@@ -761,6 +762,10 @@ function makeStraw(target, images, host) {
   });
 
   function step(dt0) {
+    if(sword==="shuriken")shuriken.step(dt0,()=>parts,inside,(q,a,b,m)=>{
+      const pair=slash2(q,a,b);if(!pair)return false;
+      for(const child of pair)child.star=m
+    });
     t += dt0;
     humStep(dt0);
     smolder(dt0);
@@ -909,7 +914,7 @@ function makeStraw(target, images, host) {
       g.restore();
     }
     if(sword==="beam"&&inp.on&&inp.l)blades.tip(g,...inp.l);
-    const customStroke=sword==="odachi"?(odachi.paint(g),true):!images.candy&&practiceStroke(g,trail,sword,mark);
+    const customStroke=sword==="shuriken"?(shuriken.paint(g),true):sword==="odachi"?(odachi.paint(g),true):!images.candy&&practiceStroke(g,trail,sword,mark);
     if (!customStroke&&mark && sword!=="claw") {
       const q = 1 - mark.t / 0.28;
       g.lineCap = "round";

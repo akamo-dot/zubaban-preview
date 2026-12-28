@@ -1118,6 +1118,7 @@
       const arc=odachi.current,wait=Math.min(.11,arc.n++*.026);
       for(const p of pieces){p.arc=arc;p.stagger=wait}
     }
+    if(shuriken.current)for(const p of pieces)p.star=shuriken.current;
     items.splice(i,1,...pieces);
     if (first && q.side) {
       world.cut(q.side);
@@ -1139,7 +1140,7 @@
       combo++;
       comboT = rules.comboTime;
       best1 = Math.max(best1, combo);
-      cuts++;if(visualSword==="odachi"?odachi.tally():ledger.cut()){playStats.cut();dashSwing()}
+      cuts++;if(shuriken.current?shuriken.tally():visualSword==="odachi"?odachi.tally():ledger.cut()){playStats.cut();dashSwing()}
       strokeN++;
       hud();
     }
@@ -1387,7 +1388,7 @@
         say("間一髪！");
       }
     }
-    cuts++;if(visualSword==="odachi"?odachi.tally():ledger.cut()){playStats.cut();dashSwing()}
+    cuts++;if(shuriken.current?shuriken.tally():visualSword==="odachi"?odachi.tally():ledger.cut()){playStats.cut();dashSwing()}
     combo++;
     comboT = rules.comboTime;
     strokeN++;
@@ -1412,7 +1413,7 @@
       $("dashName").hidden =
       $("dashShare").hidden =
         true;
-    if(phase==="pause")playStats.finish(false);guide129.start(visualSword==="odachi"?"odachi":"dash");newRun();lastWarning=-1;ledger.begin("dash",visualSword==="odachi"?"妖刀":null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash",visualSword==="odachi"?"妖刀":undefined);
+    if(phase==="pause")playStats.finish(false);guide129.start(["odachi","shuriken"].includes(visualSword)?visualSword:"dash");newRun();lastWarning=-1;ledger.begin("dash",visualSword==="shuriken"?"手裏剣":visualSword==="odachi"?"妖刀":null,null,()=>[Math.floor(dist),best1]);playStats.begin("dash",visualSword==="shuriken"?"手裏剣":visualSword==="odachi"?"妖刀":undefined);
     $("revive").hidden=true;
     $("bar").value = 0;
 
@@ -1760,7 +1761,7 @@
     const m = Math.floor(dist);
     guide129.result("dash",m<60);ledger.end(m,best1);friendTest.finish(true);
     try {
-      const key = arcade.dashKey+(visualSword==="odachi"?"-special":"");
+      const key = arcade.dashKey+(["odachi","shuriken"].includes(visualSword)?"-special":"");
       const prev=Number(previewLocal.getItem(key))||0;best=Math.max(m,prev);mix.end(m>prev);
       previewLocal.setItem(key, best);
     } catch {}
@@ -1772,7 +1773,7 @@
       "もう一回ズバる",
     );
     $("sub").textContent=ledger.difference()+"\n"+catalog.reward("dash",m);
-    const owner=$("runOwner"),key=arcade.dashKey+(visualSword==="odachi"?"-special":"")+"-owner";
+    const owner=$("runOwner"),key=arcade.dashKey+(["odachi","shuriken"].includes(visualSword)?"-special":"")+"-owner";
     let who=arcade.profile||"プレイヤー";
     function show(){
       owner.textContent=(ledger.last?.place?"この端末で"+ledger.last.place+"位　":"復活あり　")+who+"　✎ 名前変更";
@@ -2441,6 +2442,8 @@
     for (let i = 1; i <= n; i++)
       pt([l[0] + ((p[0] - l[0]) * i) / n, l[1] + ((p[1] - l[1]) * i) / n]);
   }
+  shuriken.bind(cv,()=>visualSword==="shuriken"&&phase==="run"&&!course.warp&&!over&&mode>=0,
+    toW,(kind,gain)=>{audio();shuriken.fx(osc,nz,kind,gain)});
   cv.addEventListener("pointerdown", (e) => {
     if (course.warp || phase !== "run" || inp.on || mode < 0 || over) return;
     audio();
@@ -2541,6 +2544,12 @@
     if(!course.boss && ((dist>=357&&dist<380)||(dist>=472&&dist<498)))speed*=.69;
     const adv = advance(dt);
     if(adv===null||(!over&&course.era+1<dashRoute.length&&dist>=rules.gates[course.era]))return;
+    if(visualSword==="shuriken"&&!over)shuriken.step(dt0,()=>items,
+      (q,p)=>q.z>=.8&&q.z<=reach()&&(!q.cut||recut(q))&&inside(q,p),
+      (q,a,b)=>{const hp=q.health,was=q.cut;
+        sweep(q,toL(q,a),toL(q,b));
+        return hp!==q.health||was!==q.cut||!items.includes(q)
+      },q=>toG(q,q.c));
     if(visualSword==="odachi"&&!over&&!course.warp)odachi.linger(m=>{
       for(const q of items.slice()){
         if(q.z<.8||q.z>reach()||q.cut||q.life||m.s.seen.has(q)||!items.includes(q))continue;
@@ -3262,7 +3271,7 @@
       g.fillStyle = "rgba(200,30,20," + (0.35 - hitT) + ")";
       g.fillRect(-40, -40, W + 80, H + 80);
     }
-    if(visualSword==="odachi")odachi.paint(g);else if (trail.length > 1) {
+    if(visualSword==="shuriken")shuriken.paint(g);else if(visualSword==="odachi")odachi.paint(g);else if (trail.length > 1) {
       g.lineCap = "round";
       for (const [w, c, v] of visualSword==="claw"?[[7,"#49d7ff",.55],[2.5,"white",.95]]:visualSword==="kitchen"?[[9,"#ffdbae",.45],[4,"white",.9]]:visualSword==="beam"||mode === 2
         ? [

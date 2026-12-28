@@ -919,6 +919,7 @@ function makeDesk(target, images, host) {
     for (let i = 1; i <= n; i++)
       pt(l[0] + ((x - l[0]) * i) / n, l[1] + ((y - l[1]) * i) / n);
   }
+  shuriken.bind(cv,()=>sword==="shuriken",toW,(kind,gain)=>{audio();shuriken.fx(osc,nz,kind,gain)},host.signal);
   bind("pointerdown", (e) => {
     if (inp.on || jelly>0) return;
     audio();
@@ -962,6 +963,10 @@ function makeDesk(target, images, host) {
 
   /* ---------- 動き ---------- */
   function step(dt0) {
+    if(sword==="shuriken")shuriken.step(dt0,()=>parts,inside,(q,a,b,m)=>{
+      const pair=cutNow(q,a,b);if(!pair)return false;
+      for(const child of pair)child.star=m
+    });
     t += dt0;
     humStep(dt0);
     const act = inp.on && t - inp.at < 0.12;
@@ -1290,7 +1295,7 @@ function makeDesk(target, images, host) {
     paintCircuit(g);
     g.restore();
     if(sword==="beam"&&inp.on&&inp.l)blades.tip(g,...inp.l);
-    const customStroke=sword==="odachi"?(odachi.paint(g),true):target.id==="desk"&&practiceStroke(g,trail,sword,mark);
+    const customStroke=sword==="shuriken"?(shuriken.paint(g),true):sword==="odachi"?(odachi.paint(g),true):target.id==="desk"&&practiceStroke(g,trail,sword,mark);
     if (!customStroke&&mark && sword!=="claw") {
       const q = 1 - mark.t / 0.28;
       g.lineCap = "round";

@@ -795,6 +795,7 @@ function makeSuite(t,images,host){
        const delay=Math.min(.105,.021*odachi.current.n++);
        for(const p of pair)p.wait=Math.max(p.wait||0,delay)
      }
+     if(shuriken.current)for(const child of pair)child.star=shuriken.current;
      pieces.splice(pieces.indexOf(q),1,...pair);pair.forEach(p=>seen.add(p));
      if(clock-stamp>.056&&!q.balloon){
        stamp=clock;
@@ -886,6 +887,7 @@ function makeSuite(t,images,host){
    pid=null;blades.beamOff();age=0;
    if(ken&&marks.length){phase="beat";feedback.emit("lift",sword);blades.sheathe()}else phase="idle"
  }
+ shuriken.bind(cv,()=>sword==="shuriken"&&phase!=="end",point,(kind,gain)=>{audio();shuriken.fx(osc,nz,kind,gain)},host.signal);
  bind("pointerdown",e=>{
    if(phase!=="idle"||pathA.freeze)return;
    audio();cv.setPointerCapture(e.pointerId);pid=e.pointerId;last=point(e);age=0;phase="cut";
@@ -932,6 +934,11 @@ function makeSuite(t,images,host){
    if(mix.phase!=="beat"&&clock>=air&&!document.hidden&&!mute){
      air=clock+1.5;nz("bandpass",t.air,t.air*.88,1.8,2.1,mix.gain(mix.db.air)*.65,0,false,.51)
    }
+   if(sword==="shuriken")shuriken.step(dt,()=>pieces,(q,p)=>{
+     const [x,y]=local(q,p);return !(q.wait>0)&&q.art.solid(x,y)&&inP(q.P,x,y)
+   },(q,a,b,m)=>{
+     seen=new Set();scored=!!m.practiceCounted;strike(a,b,q);return !pieces.includes(q)
+   });
    if(sword==="odachi"&&!frozen)odachi.linger(m=>{
      for(const q of pieces.slice()){
        if(q.gen||q.wait>0||(!sky&&!q.falling&&!q.body)||m.s.seen.has(q))continue;
@@ -1127,7 +1134,7 @@ function makeSuite(t,images,host){
    g.restore();splash();
    drawSheets();fire();drawBurst();fx.paint();if(motes.length)circuit.paintCircuit(g,2.6);
    g.lineCap="round";
-   if(sword==="odachi")odachi.paint(g);
+   if(sword==="shuriken")shuriken.paint(g);else if(sword==="odachi")odachi.paint(g);
    for(const [a,b,start] of trail){
      g.save();g.globalAlpha=1-(realTime-start)/.135;
      g.beginPath();g.moveTo(...a);g.lineTo(...b);

@@ -150,7 +150,7 @@ MODES.forEach(([k, n, d], i) => {
 });
 
 function division99(){
- return divisions.includes(mode)?divisions[arcade.tier]+(["claw","odachi"].includes(gear.id)?"Claw":""):mode
+ return divisions.includes(mode)?divisions[arcade.tier]+(["claw","odachi","shuriken"].includes(gear.id)?"Claw":""):mode
 }
 const divide99=document.createElement("select");divide99.id="divide99";
 divide99.add(new Option("通常の部","normal"));divide99.add(new Option("特別武器の部","claw"));

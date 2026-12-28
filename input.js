@@ -147,6 +147,8 @@ function move(e) {
   for (let i = 1; i <= n && stroke; i++)
     pt(l[0] + ((x - l[0]) * i) / n, l[1] + ((y - l[1]) * i) / n);
 }
+shuriken.bind(cv,()=>gear.id==="shuriken"&&(state==="play"||state==="giant"),toW,
+ (kind,gain)=>{audio();shuriken.fx(osc,nz,kind,gain)});
 cv.addEventListener("pointerdown", (e) => {
   if(state==="trial"&&mode==="sen"&&!X.done&&["beat","spread"].includes(X.phase)){X.phase="spread";X.t=2;closeTrial(X.total);return}
   if (inp.on) return;

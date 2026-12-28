@@ -10,6 +10,7 @@ const gear = (() => {
   const available = o=>catalog.can(o.id)|| (o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)&&pathA.p?.legacyStages||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id));
   const icons = new Map();
   function icon(id) {
+    if(id==="shuriken")return shuriken.icon();
     if (icons.has(id)) return icons.get(id);
     if(["kitchen","katana","claw","beam","odachi"].includes(id)){const pic=forgedIcon(id,id==="katana"&&pathA.p?.gold);icons.set(id,pic);return pic}
     const c = mk(720, 240),
@@ -214,7 +215,7 @@ const gear = (() => {
       if (!locked) status.textContent = (o===selected?"✓ ":"")+(o.access==="future"?"使用可":o.practice&&!onUse?"試し斬りへ":o===selected?"選択中":"使用可");
       if(catalog.can(o.id))status.textContent="お試し";
       if(o===loan)status.textContent="仕事机で貸出中";
-      b.append(picture(o), name, status);if(o.id==="odachi"){name.textContent+="（ようとう）";b.title=o.description;if(locked)status.textContent=catalog.read().used.odachi?"試作中":"無料で1プレイ"}
+      b.append(picture(o), name, status);if(o.id==="odachi"||o.id==="shuriken"){b.title=o.description;if(locked)status.textContent=catalog.read().used[o.id]?"試作中":"無料で1プレイ"}
       if(id==="cards"){
         const n=document.createElement("em");n.textContent=ledger.stat(o.name);b.append(n)
       }
@@ -282,13 +283,14 @@ const gear = (() => {
     );
     $("gearLabel").textContent = unlocked
       ? trueMaster?"真のマスター":"マスター・全武器"
-      : "左右にスワイプして選択";
+      : "武器をタップして選択";
     if (!$("armory").open) $("armory").showModal();
     const rail = $("weapons"),
       current = rail.querySelector(".chosen");
     rail.scrollLeft = current.offsetLeft - rail.offsetLeft;
   }
   function preview(k) {
+    if(k==="shuriken")return shuriken.fx(osc,nz,"throw",1);
     if (k === "beam") blades.beamOn();
     else if (k === "katana") blades.ready();
     else edgeSound(k);
