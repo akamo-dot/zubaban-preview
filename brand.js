@@ -1,7 +1,7 @@
 "use strict";
 const brand = (() => {
   const name = "ズバババーン",
-    motto = "もう、ズバるしかない。";
+    motto = "斬っちゃダメなものほど、気持ちいい。";
   const make = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -131,7 +131,7 @@ const brand = (() => {
   function caption(r) {
     return r.count && r.what
       ? r.what + "を、ズバった。"
-      : "もう、ズバるしかない。";
+      : "斬っちゃダメなものほど、気持ちいい。";
   }
   function show() {
 

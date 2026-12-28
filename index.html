@@ -28,7 +28,7 @@
     <meta name="apple-mobile-web-app-title" content="ズバババーン" />
     <meta
       name="description"
-      content="ズバババーンで、指のままにズバる。巻藁や仕事机をなぞって斬れるスマホゲーム。もう、ズバるしかない。"
+      content="ズバババーンで、指のままにズバる。巻藁や仕事机をなぞって斬れるスマホゲーム。斬っちゃダメなものほど、気持ちいい。"
     />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="theme-color" content="#0c0b10" />
@@ -40,7 +40,7 @@
     <meta property="og:title" content="ズバババーン" />
     <meta
       property="og:description"
-      content="ズバババーンで、指のままにズバる。巻藁や仕事机をなぞって斬れるスマホゲーム。もう、ズバるしかない。"
+      content="ズバババーンで、指のままにズバる。巻藁や仕事机をなぞって斬れるスマホゲーム。斬っちゃダメなものほど、気持ちいい。"
     />
     <meta
       property="og:image"
@@ -59,7 +59,7 @@
     <link rel="stylesheet" href="./gear.css" />
     <link rel="stylesheet" href="./brand.css" />
   <link rel="stylesheet" href="path.css"><link rel="stylesheet" href="musou.css"><link rel="stylesheet" href="polish.css"><script src="forge.js"></script><script src="glass.js"></script><link rel="stylesheet" href="./arcade.css"></head>
-  <body class="opening"><canvas hidden id="intro" aria-label="ズバババーン"></canvas><div id="wipe" hidden></div>
+  <body class="opening"><div id="firstCut" hidden role="button" tabindex="0"><i></i>斬って始める</div><canvas hidden id="intro" aria-label="ズバババーン"></canvas><div id="wipe" hidden></div>
     <canvas id="c" aria-label="指でなぞって斬る"></canvas>
     <button class="toHome" id="playHome" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>ホーム</button>
     <div id="senActions" hidden>
@@ -82,7 +82,7 @@
           <canvas id="logo" width="1400" height="600"
             >ズバババーン</canvas
           ></div
-        ><small>もう、ズバるしかない。</small>
+        ><small>斬っちゃダメなものほど、気持ちいい。</small>
       </h1>
       <img id="mark" hidden src="./512.png" alt="" />
       <button id="journey"></button><span id="goldTitle" hidden>剣聖</span><div id="modes"></div>

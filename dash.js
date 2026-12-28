@@ -1018,7 +1018,7 @@
     // Debounce only the fresh seam. Siblings can be struck independently.
     const nextHit = t + .055;
     if (first && q.side?.edges) q.cabinet = q.P;
-    const mk = (P, isUp) => {
+    const mk = (P, isUp, strength=1) => {
       const c = cen(P),
         cs = Math.cos(q.r),
         sn = Math.sin(q.r),
@@ -1035,7 +1035,7 @@
           y: q.c[1] + q.y + X * sn + Y * cs - c[1],
         };
 
-      const normal = isUp ? -1 : 1,
+      const normal = (isUp ? -1 : 1)*strength,
         nx = l[0] * cs - l[1] * sn,
         ny = l[1] * cs + l[0] * sn,
         heavy = !!DEF[q.n].big,
@@ -1057,7 +1057,20 @@
       bake(k);
       return k;
     };
-    items.splice(i, 1, mk(lo, false), mk(up, true));
+
+    // A single centre-line hit admits the cut. Outer blades only subdivide that hit.
+    const pieces=[];
+    for(const [poly,side] of [[lo,1],[up,-1]]){
+      const [x,y,c]=l.map(v=>v*side), gap=10/sc(q.z);
+      if(visualSword==="claw"){
+        const outer=half(poly,x,y,c-gap),strip=half(poly,-x,-y,gap-c);
+        if(outer.length>=3&&strip.length>=3&&area(outer)>.00004&&area(strip)>.00004){
+          pieces.push(mk(outer,side<0,1.2),mk(strip,side<0,.32));continue;
+        }
+      }
+      pieces.push(mk(poly,side<0))
+    }
+    items.splice(i,1,...pieces);
     if (first && q.side) {
       world.cut(q.side);
       cleared.add(q.side);
@@ -1384,7 +1397,7 @@
 
     stepN = 0;
     speed = rules.speeds[0];
-    hp = rules.lives;
+    glassHit=null;hp = rules.lives;
     zone = 0;
     hitT = 9;
 
@@ -1400,16 +1413,7 @@
     nz("lowpass",840,170,1,.23,.68,.016,false,.002);
   }
   function hud() {
-    $("hp").innerHTML =
-      [1, 2, 3]
-        .map(
-          (i) =>
-            '<img class="' +
-            (i <= hp ? "" : "empty") +
-            '" alt="" src="./city/heart.svg">',
-        )
-        .join("") +
-      (course.lid ? '<img alt="防御1回" src="./city/guard.svg">' : "");
+    showLife(hp,$("hp"),course.lid);
     $("hud").classList.toggle("danger", hp === 1);arcadeMusic.danger(hp===1);
     if (tone)
       tone.frequency.setTargetAtTime(
@@ -1632,7 +1636,7 @@
   function pickup(q) {
     const full = hp === rules.lives;
     if (q.n === "aid") {
-      hp = Math.min(rules.lives, hp + 1);
+      glassHit=null;hp = Math.min(rules.lives, hp + 1);
       say(full ? "ライフ満タン" : "ライフ ＋1");
     } else {
       course.lid = true;
@@ -1716,7 +1720,7 @@
       catalog.event("復活使用","dash");course.revived=true;button.hidden=true;$("quit").hidden=false;
       $("dashShare").hidden=$("dashName").hidden=true;
       ledger.revive();$("runOwner").hidden=true;mode=1;over=stopT=flash=shake=combo=comboT=0;
-      hp=rules.lives;safe=2;hitT=9;mask=big=null;
+      glassHit=null;hp=rules.lives;safe=2;hitT=9;mask=big=null;
       if(course.boss){
         const b=course.boss;
         b.attack=b.age0+2.2;b.open=0;b.live=b.sound=b.shot=false;
@@ -1777,13 +1781,13 @@
   $("go").onclick = () => (phase === "pause" ? resume() : start());
   window.restartDash96=start;reviewUI();
   try {
-    mute=previewSession.getItem("dashMuted")==="yes";
+    mute=previewSession.getItem("dashMuted")==="yes"||previewLocal.getItem("mute102")==="true";
     previewSession.removeItem("dashMuted");
     $("snd").textContent=mute?"音 なし":"音 あり"
   } catch {}
   $("snd").onclick = () => {
     audio();
-    mute = !mute;
+    mute = !mute;try{previewLocal.setItem("mute102",String(mute))}catch{}
     if(!mute&&phase==="run")arcadeMusic.play("dash");
     $("snd").textContent = mute ? "音 なし" : "音 あり";
     if (master) master.gain.value = mute ? 0 : 0.9;
@@ -1837,6 +1841,30 @@
     }
     big = { s: "ズバババーン", l: 1.5 };
   }
+  let glassHit;
+  function collisionGlass(stage){
+    const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+    glassHit={...impact.fracture(W*.5,H*.55,stage,W*(stage===1?.34:stage===2?.74:1.7),true,{W,H,S,dpr,rnd,TAU,hyp,mk}),stage,age:0};
+    mix.play("crack",.95);mix.play("shatter",.85,.86,.035)
+  }
+  function drawHit(){
+    if(!glassHit)return;
+    const {age,surf,fragments,stage}=glassHit;
+    if(age>1.04){glassHit=null;return}
+    g.save();
+    if(stage<3||age<.16){
+      g.globalAlpha=Math.min(1,(1.04-age)*1.55);g.drawImage(surf,0,0,W,H)
+    }else{
+      const t=age-.16;
+      g.globalAlpha=Math.min(1,(1.04-age)*2);
+      for(const f of fragments){
+        g.save();g.translate(f.x+t*f.vx,f.y+t*(f.vy+H*2*t));g.rotate(f.w*t);g.translate(-f.x,-f.y);
+        g.beginPath();for(const p of f.p)g.lineTo(...p);g.closePath();
+        g.fillStyle="#cceaff44";g.strokeStyle="#ecf8ffab";g.fill();g.stroke();g.restore()
+      }
+    }
+    g.restore()
+  }
   function safeHit(q) {
     if (safe > 0) return;
     safe = rules.immunity;
@@ -1845,7 +1873,7 @@
       say("盾で防いだ！");
       chin();
     } else {
-      hp--;mix.play("hit");
+      hp--;collisionGlass(3-hp);mix.play("hit");
       combo = 0;
       hitT = 0;
       shake = calm ? 0 : 8;
@@ -2049,7 +2077,11 @@
       q.health--;
 
       q.scars ??= [];
-      q.scars.push([a, b]);
+      const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+      for(const lane of visualSword==="claw"?[-10,0,10]:[0]){
+        const v=lane/sc(q.z)/d;
+        q.scars.push([a,b].map(([x,y])=>[x+(b[1]-a[1])*v,y+(a[0]-b[0])*v]))
+      }
       cutSnd(q);
       nz("bandpass", 720, 120, 0.6, 0.18, 0.61);
       return false;
@@ -2323,7 +2355,7 @@
   cv.addEventListener("pointercancel", up);
   function step(dt0) {
     t += dt0;
-    shake *= Math.exp(-8 * dt0);
+    if(glassHit)glassHit.age+=dt0;shake *= Math.exp(-8 * dt0);
     flash = Math.max(0, flash - dt0 * 3.5);
     for (const p of trail) p.l -= dt0;
     trail = trail.filter((p) => p.l > 0);
@@ -2344,7 +2376,7 @@
       // Keep the current enemies, station and boss HP intact while offering a retry.
       if(!hp&&!course.revived){
         over+=dt0;
-        if(over>=.55)result();
+        if(over>=1.05)result();
         return;
       }
       const o = over;
@@ -2699,6 +2731,9 @@
         g.fillStyle = i < q.health ? "#ffeeaa" : "#361e34";
         g.fillRect((i - 1.5) * 0.37, -h - 0.2, 0.31, 0.095);
       }
+    }
+    if(q.scars?.length){
+      g.save();g.beginPath();for(const p of q.P)g.lineTo(...p);g.closePath();g.clip();
       for (const [a, b] of q.scars || []) {
         g.beginPath();
         g.moveTo(...a);
@@ -2710,6 +2745,7 @@
         g.strokeStyle = "#fff2ae";
         g.stroke();
       }
+      g.restore();
     }
   }
   function overlay() {
@@ -2870,7 +2906,7 @@
     g.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
 
     g.clearRect(0, 0, W, H);
-    const sh = calm ? 0 : shake * 0.42,
+    const sh = calm||flair.reduce ? 0 : shake * 0.42,
       sx = rnd(-sh, sh),
       sy = 0;
     const { tint, haze } = world.draw(
@@ -3063,7 +3099,7 @@
       g.globalAlpha = 1;
     }
     if(!over&&phase==="run"&&combo>1){
-      comboBadge(g,combo,W*.5,course.boss?H*.84:Math.min(125,H*.185),course.boss?.58:.71,
+      comboBadge(g,combo,W*.5,Math.max(169+hudInset,H*.21),course.boss?.58:.71,
         rules.comboTime-comboT,clamp(comboT/.27,0,1),calm||flair.reduce);
     }
     if (big && !over && !course.boss) {
@@ -3100,9 +3136,9 @@
       }
       g.font="900 38px serif";g.textAlign="center";g.fillStyle="#ffedc0";g.fillText(ZONE[7+course.warp.next],0,10);g.restore()
     }
-    g.restore();
+    g.restore();drawHit();
   }
-  let lastM = 0;
+  let lastM = 0,hudInset=0;
   function size() {
     vw = innerWidth;
     vh = innerHeight;
@@ -3112,7 +3148,7 @@
     S = clamp(Math.min(vw / 390, vh / 700), 0.6, 2);
     W = vw / S;
     H = vh / S;
-    CX = W / 2;
+    hudInset=Math.max(0,((parseFloat(getComputedStyle($("hud")).paddingTop)||12)-12)/S);CX = W / 2;
     HY = H * 0.44;
     F = Math.min(H * 0.74, Math.max(286, W * 0.58));
     $("street").width = cv.width;

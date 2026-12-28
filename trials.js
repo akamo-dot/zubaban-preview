@@ -66,7 +66,7 @@ function drawGuide(q) {
 }
 function ready() {
   mix.setPhase("wait");
-  const [w, h] = KIND.maki,
+  const [w, base] = KIND.maki,h=Math.min(base*1.4,GY-34-180),
     o = {
       photo: photos.get("maki"),
       t: "maki",
@@ -89,8 +89,8 @@ function ready() {
     bits: null,
     beat: 0.4,
   };
-  duelMat.setupDuel(W, H, S, dpr, Z.x, Z.y, w, h);
-  say("構え", "指を離して待ち、「斬れ！」で斬る", 1.1);
+  duelMat.setupDuel(W, H, S, dpr, Z.x, Z.y, w, h,base);
+  document.body.classList.add("draw102");say("構え", "指を離して待ち、「斬れ！」で斬る", 1.1);
 }
 function foul() {
   mix.end(false);ledger.end(false);playStats.finish(true);
@@ -197,19 +197,19 @@ function drawDuel() {
       g.fillStyle = "rgba(232,38,42," + (1 - q.t * 10) * 0.75 + ")";
       g.fillRect(-60, -60, W + 120, H + 120);
     }
-    g.font = Math.min(150, W * 0.33) + F;
+    g.font = Math.min(78,W*.19,q.y*.39) + F;
     g.strokeStyle = "#0c0b10";
     g.lineWidth = 20;
     g.strokeText(
       gear.id === "knife" ? "突け！" : "斬れ！",
       W / 2 + W * 0.05,
-      H * 0.4,
+      Math.min(q.y-25,180),
     );
     g.fillStyle = "#fff";
     g.fillText(
       gear.id === "knife" ? "突け！" : "斬れ！",
       W / 2 + W * 0.05,
-      H * 0.4,
+      Math.min(q.y-25,180),
     );
     if (!q.shown) {
       q.shown = performance.now();
@@ -222,20 +222,20 @@ function drawDuel() {
     }
   }
   if (q.phase === "cut" && q.t > 0.05) {
-    g.font = "76" + F;
+    g.font = "54" + F;
     g.strokeStyle = "#0c0b10";
     g.lineWidth = 14;
     const a = (q.ms / 1000).toFixed(3) + "秒";
-    g.strokeText(a, W / 2, 196);
+    g.strokeText(a, W / 2, Math.min(q.y-50,156));
     g.fillStyle = q.done && q.best ? "#ffd84d" : "#fff";
-    g.fillText(a, W / 2, 196);
+    g.fillText(a, W / 2, Math.min(q.y-50,156));
     if (q.done) {
       g.font = '700 16px "Hiragino Sans","Noto Sans JP",sans-serif';
       g.lineWidth = 5;
       const b = ranks.setsuna[0],
         m = q.best ? "最速" : "最速 " + fmt("setsuna", b.v);
-      g.strokeText(m, W / 2, 228);
-      g.fillText(m, W / 2, 228);
+      g.strokeText(m, W / 2, Math.min(q.y-20,184));
+      g.fillText(m, W / 2, Math.min(q.y-20,184));
     }
   }
 }
@@ -1014,16 +1014,7 @@ function drawTrial() {
     lab("会心 " + q.good + "回", W / 2, H * 0.3 + 36, "700 17px " + F2);
     return;
   }
-  for (let i = 0; i < 3; i++) {
-    g.fillStyle = "#0c0b10";
-    g.beginPath();
-    g.arc(26 + i * 30, 46, 13, 0, TAU);
-    g.fill();
-    g.fillStyle = i < life ? "#ffd84d" : "#4a4356";
-    g.beginPath();
-    g.arc(26 + i * 30, 46, 9, 0, TAU);
-    g.fill();
-  }
+  if(state==="trial"&&!document.body.classList.contains("triumph"))showLife(life);
   if(mode==="point")return weakness.draw(q);
   else if (q.phase !== "next") lab(q.n + UNIT[mode], W / 2, 104, "800 37px " + F2);
   if (q.phase === "go" || q.phase === "miss") {

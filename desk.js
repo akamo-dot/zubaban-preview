@@ -458,50 +458,7 @@ function makeDesk(target, images, host) {
   });
 
   /* ---------- 斬ったときに起きること ---------- */
-  function sparks(x, y, n, v = 1) {
-    n = Math.min(n, 80 - fx.filter((f) => f.k === "spark").length);
-    for (let i = 0; i < n; i++) {
-      const a = rnd(0, TAU),
-        s = rnd(60, 430) * v;
-      fx.push({
-        k: "spark",
-        x,
-        y,
-        vx: Math.cos(a) * s,
-        vy: Math.sin(a) * s - 110,
-        l: rnd(0.25, 0.85),
-        c: pick(["#fff6cf", "#ffd45a", "#ff9a2e", "#bfe8ff"]),
-      });
-    }
-  }
-  function bolt(x0, y0, x1, y1) {
-    const P = [[x0, y0]],
-      n = 5,
-      d = hyp(x1 - x0, y1 - y0);
-    for (let i = 1; i < n; i++)
-      P.push([
-        x0 + ((x1 - x0) * i) / n + rnd(-0.2, 0.2) * d,
-        y0 + ((y1 - y0) * i) / n + rnd(-0.2, 0.2) * d,
-      ]);
-    P.push([x1, y1]);
-    fx.push({ k: "bolt", P, l: 0.07 });
-  }
-  function zap(v) {
-    for (let i = 0; i < 5; i++)
-      nz(
-        "highpass",
-        rnd(2600, 5200),
-        rnd(1800, 4200),
-        0.9,
-        rnd(0.006, 0.03),
-        v * rnd(0.4, 1),
-        i * rnd(0.008, 0.03),
-        false,
-        0.001,
-        true,
-      );
-    nz("bandpass", 120, 95, 6, 0.09, v * 0.9, 0, false, 0.004, true);
-  }
+  const {sparks,bolt,zap,paintCircuit}=circuitFX(()=>fx);
   /* 物ごとの反応。(A,Z) は斬り口の両端 */
   function react(o, A, Z, quiet) {
     if(target.surprise)return surprise(o,A,Z);
@@ -1291,30 +1248,7 @@ function makeDesk(target, images, host) {
     g.save();
     g.globalCompositeOperation = "lighter";
     g.lineCap = g.lineJoin = "round";
-    for (const f of fx) {
-      if (f.k === "spark") {
-        g.globalAlpha = Math.min(1, f.l * 3.2);
-        g.strokeStyle = f.c;
-        g.lineWidth = 1.7;
-        g.beginPath();
-        g.moveTo(f.x, f.y);
-        g.lineTo(f.x - f.vx * 0.028, f.y - f.vy * 0.028);
-        g.stroke();
-      } else if (f.k === "bolt") {
-        for (const [w, s, v] of [
-          [4, "#3a7cff", 0.14],
-          [2, "#8fd0ff", 0.4],
-          [0.8, "#fff", 0.85],
-        ]) {
-          g.globalAlpha = v;
-          g.strokeStyle = s;
-          g.lineWidth = w;
-          g.beginPath();
-          for (const p of f.P) g.lineTo(p[0], p[1]);
-          g.stroke();
-        }
-      }
-    }
+    paintCircuit(g);
     g.restore();
     if(sword==="beam"&&inp.on&&inp.l)blades.tip(g,...inp.l);
     const customStroke=target.id==="desk"&&practiceStroke(g,trail,sword,mark);
@@ -1545,3 +1479,75 @@ function makeDesk(target, images, host) {
     },
   };
 }
+
+function circuitFX(list){const pick=any;
+  function sparks(x, y, n, v = 1) {
+    n = Math.min(n, 80 - list().filter((f) => f.k === "spark").length);
+    for (let i = 0; i < n; i++) {
+      const a = rnd(0, TAU),
+        s = rnd(60, 430) * v;
+      list().push({
+        k: "spark",
+        x,
+        y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 110,
+        l: rnd(0.25, 0.85),
+        c: pick(["#fff6cf", "#ffd45a", "#ff9a2e", "#bfe8ff"]),
+      });
+    }
+  }
+  function bolt(x0, y0, x1, y1) {
+    if(list().filter(f=>f.k==="bolt").length>=12)return;const P = [[x0, y0]],
+      n = 5,
+      d = hyp(x1 - x0, y1 - y0);
+    for (let i = 1; i < n; i++)
+      P.push([
+        x0 + ((x1 - x0) * i) / n + rnd(-0.2, 0.2) * d,
+        y0 + ((y1 - y0) * i) / n + rnd(-0.2, 0.2) * d,
+      ]);
+    P.push([x1, y1]);
+    list().push({ k: "bolt", P, l: 0.07 });
+  }
+  function zap(v) {
+    for (let i = 0; i < 5; i++)
+      nz(
+        "highpass",
+        rnd(2600, 5200),
+        rnd(1800, 4200),
+        0.9,
+        rnd(0.006, 0.03),
+        v * rnd(0.4, 1),
+        i * rnd(0.008, 0.03),
+        false,
+        0.001,
+        true,
+      );
+    nz("bandpass", 120, 95, 6, 0.09, v * 0.9, 0, false, 0.004, true);
+  }
+function paintCircuit(g,scale=1){const fx=list();g.save();const intensity=flair.reduce?.5:1;
+    for (const f of fx) {
+      if (f.k === "spark") {
+        g.globalAlpha = intensity*Math.min(1, f.l * 3.2);
+        g.strokeStyle = f.c;
+        g.lineWidth = 1.7*scale;
+        g.beginPath();
+        g.moveTo(f.x, f.y);
+        g.lineTo(f.x - f.vx * 0.028, f.y - f.vy * 0.028);
+        g.stroke();
+      } else if (f.k === "bolt") {
+        for (const [w, s, v] of [
+          [4, "#3a7cff", 0.14],
+          [2, "#8fd0ff", 0.4],
+          [0.8, "#fff", 0.85],
+        ]) {
+          g.globalAlpha = v*intensity;
+          g.strokeStyle = s;
+          g.lineWidth = w*scale;
+          g.beginPath();
+          for (const p of f.P) g.lineTo(p[0], p[1]);
+          g.stroke();
+        }
+      }
+    }
+g.restore()}return {sparks,bolt,zap,paintCircuit}}

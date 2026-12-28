@@ -176,7 +176,7 @@ const mix=(()=>{
  function end(best){
    if(result)return;
    if(mode==="normal"||mode==="hard"){flush();epoch++}
-   result=true;setPhase("");arcadeMusic.shape();
+   result=true;setPhase("");arcadeMusic.shape();arcadeMusic.result();
    if(["setsuna","sen","spot","normal","hard","dash"].includes(mode))taiko();else if(best)start("zuba")
  }
  function chop(){
@@ -190,7 +190,7 @@ const mix=(()=>{
  return {reverb(v){wet=v;amount=v.gain.value},play,attach,track,enter,start,title,end,setPhase,flush,chop,db,gain,
    get beat(){return old?silence:ring+silence},get synth(){return gain(synthDb[mode]||0)*(phase==="cut"?.5:1)},get old(){return old},get phase(){return phase},get mode(){return mode},
    get count(){return voices.length},get cuts(){return voices.filter(v=>v.cut).length},
-   get music(){return phase||stage.startsWith("suite_")?0:gain(db.music+(trim[mode]||0)+(result?-9:0))},
+   get music(){return result?gain(db.music-3):phase||stage.startsWith("suite_")?0:gain(db.music+(trim[mode]||0))},
    get finished(){return result},get stage(){return stage}}
 })();
 

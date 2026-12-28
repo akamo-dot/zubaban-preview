@@ -77,7 +77,7 @@ const arcade=(()=>{
 
  }
  function win(show,v){
-   document.body.classList.toggle("triumph",show);
+   document.body.classList.toggle("triumph",show);if(show)document.getElementById("hearts102")?.remove();resultPanel(show);
    if(!show){el("snow")?.remove();return}
    if(el("medal"))el("score87").textContent=v;
    if(el("medal")&&["sen","normal","hard"].includes(mode)){

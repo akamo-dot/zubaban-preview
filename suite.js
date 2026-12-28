@@ -57,6 +57,32 @@ function makeSuite(t,images,host){
  const cv=$("mat"),g=cv.getContext("2d"),photo=images[t.background],cores=images[t.extra[0]],
    id=t.id.slice(6),arena=$("arena"),end=$("suiteEnd");
 
+
+ const motes=[],charges=[],circuit=circuitFX(()=>motes);
+ let lastZap=-1;
+ function pulse(part,edge,size){
+   const [A,B]=[worldPoint(part,edge[0]),worldPoint(part,edge.at(-1))];
+   const at=u=>A.map((x,i)=>x+u*(B[i]-x));
+   const dim=calm||flair.reduce;
+   const count=Math.max(1,Math.round(size*(dim?.34:1)));
+   for(let j=0;j<count;j++)circuit.sparks(...at((j+Math.random())/count),1,2.35);
+   const u=rnd(.16,.62);
+   circuit.bolt(...at(u),...at(u+(dim?.1:.32)));
+   if(!dim&&size>=10)circuit.bolt(...at(.05),...at(.36));
+   if(realTime-lastZap>.08){circuit.zap(size>8?.18:.085);lastZap=realTime}
+ }
+ function electricity(dt){
+   for(let i=motes.length-1;i>=0;i--){
+     const f=motes[i];f.l-=dt;
+     if(f.l<=0){motes.splice(i,1);continue}
+     if(f.k==="spark"){f.x+=dt*f.vx;f.y+=dt*f.vy;f.vy+=1250*dt}
+   }
+   for(let i=charges.length-1;i>=0;i--){
+     const c=charges[i];c.age+=dt;
+     if(c.age>1||!pieces.includes(c.part))charges.splice(i,1);
+     else if(c.age>=c.next){pulse(c.part,c.edge,2);c.next+=.32}
+   }
+ }
  const pantry=id==="pantry";
  if(id==="museum"){
    const frame=images["interiors/layers/gallery1.webp"],painting=mk(frame.width,frame.height),art=painting.getContext("2d");
@@ -463,7 +489,7 @@ function makeSuite(t,images,host){
    cv.style.cssText="width:"+width+"px;height:"+width*1.5+"px;top:"+(-Math.min(52,h*.06))+"px;left:0";
  }
  function reset(){
-   blades.beamOff();pid=null;fx.reset();fallTime=2;physics.reset();drops=[];pools=[];paper=[];burst=[];lastPour=blast=ignition=-1;crackle=0;pieces=original.slice();clock=age=count=air=0;
+   motes.length=charges.length=0;lastZap=-1;blades.beamOff();pid=null;fx.reset();fallTime=2;physics.reset();drops=[];pools=[];paper=[];burst=[];lastPour=blast=ignition=-1;crackle=0;pieces=original.slice();clock=age=count=air=0;
    stamp=-1;done=new Set();marks=[];trail=[];phase="idle";
    if(sky){
      pieces=[];colors=[];serial=popped=nextFloat=0;lastPop=-1;
@@ -681,6 +707,12 @@ function makeSuite(t,images,host){
      const polygons=q.stock.voice==="rope"?h.ps.flatMap(P=>ropePieces(q,P)):h.ps;
      let pair=q.balloon?[]:polygons.map((P,j)=>child(q,P,j,h));
      physics.remove(q);
+     if(id==="tv"&&[0,1,3,4].includes(q.i)&&pair.length){
+       const size=[17,10,0,6,4][q.i];
+       pulse(q,h.ends,first?size:size*.32);
+       for(const part of pair.slice(0,first?2:1))charges.push({part,edge:h.ends,age:0,next:.24+Math.random()*.1});
+       if(charges.length>10)charges.splice(0,charges.length-10)
+     }
      if(q.i===t.whisky)startFlow(q,pair);
      if(first&&id==="wedding"&&q.i===1)pair=cupTower(q,h);
      if(q.stock.voice==="cake")crumbs(q,h);
@@ -835,7 +867,7 @@ function makeSuite(t,images,host){
    }
    trail=trail.filter(l=>realTime-l[2]<.135);
    const frozen=ken&&(phase==="cut"||phase==="beat"&&age<mix.beat);
-   fx.step(dt,frozen);
+   fx.step(dt,frozen);if(id==="tv"&&!frozen)electricity(dt);
    if(frozen){
      if(sword==="beam"&&phase==="cut"&&age>=3&&age-dt<3)blades.beamOff();
      return
@@ -1037,7 +1069,7 @@ function makeSuite(t,images,host){
    }
    for(const p of active){if(p.balloon)balloonThread(p);else contact(p);draw(p)}
    g.restore();splash();
-   drawSheets();fire();drawBurst();fx.paint();
+   drawSheets();fire();drawBurst();fx.paint();if(motes.length)circuit.paintCircuit(g,2.6);
    g.lineCap="round";
    for(const [a,b,start] of trail){
      g.save();g.globalAlpha=1-(realTime-start)/.135;

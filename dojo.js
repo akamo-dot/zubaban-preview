@@ -183,7 +183,7 @@ window.matGame = (() => {
 
   $("matSound").onclick = () => {
     audio();
-    mute = !mute;
+    mute = !mute;try{previewLocal.setItem("mute102",String(mute))}catch{}
     if (master) master.gain.value = mute ? 0 : 0.9;
     if (mute) blades.stop();
     settings();

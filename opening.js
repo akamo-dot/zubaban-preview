@@ -45,7 +45,7 @@ function setupHome() {
   let enter = $("maki").onclick;
   $("maki").onclick = () => go(enter);
   arcade.setup();reviewUI();
-  if(!new URLSearchParams(location.search).has("home"))shatterScreen(true);
+  if($("firstCut"))$("firstCut").hidden=false;
   $("m0").onclick=()=>arcade.choose("normal",i=>window.modeReady(i?"hard":"normal","斬り放題 ・ "+arcade.name,i?"白い光を斬る。ドクロは避ける":"光が消えるまで斬る"));
   prime.onclick = () =>arcade.choose("dash",()=>{
     box.querySelector("h2").textContent="疾走斬り ・ "+arcade.name;
@@ -113,12 +113,12 @@ function shatterScreen(title){
   const hit=()=>{if(struck)return;struck=true;if(title&&ac?.state==="running"){arcadeMusic.duck();mix.play("edge",.94,1.38);nz("bandpass",6800,510,.95,.19,.58);osc("triangle",1060,160,.13,.24)}};
   function dismiss(){
     cancelAnimationFrame(frame);canvas.hidden=true;canvas.width=canvas.height=1;
-    canvas.onpointerdown=null;canvas.style.pointerEvents=""
+    if(title)arcadeMusic.play("home");canvas.onpointerdown=null;canvas.style.pointerEvents=""
   }
   let elapsed=0,prevFrame=0;
   const start=performance.now(),impactTime=title?(reduced?.55:2.25):0;
   canvas.hidden=false;canvas.style.pointerEvents=title?"auto":"none";
-  canvas.onpointerdown=e=>{e.preventDefault();audio();if(reduced)dismiss()};
+  canvas.onpointerdown=e=>{e.preventDefault();audio();if(title||reduced)dismiss()};
   function draw(now){
     // Heavy first-frame work must never bunch several title hits into one frame.
     if(prevFrame)elapsed+=Math.min(.065,(now-prevFrame)/1000);
@@ -155,4 +155,33 @@ function shatterScreen(title){
     frame=requestAnimationFrame(draw)
   }
   draw(start)
+}
+
+function armOpening(){
+ const gate=$("firstCut");
+ if(new URLSearchParams(location.search).has("home")){gate.remove();return}
+ let busy=false;
+ async function start(e){
+ if(busy||!gate.isConnected)return;
+ busy=true;e.preventDefault();
+ const deadline=performance.now()+500;
+ if(!mute){
+ audio();
+ try{if(ac&&ac.state!=="running")await Promise.race([ac.resume(),new Promise(resolve=>setTimeout(resolve,Math.max(0,deadline-performance.now())))])}catch{}
+ }
+ if(!mute&&ac?.state!=="running"){
+   if(master)master.gain.value=0;
+   function retry(){audio();if(master&&!mute)master.gain.value=.9;for(const k of ["touchend","pointerup","click","keydown"])document.removeEventListener(k,retry,true)}
+   setTimeout(()=>{for(const k of ["touchend","pointerup","click","keydown"])document.addEventListener(k,retry,true)},0);
+ }
+ gate.remove();
+ shatterScreen(true);
+ if(!mute&&ac?.state==="running"){
+ mix.play("edge",1.06,1.2);
+ nz("bandpass",6100,380,.9,.16,.62);osc("triangle",810,110,.12,.27)
+ }
+ }
+ gate.addEventListener("pointerdown",e=>{try{gate.setPointerCapture(e.pointerId)}catch{}});
+ for(const k of ["touchend","pointerup","click"])gate.addEventListener(k,start,{passive:false});
+ gate.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")start(e)};
 }

@@ -217,7 +217,7 @@
         go.onclick = () => location.reload();
       }
       window.addEventListener("error", failedStart, { once: true });
-      ["assets","glass","combo","swipe-guard","arcade","playstats","records","catalog","screens","mix","music","flair","street","dash"].reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
+      ["assets","impact","glass","combo","swipe-guard","arcade","playstats","records","catalog","screens","mix","music","flair","street","dash"].reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
     </script>
   </body>
 </html>

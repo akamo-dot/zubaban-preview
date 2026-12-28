@@ -44,6 +44,7 @@ const catalog=(()=>{
      if(![...choice.options].some(o=>o.value===config.lights[game]))choice.add(new Option(config.titles[game],config.lights[game]))
    }
    if(notify&&newOnes.length){
+     if(ledger.last&&(!runner?mode==="normal"||mode==="hard":true)&&!document.body.classList.contains("opening")){window.earned102=newOnes.join(" ・ ")+" 獲得";return}
      const el=sheet("ごほうび獲得");el.id="earned99";
      el.insertAdjacentHTML("beforeend",'<div class="ticket99">✦<br>'+newOnes.join("<br>")+'</div><p>'+(game==="dash"?"疾走斬り　"+n+"m":"斬り放題　"+n+"太刀")+'</p><button>受け取る</button>');
      el.lastElementChild.onclick=()=>el.close();el.showModal()

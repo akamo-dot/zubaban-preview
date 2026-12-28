@@ -62,7 +62,7 @@ try {
   const hard = JSON.parse(previewLocal.getItem("kirihodai-v1-hard"));
   if (Number.isFinite(hard?.n)) recs.hard = hard;
 } catch {}
-function clean() {
+function clean() {document.body.classList.remove("draw102");document.getElementById("hearts102")?.remove();
   arcade.win(false);
   actions.reset();
   feedback.emit("reset");
@@ -615,7 +615,7 @@ function drawCracks() {if(flair.reduce)return;
   impact.glass();
 }
 function miss(q) {
-  if (q.o.hit||safe99>0) return;
+  if (life<=0||state==="over"||q.o.hit||safe99>0) return;
   q.o.hit = true;
   life--;
   if(life>0){if(!mix.old)osc("sine",208,78,.15,.55);else thud(1.2)}
@@ -682,7 +682,7 @@ function finish() {
     q0=[];wreck=[];fx=[];cracks=[];marks=[];later=[];trail=[];life=3;
     safe99=grace=2;impact.clear();inp.on=false;inp.id=null;flash=0;nextS=.55;combo=0;stroke=null;st=0;state="play";
     mix.enter(mode);arcadeMusic.play(mode);playStats.begin(mode,gear.current.name);
-    say("復活！","2秒間 無敵",.7)
+    showLife(0);showLife(3);say("復活！","2秒間 無敵",.7)
   });
   wreck.forEach((q, i) => {
     q.x = rnd(30, W - 30);

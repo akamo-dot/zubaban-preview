@@ -60,3 +60,47 @@ function reviewUI(){
  pauseButton.className="pause96";document.body.append(pauseButton);
  el("end").prepend(el("medal"));
 }
+// Preserve native controls (share activation, retry and rename handlers) across both pages.
+function resultPanel(show){
+ const id=k=>document.getElementById(k);
+ id('victory')?.restore();
+ if(!show)return;
+ queueMicrotask(()=>{
+ if(!document.body.classList.contains('triumph')||id('victory'))return;
+ const dash=!!id('runOwner'),box=document.createElement('div'),back=[];
+ box.id='victory';
+ box.innerHTML='<section><h2></h2><strong></strong><p></p><footer></footer></section>';
+ const panel=box.firstChild,nav=panel.lastChild;
+ panel.children[0].textContent=dash?'疾走斬り　'+arcade.name:id('caption87').textContent;
+ panel.children[1].textContent=id(dash?'ttl':'score87').textContent;
+ panel.children[2].textContent=id(dash?'sub':'detail87').textContent;
+ function move(key,where=panel){
+ const b=key==='home'?document.querySelector('#menu nav a'):id(key);
+ if(!b)return;
+ const mark=document.createComment(key);b.before(mark);back.push(()=>mark.replaceWith(b));
+ where.append(b);
+ }
+ panel.removeChild(nav);
+ const owner=dash?'runOwner':'owner89';
+ if(!id(owner).hidden)move(owner);
+ if(window.earned102){const bonus=document.createElement("b");bonus.textContent=window.earned102;bonus.style.color="#ffda79";panel.append(bonus);window.earned102=""}
+ move(dash?'revive':'continue99'); move(dash?'go':'again');
+ if(!dash&&mode==='spot')move('retryTarget');
+ panel.append(nav);
+ for(const k of dash?['dashShare','dashRank96','home']:['send','er','em'])move(k,nav);
+ box.restore=()=>{back.forEach(fn=>fn());box.remove()};
+ document.body.append(box);
+ });
+}
+
+function showLife(n,el,guard=false){
+ if(!el){
+ el=document.getElementById("hearts102");
+ if(!el){el=document.createElement("div");el.id="hearts102";document.body.append(el)}
+ }
+ const key=n+":"+guard;
+ if(el.dataset.hp===key)return;
+ const old=Number(el.dataset.hp?.split(":")[0]);
+ el.dataset.hp=key;el.className="life102";el.setAttribute("aria-label","ライフ "+n);
+ el.innerHTML=[1,2,3].map(i=>'<img alt="" src="./city/heart.svg" class="'+(i>n?i<=old?"lose empty":"empty":i>old?"heal":"")+'">').join("")+(guard?'<img alt="防御" src="./city/guard.svg">':"")
+}

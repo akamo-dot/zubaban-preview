@@ -25,7 +25,7 @@ const arcadeMusic=(()=>{
    p.cancelScheduledValues(now);p.setValueAtTime(p.value,now);p.linearRampToValueAtTime(to,now+duration)
  }
  function sync(){
-   if(!ctx||!wanted||!visible||paused||pending===wanted||live?.key===wanted)return;
+   if(document.getElementById("firstCut")||!ctx||!wanted||!visible||paused||pending===wanted||live?.key===wanted)return;
    const key=pending=wanted,context=ctx;
    decode(key).then(buf=>{
      if(ctx!==context||pending!==key)return;
@@ -61,7 +61,7 @@ const arcadeMusic=(()=>{
    if(live&&key!==live.key){live.source.stop();live=null}
    danger(false);shape();
    if(!levels[key])return;
-   wanted=key;paused=false;
+   wanted=key;paused=false;if(key!=="home")fetchTrack("home");
    if(bus)fade(bus,visible?1:0,.12);
    if(ctx?.state==="suspended"&&visible)ctx.resume().catch(()=>{});
    if(ctx||key!=="home")fetchTrack(key);sync()
@@ -91,7 +91,7 @@ const arcadeMusic=(()=>{
    const menu=document.getElementById("menu");
    wanted="home";
    function unlock(){
-     if(menu.hidden||document.hidden)return;
+     if(document.getElementById("firstCut")||menu.hidden||document.hidden)return;
      audio();
      if(ctx){decode("slash");sync()}
    }
@@ -116,6 +116,6 @@ const arcadeMusic=(()=>{
    }
    for(const event of ["pointerdown","click"])document.addEventListener(event,effect,true)
  }
- return {attach,shape,duck,danger,play,home,pause,prepare(key){if(levels[key])fetchTrack(key)},get current(){return live?.key}}
+ return {result(){wanted="home";paused=false;danger(false);if(bus)fade(bus,visible?1:0,.16);sync()},attach,shape,duck,danger,play,home,pause,prepare(key){if(levels[key])fetchTrack(key)},get current(){return live?.key}}
 })();
 

@@ -1,4 +1,6 @@
 "use strict";
+armOpening();
+$("snd").textContent=mute?"音 なし":"音 あり";
 function size() {
   const box = cv.getBoundingClientRect();
   if (!box.width || !box.height) return;
@@ -33,7 +35,7 @@ window.visualViewport?.addEventListener("resize", syncView);
 addEventListener("pageshow", syncView);
 $("snd").onclick = () => {
   audio();
-  mute = !mute;
+  mute = !mute;try{previewLocal.setItem("mute102",String(mute))}catch{}
   $("snd").textContent = mute ? "音 なし" : "音 あり";
   if (master) master.gain.value = mute ? 0 : 0.9;
 };

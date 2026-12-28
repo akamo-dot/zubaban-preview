@@ -98,6 +98,7 @@
   }
 
   let tube, stand, plane, shape, solid;
+  let duelSkin;
   function art() {
     tube = cylinder({
       R,
@@ -106,7 +107,7 @@
       H,
       S,
       dpr,
-      images: photos.get("maki").images,
+      images: duelMode&&duelSkin?{...photos.get("maki").images,skin:duelSkin}:photos.get("maki").images,
       population: () => parts.length,
       withStand: true,
     });
@@ -494,7 +495,11 @@
     $("read").textContent = "0 太刀";
   }
   window.duelMat = {
-    setupDuel(width, height, scale, pixelRatio, x, y, w, h) {
+    setupDuel(width, height, scale, pixelRatio, x, y, w, h,base) {
+      const skin=photos.get("maki").images.skin;
+      duelSkin=document.createElement("canvas");duelSkin.width=512;duelSkin.height=Math.round(1536*h/base);
+      const dc=duelSkin.getContext("2d");
+      for(let bottom=duelSkin.height;bottom>0;bottom-=1536)dc.drawImage(skin,0,bottom-1536,512,1536);
       duelMode = true;
       W = width;
       H = height;

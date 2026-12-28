@@ -484,27 +484,7 @@ function render() {
   const q = state === "giant" ? 1 : mode==="normal"? actions.progress : clamp(Math.min(got / need,1-giantWait/(lv?F.giantInterval:F.giantDelay)),0,1);
   g.fillStyle = q > 0.8 ? "#e8262a" : "#ffd84d";
   g.fillRect(3, 3, (vw - 6) * q, 10);
-  for (let i = 0; i < 3; i++) {
-    const X = 26 + i * 30,
-      Y = 52;
-    g.save();
-    g.translate(X, Y);
-    g.fillStyle = "#16121f";
-    g.beginPath();
-    g.arc(0, 0, 14, 0, TAU);
-    g.fill();
-    g.fillStyle = i < life ? "#e8262a" : "#5b5360";
-    g.beginPath();
-    g.arc(0, 0, 10, 0, TAU);
-    g.fill();
-    if (i < life) {
-      g.fillStyle = "#fff";
-      g.beginPath();
-      g.arc(0, 0, 4, 0, TAU);
-      g.fill();
-    }
-    g.restore();
-  }
+  if(state==="play"||state==="giant")showLife(life);
   if (!calm && flash > 0) {
     g.fillStyle = "rgba(255,216,164," + flair.glow(flash * .75) + ")";
     g.fillRect(0, 0, vw, vh);

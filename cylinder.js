@@ -212,9 +212,9 @@ function cylinder({
       ctx.drawImage(
         images.skin,
         u * 512,
-        ((a - y0) / scale / L) * 1536,
+        ((a - y0) / scale / L) * (images.skin.height||1536),
         512 / N,
-        ((b - a) / scale / L) * 1536,
+        ((b - a) / scale / L) * (images.skin.height||1536),
         x,
         a,
         end - x + 1 / unit,
@@ -236,7 +236,7 @@ function cylinder({
         ctx.drawImage(
           images.skin,
           u * 512,
-          1535,
+          (images.skin.height||1536)-1,
           512 / N,
           1,
           x,

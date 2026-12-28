@@ -110,7 +110,8 @@ const impact = (() => {
     }
   }
 
-  function fracture(x, y, n, R0, intro=false) {
+  function fracture(x, y, n, R0, intro=false,view) {
+    const {W,H,S,dpr,rnd,TAU,hyp,mk}=view||impactView();
     const fragments=intro?[]:shards;
     const count = 11 + n * 3,
       rays = [],
@@ -291,3 +292,5 @@ const impact = (() => {
     },
   };
 })();
+
+function impactView(){return {W,H,S,dpr,rnd,TAU,hyp,mk}}
