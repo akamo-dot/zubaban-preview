@@ -1,0 +1,83 @@
+{
+  "tv": [
+    "tv-76.wav"
+  ],
+  "speaker": [
+    "speaker-76.wav"
+  ],
+  "car": [
+    "car-76.wav"
+  ],
+  "old_edge": [
+    "edge1.wav",
+    "edge2.wav",
+    "edge3.wav"
+  ],
+  "old_saya": [
+    "saya.wav"
+  ],
+  "old_shatter": [
+    "glass-76.wav"
+  ],
+  "boom": [
+    "zb_boom1.wav",
+    "zb_boom2.wav",
+    "zb_boom3.wav"
+  ],
+  "crack": [
+    "zb_crack1.wav",
+    "zb_crack2.wav",
+    "zb_crack3.wav"
+  ],
+  "draw": [
+    "zb_draw1.wav",
+    "zb_draw2.wav",
+    "zb_draw3.wav"
+  ],
+  "edge": [
+    "zb_edge1.wav",
+    "zb_edge2.wav",
+    "zb_edge3.wav",
+    "zb_edge4.wav",
+    "zb_edge5.wav"
+  ],
+  "heavy": [
+    "zb_heavy1.wav",
+    "zb_heavy2.wav",
+    "zb_heavy3.wav"
+  ],
+  "hit": [
+    "zb_hit1.wav",
+    "zb_hit2.wav",
+    "zb_hit3.wav",
+    "zb_hit4.wav"
+  ],
+  "kamae": [
+    "zb_kamae1.wav",
+    "zb_kamae2.wav",
+    "zb_kamae3.wav"
+  ],
+  "pop": [
+    "zb_pop1.wav",
+    "zb_pop2.wav",
+    "zb_pop3.wav",
+    "zb_pop4.wav",
+    "zb_pop5.wav"
+  ],
+  "saya": [
+    "zb_saya1.wav",
+    "zb_saya2.wav",
+    "zb_saya3.wav"
+  ],
+  "shatter": [
+    "zb_shatter1.wav",
+    "zb_shatter2.wav",
+    "zb_shatter3.wav",
+    "zb_shatter4.wav",
+    "zb_shatter5.wav"
+  ],
+  "zuba": [
+    "zb_zuba1.wav",
+    "zb_zuba2.wav"
+  ]
+}

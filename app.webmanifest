@@ -1,0 +1,32 @@
+{
+  "name": "ズバババーン",
+  "short_name": "ズバババーン",
+  "lang": "ja",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "orientation": "portrait",
+  "display": "standalone",
+  "theme_color": "#0c0b10",
+  "background_color": "#0c0b10",
+  "icons": [
+    {
+      "src": "./192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "kitchen",
+    "name": "包丁",
+    "description": "小気味よく刻む",
+    "access": "earned",
+    "effect": "kitchen",
+    "sound": "kitchen",
+    "weight": 1,
+    "level": 1
+  },
+  {
+    "id": "katana",
+    "name": "日本刀",
+    "description": "一振りで斬り抜く",
+    "access": "earned",
+    "effect": "katana",
+    "sound": "katana",
+    "weight": 1,
+    "level": 3
+  },
+  {
+    "id": "beam",
+    "name": "ビームサーベル",
+    "description": "紫の光で斬り口を焼く",
+    "access": "paid",
+    "effect": "beam",
+    "sound": "beam",
+    "weight": 1,
+    "level": 5
+  },
+  {
+    "id": "claw",
+    "name": "三本かぎ爪",
+    "description": "ひとなぞりで三筋に斬り裂く",
+    "access": "paid",
+    "effect": "claw",
+    "sound": "claw",
+    "weight": 1,
+    "level": 1
+  }
+]

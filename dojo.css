@@ -1,0 +1,331 @@
+#practice {
+  position: fixed;
+  inset: var(--t) var(--r) var(--b) var(--l);
+  color: #fff;
+  background: #0c0b10;
+  z-index: 3;
+}
+#mat {
+  position: absolute;
+}
+#read {
+  position: absolute;
+  top: 12px;
+  width: 100%;
+  pointer-events: none;
+  text-align: center;
+  font:
+    normal 29px "Yuji Boku",
+    serif;
+}
+#matSound,
+#leave {
+  position: absolute;
+  top: 12px;
+  color: #fff5dd;
+  background: #16131cce;
+  border: 1px solid #bfa47b66;
+  border-radius: 24px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+#leave {
+  left: 10px;
+}
+#matSound {
+  right: 10px;
+}
+#matActions {
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88%, 335px);
+  display: grid;
+  grid-template-columns: 1fr 76px;
+  gap: 9px;
+}
+#matActions button {
+  height: 52px;
+}
+#matShare {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  color: #ffe5b0;
+  background: #2a2324;
+  border: 1px solid #92714f;
+  border-radius: 6px;
+}
+
+#read {
+  font:
+    700 21px/44px "Hiragino Sans",
+    sans-serif;
+}
+#new {
+  background: linear-gradient(120deg, #ad160e, #de271b, #9c0d06);
+  border: 1px solid #ffd190;
+  box-shadow:
+    inset 0 0 0 3px #a41b12,
+    inset 0 0 0 4px #ffd79c99;
+  border-radius: 6px;
+  font:
+    23px "Yuji Boku",
+    serif;
+}
+#menu #maki {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  width: min(92vw, 398px);
+  margin-top: clamp(5px, 0.9svh, 10px);
+  height: clamp(43px, 6.4svh, 65px);
+  font:
+    normal clamp(20px, 2.9svh, 28px) "Yuji Boku",
+    serif;
+  letter-spacing: 0.05em;
+  color: #fff6da;
+  border: 1px solid #c2a169;
+  border-radius: 6px;
+  background: linear-gradient(115deg, #32291f, #4b3727, #281f1b);
+  box-shadow:
+    inset 0 0 0 3px #1d1714,
+    inset 0 0 0 4px #f4d8b924;
+}
+#maki small {
+  font:
+    600 12px "Hiragino Sans",
+    sans-serif;
+  color: #f0d9b2;
+}
+#menu img {
+  height: min(19svh, 42vw);
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  #menu img {
+    height: 14svh;
+  }
+  #menu h1 {
+    font-size: 6.5svh;
+  }
+  #menu #modes button {
+    height: 7.8svh;
+  }
+}
+@media (max-height: 610px) and (orientation: portrait) {
+  #menu img {
+    height: 11svh;
+  }
+  #menu #modes button {
+    min-height: 44px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #menu {
+    grid-template-rows: auto auto auto auto;
+  }
+  #modes {
+    grid-row: 1/4;
+  }
+  #menu #maki {
+    grid-column: 2;
+    grid-row: 4;
+    width: 96%;
+  }
+  #menu nav {
+    grid-column: 1;
+    grid-row: 3/5;
+  }
+}
+
+#practice [hidden] {
+  display: none !important;
+}
+#picker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 43%, #392d29, #120f15 73%);
+  gap: min(4vh, 34px);
+  padding: 48px 12px 12px;
+}
+#picker span,
+#choiceStatus {
+  font:
+    normal clamp(26px, 4.5vh, 44px) "Yuji Boku",
+    serif;
+  color: #fff0cb;
+  letter-spacing: 0.09em;
+}
+#picker div > span {
+  font: 600 13px sans-serif;
+  color: #dbb175;
+  letter-spacing: 0.32em;
+}
+#choiceStatus {
+  margin: 5px 0;
+}
+#titleBack {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  color: #edd4b1;
+  background: none;
+}
+#cards {
+  display: flex;
+  gap: 12px;
+  width: min(100%, 490px);
+  justify-content: center;
+}
+#cards button {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #bc9257;
+  box-shadow:
+    inset 0 0 0 4px #211815,
+    inset 0 0 0 5px #dfc58944;
+  background: radial-gradient(ellipse at 50% 40%, #64503c, #281e1a 74%);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  grid-template-rows: 1fr auto;
+  height: min(46vh, 355px);
+  padding: 18px 8px;
+}
+#cards button[data-id="desk"] {
+  background: radial-gradient(ellipse at 50% 40%, #404a63, #161623 74%);
+}
+#cards img {
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 5px #0008);
+}
+#cards span {
+  margin-top: 14px;
+  font-size: clamp(22px, 6.7vw, 31px);
+}
+#cards button:active {
+  transform: scale(0.98);
+}
+#matActions {
+  bottom: 9px;
+  width: min(94%, 390px);
+  grid-template-columns: 1fr 94px;
+  gap: 6px;
+}
+#matActions button {
+  height: 44px;
+  color: #ffedcc;
+}
+#blade,
+#ken {
+  background: #211d25;
+  border: 1px solid #897457;
+  border-radius: 6px;
+}
+#blade[data-effect="beam"] {
+  border-color: #b994fa;
+  color: #ebd9ff;
+  background: #312248;
+}
+#ken[aria-pressed="true"] {
+  background: #704517;
+  border-color: #ffc365;
+}
+#read {
+  font-size: clamp(13px, 4.1vw, 18px);
+  text-shadow: 0 2px 4px #000;
+}
+@media (max-height: 510px) {
+  #picker {
+    gap: 0;
+    padding-top: 8px;
+  }
+  #cards button {
+    height: 60vh;
+    padding: 8px;
+  }
+  #cards span {
+    margin: 0;
+    font-size: 21px;
+  }
+  #matActions {
+    grid-template-columns: 1.5fr 1fr 1.4fr 0.7fr;
+    width: 94%;
+    max-width: 640px;
+  }
+  #matActions button {
+    font-size: 13px;
+  }
+  #new {
+    font-size: 17px !important;
+  }
+}
+
+#read {
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 194px);
+  line-height: 1.25;
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+  text-wrap: balance;
+}
+
+#arena.suite #mat{touch-action:none;inset:0;margin:auto}
+#arena.suite{background:#100e0c center/cover}
+#arena.suite #read{font-weight:800;color:white;text-shadow:0 1px 5px black}
+#suiteEnd{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:#fff;z-index:3}
+
+#suiteEnd p{display:block;color:#ffd579;font:bold 19px sans-serif;letter-spacing:1px}
+#suiteEnd{top:50%;transform:translate(-50%,-50%);background:#17130ff5;border:1px solid #a98c63;border-radius:18px;width:min(86%,330px);padding:22px;box-sizing:border-box;box-shadow:0 0 0 100vmax #0c080561}
+#suiteEnd h2{font-size:26px;margin:8px 0}
+#suiteEnd button{width:100%;border-radius:9px;margin-top:7px;background:#393330;color:white;height:46px}
+#suiteEnd #suiteRetry{background:#b92c25}
+#arena:has(#suiteEnd:not([hidden])) #matActions{visibility:hidden}
+#cards [data-id^="suite_"] img{object-fit:cover;border-radius:6px}
+@media(max-height:460px){#suiteEnd{padding:7px}#suiteEnd button{height:34px}#suiteEnd p{margin:0}}
+
+#arena.suite{position:absolute;inset:0}
+#practice:has(.suite) ~ #progress,body:has(#arena.suite) #progress{display:none!important}
+#arena.suite #mat{z-index:0}
+#arena.suite #read{z-index:1}
+
+
+body #practice #picker{box-sizing:border-box;overflow:hidden;padding:56px 0 12px;gap:8px}
+body #practice #picker #stageRack{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;width:100%;scrollbar-width:thin}
+body #practice #picker #cards.reel{height:auto;touch-action:pan-y}
+body #practice #picker #cards.reel .tile{height:clamp(150px,23vh,213px);padding:6px}
+body #practice #picker #cards.reel .tile[data-id^="suite_"] img{object-fit:cover;object-position:50% 52%;width:100%}
+body #practice #picker #stageBlade{flex:none;height:46px}
+@media(min-width:760px){
+body #practice #picker #stageRack{max-width:940px}
+body #practice #picker #cards.reel{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:500px){
+body #practice #picker{padding-top:8px}
+#picker #choiceStatus{font-size:18px}
+}
+/* Stage cards share styles with the horizontal weapon reel, but scroll vertically. */
+body #practice #picker #stageRack #cards.reel .tile{touch-action:pan-y;scroll-snap-align:none}
+body #practice #picker #stageRack #cards.reel .tile img{pointer-events:none}
+
+#suiteFinish,#arena.suite #read[data-result]::after{display:none}
+#arena.suite #suiteFinish{
+ position:absolute;z-index:5;top:12px;left:50%;min-height:44px;transform:translateX(-50%);
+ border:1px solid #92764f;background:#181310da;color:#fff6df;
+ display:block;border-radius:20px;font-size:14px;padding:6px 17px
+}
+#arena.suite:has(#suiteEnd:not([hidden])) #suiteFinish{display:none}

@@ -1,0 +1,807 @@
+{
+  "unit": "画面の幅を390としたときの大きさ",
+  "objects": [
+    {
+      "id": "tai",
+      "name": "鯛",
+      "group": "食べ物",
+      "w": 190,
+      "h": 104,
+      "sound": "wet",
+      "giant": true,
+      "juice": [
+        "#ffd9cf",
+        "#e8505a"
+      ],
+      "out": "art/tai_out.webp",
+      "in": "art/tai_in.webp",
+      "bigOut": "art/tai_big_out.webp",
+      "bigIn": "art/tai_big_in.webp",
+      "sourceSize": [
+        1698,
+        926
+      ]
+    },
+    {
+      "id": "daikon",
+      "name": "大根",
+      "group": "食べ物",
+      "w": 70,
+      "h": 200,
+      "sound": "crisp",
+      "giant": false,
+      "juice": [
+        "#ffffff",
+        "#dff0d2"
+      ],
+      "out": "art/daikon_out.webp",
+      "in": "art/daikon_in.webp",
+      "sourceSize": [
+        280,
+        595
+      ]
+    },
+    {
+      "id": "bread",
+      "name": "食パン1斤",
+      "group": "食べ物",
+      "w": 150,
+      "h": 110,
+      "sound": "soft",
+      "giant": false,
+      "juice": [
+        "#fff1d0",
+        "#d9984a"
+      ],
+      "out": "art/bread_out.webp",
+      "in": "art/bread_in.webp",
+      "sourceSize": [
+        587,
+        502
+      ]
+    },
+    {
+      "id": "cake",
+      "name": "いちごのホールケーキ",
+      "group": "食べ物",
+      "w": 170,
+      "h": 130,
+      "sound": "soft",
+      "giant": true,
+      "juice": [
+        "#fff6f0",
+        "#ff5a6a"
+      ],
+      "out": "art/cake_out.webp",
+      "in": "art/cake_in.webp",
+      "bigOut": "art/cake_big_out.webp",
+      "bigIn": "art/cake_big_in.webp",
+      "sourceSize": [
+        1670,
+        880
+      ]
+    },
+    {
+      "id": "futomaki",
+      "name": "特大の太巻き",
+      "group": "食べ物",
+      "w": 150,
+      "h": 120,
+      "sound": "soft",
+      "giant": true,
+      "juice": [
+        "#ffffff",
+        "#f2b62f"
+      ],
+      "out": "art/futomaki_out.webp",
+      "in": "art/futomaki_in.webp",
+      "bigOut": "art/futomaki_big_out.webp",
+      "bigIn": "art/futomaki_big_in.webp",
+      "sourceSize": [
+        1758,
+        848
+      ]
+    },
+    {
+      "id": "pumpkin",
+      "name": "かぼちゃ",
+      "group": "食べ物",
+      "w": 150,
+      "h": 124,
+      "sound": "hard",
+      "giant": true,
+      "juice": [
+        "#ffb52e",
+        "#2f6b3a"
+      ],
+      "out": "art/pumpkin_out.webp",
+      "in": "art/pumpkin_in.webp",
+      "bigOut": "art/pumpkin_big_out.webp",
+      "bigIn": "art/pumpkin_big_in.webp",
+      "sourceSize": [
+        1291,
+        1205
+      ]
+    },
+    {
+      "id": "pine",
+      "name": "パイナップル",
+      "group": "食べ物",
+      "w": 108,
+      "h": 190,
+      "sound": "wet",
+      "giant": false,
+      "juice": [
+        "#ffd83d",
+        "#c98a1f"
+      ],
+      "out": "art/pine_out.webp",
+      "in": "art/pine_in.webp",
+      "sourceSize": [
+        434,
+        596
+      ]
+    },
+    {
+      "id": "egg",
+      "name": "巨大なゆで卵",
+      "group": "食べ物",
+      "w": 104,
+      "h": 134,
+      "sound": "soft",
+      "giant": false,
+      "juice": [
+        "#ffffff",
+        "#ffb21a"
+      ],
+      "out": "art/egg_out.webp",
+      "in": "art/egg_in.webp",
+      "sourceSize": [
+        438,
+        566
+      ]
+    },
+    {
+      "id": "burger",
+      "name": "ハンバーガー",
+      "group": "食べ物",
+      "w": 160,
+      "h": 140,
+      "sound": "soft",
+      "giant": true,
+      "juice": [
+        "#c97a35",
+        "#6fbf4a"
+      ],
+      "out": "art/burger_out.webp",
+      "in": "art/burger_in.webp",
+      "bigOut": "art/burger_big_out.webp",
+      "bigIn": "art/burger_big_in.webp",
+      "sourceSize": [
+        1296,
+        1190
+      ]
+    },
+    {
+      "id": "baum",
+      "name": "バウムクーヘン",
+      "group": "食べ物",
+      "w": 150,
+      "h": 150,
+      "sound": "soft",
+      "giant": false,
+      "juice": [
+        "#f6d28a",
+        "#b9782f"
+      ],
+      "out": "art/baum_out.webp",
+      "in": "art/baum_in.webp",
+      "sourceSize": [
+        497,
+        592
+      ]
+    },
+    {
+      "id": "onion",
+      "name": "玉ねぎ",
+      "group": "食べ物",
+      "w": 124,
+      "h": 130,
+      "sound": "crisp",
+      "giant": false,
+      "juice": [
+        "#fdf6ff",
+        "#c98a3a"
+      ],
+      "out": "art/onion_out.webp",
+      "in": "art/onion_in.webp",
+      "sourceSize": [
+        512,
+        608
+      ]
+    },
+    {
+      "id": "dragon",
+      "name": "ドラゴンフルーツ",
+      "group": "食べ物",
+      "w": 118,
+      "h": 146,
+      "sound": "wet",
+      "giant": false,
+      "juice": [
+        "#ff3f9a",
+        "#ffffff"
+      ],
+      "out": "art/dragon_out.webp",
+      "in": "art/dragon_in.webp",
+      "sourceSize": [
+        523,
+        611
+      ]
+    },
+    {
+      "id": "daruma",
+      "name": "だるま",
+      "group": "縁起物と和の物",
+      "w": 140,
+      "h": 150,
+      "sound": "hollow",
+      "giant": true,
+      "juice": [
+        "#e0202a",
+        "#f4e3c0"
+      ],
+      "out": "art/daruma_out.webp",
+      "in": "art/daruma_in.webp",
+      "bigOut": "art/daruma_big_out.webp",
+      "bigIn": "art/daruma_big_in.webp",
+      "sourceSize": [
+        1298,
+        1212
+      ]
+    },
+    {
+      "id": "neko",
+      "name": "招き猫",
+      "group": "縁起物と和の物",
+      "w": 130,
+      "h": 166,
+      "sound": "ceramic",
+      "giant": true,
+      "juice": [
+        "#ffffff",
+        "#ffcf3a"
+      ],
+      "out": "art/neko_out.webp",
+      "in": "art/neko_in.webp",
+      "bigOut": "art/neko_big_out.webp",
+      "bigIn": "art/neko_big_in.webp",
+      "sourceSize": [
+        954,
+        1276
+      ]
+    },
+    {
+      "id": "daifuku",
+      "name": "特大のいちご大福",
+      "group": "縁起物と和の物",
+      "w": 150,
+      "h": 126,
+      "sound": "soft",
+      "giant": false,
+      "juice": [
+        "#ffffff",
+        "#ff4b5c"
+      ],
+      "out": "art/daifuku_out.webp",
+      "in": "art/daifuku_in.webp",
+      "sourceSize": [
+        615,
+        521
+      ]
+    },
+    {
+      "id": "maki",
+      "name": "巻藁",
+      "group": "縁起物と和の物",
+      "w": 76,
+      "h": 220,
+      "sound": "straw",
+      "giant": false,
+      "juice": [
+        "#f2e2ae",
+        "#c9a55c"
+      ],
+      "out": "art/maki_out.webp",
+      "in": "art/maki_in.webp",
+      "shape": "cylinder",
+      "axis": "y",
+      "face": "art/maki_face.webp",
+      "skin": "art/maki_skin.webp",
+      "long": "art/maki_long.webp",
+      "bits": "art/maki_bits.webp",
+      "faceBurnt": "art/maki_face_burnt.webp",
+      "longBurnt": "art/maki_long_burnt.webp"
+    },
+    {
+      "id": "bamboo",
+      "name": "青竹",
+      "group": "縁起物と和の物",
+      "w": 64,
+      "h": 230,
+      "sound": "wood",
+      "giant": false,
+      "juice": [
+        "#d6eab4",
+        "#4f9a45"
+      ],
+      "out": "art/bamboo_out.webp",
+      "in": "art/bamboo_in.webp",
+      "shape": "cylinder",
+      "axis": "y",
+      "face": "art/bamboo_face.webp",
+      "skin": "art/bamboo_skin.webp"
+    },
+    {
+      "id": "koma",
+      "name": "木のコマ",
+      "group": "道具と玩具",
+      "w": 140,
+      "h": 140,
+      "sound": "wood",
+      "giant": false,
+      "juice": [
+        "#f0cf98",
+        "#d8322f"
+      ],
+      "out": "art/koma_out.webp",
+      "in": "art/koma_in.webp",
+      "sourceSize": [
+        560,
+        560
+      ]
+    },
+    {
+      "id": "snowman",
+      "name": "雪だるま",
+      "group": "名所と大きな物",
+      "w": 130,
+      "h": 190,
+      "sound": "snow",
+      "giant": false,
+      "juice": [
+        "#ffffff",
+        "#bfe4ff"
+      ],
+      "out": "art/snowman_out.webp",
+      "in": "art/snowman_in.webp",
+      "sourceSize": [
+        594,
+        594
+      ]
+    },
+    {
+      "id": "earth",
+      "name": "地球",
+      "group": "乗り物と道具",
+      "w": 160,
+      "h": 160,
+      "sound": "stone",
+      "giant": true,
+      "juice": [
+        "#ff7a1f",
+        "#2f7fd0"
+      ],
+      "out": "art/earth_out.webp",
+      "in": "art/earth_in.webp",
+      "bigOut": "art/earth_big_out.webp",
+      "bigIn": "art/earth_big_in.webp",
+      "sourceSize": [
+        1174,
+        1186
+      ]
+    },
+    {
+      "id": "clock",
+      "name": "目覚まし時計",
+      "group": "乗り物と道具",
+      "w": 134,
+      "h": 160,
+      "sound": "metal",
+      "giant": false,
+      "juice": [
+        "#ffd23a",
+        "#b9c4d1"
+      ],
+      "out": "art/clock_out.webp",
+      "in": "art/clock_in.webp",
+      "sourceSize": [
+        420,
+        604
+      ]
+    },
+    {
+      "id": "fridge",
+      "name": "冷蔵庫",
+      "group": "乗り物と道具",
+      "w": 120,
+      "h": 220,
+      "sound": "metal",
+      "giant": true,
+      "juice": [
+        "#e9f2f7",
+        "#ff9a3c"
+      ],
+      "out": "art/fridge_out.webp",
+      "in": "art/fridge_in.webp",
+      "bigOut": "art/fridge_big_out.webp",
+      "bigIn": "art/fridge_big_in.webp",
+      "sourceSize": [
+        866,
+        1226
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "一眼カメラ",
+      "group": "乗り物と道具",
+      "w": 170,
+      "h": 130,
+      "sound": "metal",
+      "giant": false,
+      "juice": [
+        "#2b2b30",
+        "#8fd0ff"
+      ],
+      "out": "art/camera_out.webp",
+      "in": "art/camera_in.webp",
+      "sourceSize": [
+        601,
+        383
+      ]
+    },
+    {
+      "id": "golf",
+      "name": "巨大なゴルフボール",
+      "group": "乗り物と道具",
+      "w": 130,
+      "h": 130,
+      "sound": "rubber",
+      "giant": false,
+      "juice": [
+        "#ffffff",
+        "#ffcf3a"
+      ],
+      "out": "art/golf_out.webp",
+      "in": "art/golf_in.webp",
+      "sourceSize": [
+        566,
+        581
+      ]
+    },
+    {
+      "id": "log",
+      "name": "丸太",
+      "group": "乗り物と道具",
+      "w": 180,
+      "h": 130,
+      "sound": "wood",
+      "giant": false,
+      "juice": [
+        "#f0cf98",
+        "#7a4f2a"
+      ],
+      "out": "art/log_out.webp",
+      "in": "art/log_in.webp",
+      "shape": "cylinder",
+      "axis": "x",
+      "face": "art/log_face.webp",
+      "skin": "art/log_skin.webp"
+    },
+    {
+      "id": "train",
+      "name": "電車の車両",
+      "group": "乗り物と道具",
+      "w": 230,
+      "h": 96,
+      "sound": "metal",
+      "giant": true,
+      "juice": [
+        "#dfe7ee",
+        "#3f97c9"
+      ],
+      "out": "art/train_out.webp",
+      "in": "art/train_in.webp",
+      "bigOut": "art/train_big_out.webp",
+      "bigIn": "art/train_big_in.webp",
+      "sourceSize": [
+        2146,
+        621
+      ]
+    },
+    {
+      "id": "guitar",
+      "name": "アコースティックギター",
+      "group": "乗り物と道具",
+      "w": 100,
+      "h": 240,
+      "sound": "wood",
+      "giant": false,
+      "juice": [
+        "#e0a75a",
+        "#5a3318"
+      ],
+      "out": "art/guitar_out.webp",
+      "in": "art/guitar_in.webp",
+      "sourceSize": [
+        296,
+        613
+      ]
+    },
+    {
+      "id": "apple",
+      "name": "リンゴ",
+      "w": 84,
+      "h": 87,
+      "sound": "wet",
+      "group": "基本",
+      "juice": [
+        "#fff6cf",
+        "#ff5a45"
+      ],
+      "giant": true,
+      "out": "art/apple_out.webp",
+      "in": "art/apple_in.webp",
+      "bigOut": "art/apple_big_out.webp",
+      "bigIn": "art/apple_big_in.webp",
+      "sourceSize": [
+        1187,
+        1196
+      ]
+    },
+    {
+      "id": "melon",
+      "name": "スイカ",
+      "w": 122,
+      "h": 122,
+      "sound": "wet",
+      "group": "基本",
+      "juice": [
+        "#ff4b55",
+        "#ff8a8c"
+      ],
+      "giant": true,
+      "out": "art/melon_out.webp",
+      "in": "art/melon_in.webp",
+      "bigOut": "art/melon_big_out.webp",
+      "bigIn": "art/melon_big_in.webp",
+      "sourceSize": [
+        1236,
+        1229
+      ]
+    },
+    {
+      "id": "tv",
+      "name": "テレビ",
+      "w": 116,
+      "h": 98,
+      "sound": "metal",
+      "group": "基本",
+      "juice": [
+        "#ffd84d",
+        "#4fc7d9"
+      ],
+      "giant": true,
+      "out": "art/tv_out.webp",
+      "in": "art/tv_in.webp",
+      "bigOut": "art/tv_big_out.webp",
+      "bigIn": "art/tv_big_in.webp",
+      "sourceSize": [
+        1294,
+        1196
+      ]
+    },
+    {
+      "id": "rock",
+      "name": "隕石",
+      "w": 134,
+      "h": 118,
+      "sound": "stone",
+      "group": "基本",
+      "juice": [
+        "#ff7a1f",
+        "#ffd84d"
+      ],
+      "giant": true,
+      "out": "art/rock_out.webp",
+      "in": "art/rock_in.webp",
+      "bigOut": "art/rock_big_out.webp",
+      "bigIn": "art/rock_big_in.webp",
+      "sourceSize": [
+        1213,
+        1199
+      ]
+    },
+    {
+      "id": "alien",
+      "name": "宇宙人",
+      "w": 96,
+      "h": 102,
+      "sound": "wet",
+      "group": "基本",
+      "juice": [
+        "#7dff9a",
+        "#8f72dc"
+      ],
+      "giant": true,
+      "out": "art/alien_out.webp",
+      "in": "art/alien_in.webp",
+      "bigOut": "art/alien_big_out.webp",
+      "bigIn": "art/alien_big_in.webp",
+      "sourceSize": [
+        1190,
+        1197
+      ]
+    },
+    {
+      "id": "tank",
+      "name": "ガスタンク",
+      "w": 74,
+      "h": 84,
+      "sound": "metal",
+      "group": "基本",
+      "juice": [
+        "#ffd84d",
+        "#ff7a1f"
+      ],
+      "giant": false,
+      "out": "art/tank_out.webp",
+      "in": "art/tank_in.webp",
+      "sourceSize": [
+        994,
+        1200
+      ]
+    },
+    {
+      "id": "cabbage",
+      "name": "キャベツ",
+      "w": 155,
+      "h": 146,
+      "sound": "crisp",
+      "group": "基本",
+      "juice": [
+        "#d8efae",
+        "#8cc95c"
+      ],
+      "giant": false,
+      "out": "art/cabbage_out.webp",
+      "in": "art/cabbage_in.webp",
+      "sourceSize": [
+        555,
+        571
+      ]
+    },
+    {
+      "id": "training",
+      "name": "店舗用マネキン",
+      "w": 140,
+      "h": 245,
+      "sound": "hard",
+      "group": "急所斬り",
+      "juice": [
+        "#efefee",
+        "#8c9dae"
+      ],
+      "giant": false,
+      "out": "art/mannequin.webp",
+      "in": "art/mannequin.webp"
+    },
+    {
+      "id": "bomb",
+      "name": "ドクロ爆弾",
+      "w": 78,
+      "h": 86,
+      "sound": "metal",
+      "group": "基本",
+      "juice": [
+        "#ff3b3b",
+        "#3a3344"
+      ],
+      "giant": false,
+      "out": "art/bomb_out.webp",
+      "in": "art/bomb_out.webp",
+      "sourceSize": [
+        476,
+        609
+      ]
+    },
+    {
+      "id": "bldg",
+      "name": "ビル1",
+      "w": 92,
+      "h": 176,
+      "sound": "stone",
+      "group": "基本",
+      "juice": [
+        "#d9cbb8",
+        "#9fdcf0"
+      ],
+      "giant": true,
+      "out": "art/bldg_out.webp",
+      "in": "art/bldg_in.webp",
+      "bigOut": "art/bldg_big_out.webp",
+      "bigIn": "art/bldg_big_in.webp",
+      "sourceSize": [
+        264,
+        606
+      ]
+    },
+    {
+      "id": "bldg2",
+      "name": "ビル2",
+      "w": 92,
+      "h": 176,
+      "sound": "stone",
+      "group": "基本",
+      "juice": [
+        "#d9cbb8",
+        "#9fdcf0"
+      ],
+      "giant": false,
+      "out": "art/bldg2_out.webp",
+      "in": "art/bldg2_in.webp",
+      "sourceSize": [
+        264,
+        606
+      ]
+    },
+    {
+      "id": "bldg3",
+      "name": "ビル3",
+      "w": 92,
+      "h": 176,
+      "sound": "stone",
+      "group": "基本",
+      "juice": [
+        "#d9cbb8",
+        "#9fdcf0"
+      ],
+      "giant": false,
+      "out": "art/bldg3_out.webp",
+      "in": "art/bldg3_in.webp",
+      "sourceSize": [
+        264,
+        606
+      ]
+    },
+    {
+      "id": "bldg4",
+      "name": "ビル4",
+      "w": 92,
+      "h": 176,
+      "sound": "stone",
+      "group": "基本",
+      "juice": [
+        "#d9cbb8",
+        "#9fdcf0"
+      ],
+      "giant": false,
+      "out": "art/bldg4_out.webp",
+      "in": "art/bldg4_in.webp",
+      "sourceSize": [
+        264,
+        606
+      ]
+    }
+  ],
+  "future": [
+    "ガチャの機械",
+    "パンパンのスーツケース",
+    "ピアノ",
+    "ペンキ缶",
+    "プチプチの巻物",
+    "0点のテスト",
+    "積んだ皿",
+    "タンス"
+  ]
+}

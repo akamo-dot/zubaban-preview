@@ -1,0 +1,265 @@
+#menu h1 {
+  transform: none;
+  margin: 0 0 min(3.2svh, 26px);
+  text-align: center;
+  line-height: 1;
+  letter-spacing: 0;
+}
+#menu #replay {
+  display: block;
+  margin: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  width: min(97vw, 62svh, 520px);
+  height: auto;
+  cursor: pointer;
+}
+#logo {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7/3;
+  filter: drop-shadow(0 5px 3px #050207);
+}
+#menu h1 small {
+  display: block;
+  color: #fff1ce;
+  font:
+    700 clamp(12px, 1.95svh, 18px) / 1.4 "Yuji Boku",
+    serif;
+  letter-spacing: 0.16em;
+  margin-top: 4px;
+}
+#resultBrand {
+  position: fixed;
+  max-width: calc(100vw - 16px);
+  top: calc(var(--t) + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  text-shadow:
+    0 1px 5px #000,
+    1px 2px 3px #000;
+  line-height: 1.3;
+}
+#resultBrand small {
+  font-size: clamp(10px, 1.45svh, 14px);
+  color: #ffe8c1;
+}
+#outcome {
+  display: block;
+  font:
+    700 clamp(13px, min(4.2vw, 2.2svh), 20px) / 1.4 "Yuji Boku",
+    serif;
+}
+#end #again,
+#senActions #senAgain {
+  font-size: clamp(13px, 4vw, 16px);
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+#senActions #senAgain {
+  width: 155px;
+}
+@media (max-width: 360px) {
+  #end button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 690px) {
+  #menu h1 {
+    margin-bottom: 10px;
+  }
+  #menu #replay {
+    width: min(85vw, 49svh);
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #menu #replay {
+    width: 34vw;
+  }
+  #menu h1 {
+    margin: 42px 0 0;
+  }
+}
+#read[data-result]::after {
+  content: attr(data-result);
+  display: block;
+  color: #fff4cf;
+  white-space: nowrap;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 48px;
+  font:
+    18px/1.3 "Yuji Boku",
+    serif;
+  text-shadow:
+    0 1px 5px black,
+    0 2px 2px black;
+}
+
+@media (orientation: portrait) {
+  body:has(#menu:not([hidden])) :is(#bg, #snd) {
+    top: calc(var(--t) + 8px);
+  }
+  #menu {
+    padding-top: max(60px, 5svh);
+  }
+  #menu h1 {
+    flex: none;
+  }
+  #menu #hint {
+    margin-top: 2px;
+  }
+  #resultBrand {
+    top: calc(var(--t) + 4px);
+  }
+  #end:not([hidden]) ~ #tune {
+    display: none;
+  }
+  body:has(#end:not([hidden])) #snd {
+    top: calc(var(--t) + 2px);
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+
+/* Keep the hit areas rectangular and lean only the lettering. */
+:root {
+  --action-face: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+#menu .modeTitle {
+  display: block;
+  font-family: var(--action-face);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: .025em;
+  width: fit-content;
+  margin-inline: auto;
+  transform: skewX(-10deg);
+  -webkit-text-stroke: .035em currentColor;
+  text-shadow: 0 .09em 0 #070512, .05em .12em .12em #08061699;
+}
+#menu #m0 .modeTitle {
+  font-size: 0;
+  width: 78%;
+  transform: rotate(-3deg);
+}
+#m0 .modeTitle svg {
+  display: block;
+  height: clamp(28px, 4.4svh, 48px);
+  width: 100%;
+  margin: auto;
+  fill: white;
+  stroke: white;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 2px 0 #740903);
+}
+#menu #modes #m0 small {
+  margin-top: 1px;
+  letter-spacing: .1em;
+}
+#menu #modes button small {
+  font-weight: 700;
+}
+#menu #mr, #menu #equipped, #end #again, #matActions #new,
+#weapons .tile strong, #cards strong, #senActions button {
+  font-family: var(--action-face);
+  font-weight: 900;
+  -webkit-text-stroke: .02em currentColor;
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  #m0 .modeTitle svg { height: 3.9svh; }
+  #menu #modes button small { margin-top: 2px; }
+}
+
+#menu #feelSettings {
+  position:absolute;
+  top:8px;
+  left:50%;
+  margin:0 0 0 -36px;
+  width:72px;
+  height:44px;
+  color:#fff4dc;
+  background:#121016df;
+  border:1px solid #ffe4ad42;
+  border-radius:24px;
+  font:700 14px sans-serif;
+  z-index:2;
+}
+#feelDialog {
+  width:min(90vw,340px);
+  padding:22px;
+  border:1px solid #ae956e;
+  border-radius:16px;
+  background:linear-gradient(150deg,#302731,#15151d);
+  color:#fff4dc;
+}
+#feelDialog::backdrop {background:#04030ac9}
+#feelHeading {font:900 21px var(--action-face); margin:0 0 15px}
+#feelDialog button {width:100%;border-radius:8px}
+#feelDialog [role=switch]:not([hidden]) {
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;padding:0 12px;margin-top:8px;background:#08091190;
+}
+#feelDialog span {padding:7px 18px;background:#514d56;border-radius:20px}
+#feelDialog [aria-checked=true] span {color:#131426;background:#95eaff}
+#feelClose {margin-top:18px;background:#b91f16;border:1px solid #ffcf96}
+@media (orientation:landscape) and (max-height:570px) {
+  #menu #feelSettings {left:23%;top:3px}
+}
+
+#playHome, #titleBack, #practiceHome {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  position:absolute;
+  top:12px;
+  left:10px;
+  z-index:2;
+  height:44px;
+  padding:0 10px;
+  border:1px solid #bfa47b66;
+  background:#16131ce8;
+  border-radius:24px;
+  font:700 13px/1 var(--action-face);
+  color:#fff5dd;
+}
+.toHome svg {width:16px;height:16px;stroke-linejoin:round}
+#playHome {
+  position:fixed;
+  top:auto;
+  bottom:calc(var(--b) + 12px);
+  left:calc(var(--l) + 10px);
+}
+#matActions #leave {
+  position:static;
+  padding:0;
+  background:#211d25;
+  border:1px solid #897457;
+  border-radius:6px;
+  font-size:14px;
+}
+@media (min-height:511px) {
+  #arena #matActions {grid-template-columns:1.4fr 1fr .85fr}
+  #matActions #blade {grid-column:span 2}
+  #matActions #new {font-size:clamp(15px,4.5vw,20px)}
+}
+@media (max-height:510px) {
+  #arena #matActions {grid-template-columns:1.45fr 1fr 1.4fr 1fr .7fr}
+}
+@media (max-width:410px) {
+  #senActions {left:calc(50% + 42px);gap:6px}
+  #senActions #senAgain {width:clamp(124px,35vw,136px);font-size:13px}
+  #senActions #senFinish {min-width:66px}
+}
+#stageRack {max-width:510px}

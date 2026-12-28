@@ -1,0 +1,1411 @@
+[
+  {
+    "id": "maki",
+    "name": "巻藁",
+    "type": "cylinder",
+    "image": "art/maki_skin.webp",
+    "material": "straw",
+    "density": 0.001,
+    "access": "free",
+    "reaction": "fibers",
+    "parts": [
+      {
+        "object": "maki"
+      }
+    ],
+    "card": "art/card_maki.webp",
+    "level": 3
+  },
+  {
+    "id": "desk",
+    "type": "assembly",
+    "name": "仕事机",
+    "image": "art/desk_monitor_out.webp",
+    "background": "art/office.webp",
+    "access": "paid",
+    "parts": [
+      {
+        "n": "leg",
+        "x": -171.388,
+        "y": 12.919,
+        "w": 14.354,
+        "h": 144.402,
+        "layer": 1,
+        "mat": "metal",
+        "dens": 0.0016,
+        "floor": true,
+        "out": "art/desk_leg_out.webp",
+        "in": "art/desk_leg_in.webp"
+      },
+      {
+        "n": "drawer",
+        "x": 70.622,
+        "y": 12.919,
+        "w": 104.211,
+        "h": 144.402,
+        "layer": 1,
+        "mat": "metal",
+        "dens": 0.0014,
+        "floor": true,
+        "out": "art/desk_drawer_out.webp",
+        "in": "art/desk_drawer_in.webp"
+      },
+      {
+        "n": "board",
+        "x": -180,
+        "y": 0,
+        "w": 360,
+        "h": 12.919,
+        "layer": 3,
+        "mat": "metal",
+        "dens": 0.0016,
+        "out": "art/desk_board_out.webp",
+        "in": "art/desk_board_in.webp"
+      },
+      {
+        "n": "book0",
+        "x": -168.517,
+        "y": -63.158,
+        "w": 75.789,
+        "h": 13.78,
+        "layer": 1,
+        "mat": "paper",
+        "dens": 0.001,
+        "out": "art/desk_book0_out.webp",
+        "in": "art/desk_book0_in.webp"
+      },
+      {
+        "n": "book1",
+        "x": -170.813,
+        "y": -49.378,
+        "w": 78.086,
+        "h": 13.78,
+        "layer": 1,
+        "mat": "paper",
+        "dens": 0.001,
+        "out": "art/desk_book1_out.webp",
+        "in": "art/desk_book1_in.webp"
+      },
+      {
+        "n": "book2",
+        "x": -172.823,
+        "y": -35.598,
+        "w": 81.818,
+        "h": 35.598,
+        "layer": 1,
+        "mat": "paper",
+        "dens": 0.001,
+        "out": "art/desk_book2_out.webp",
+        "in": "art/desk_book2_in.webp"
+      },
+      {
+        "n": "stand",
+        "x": -22.967,
+        "y": -21.818,
+        "w": 61.148,
+        "h": 21.818,
+        "layer": 0,
+        "mat": "metal",
+        "dens": 0.002,
+        "out": "art/desk_stand_out.webp",
+        "in": "art/desk_stand_in.webp"
+      },
+      {
+        "n": "monitor",
+        "x": -74.641,
+        "y": -126.603,
+        "w": 169.952,
+        "h": 104.785,
+        "layer": 1,
+        "mat": "glass",
+        "dens": 0.0011,
+        "elec": 2,
+        "out": "art/desk_monitor_out.webp",
+        "off": "art/desk_monitor_off.webp",
+        "in": "art/desk_monitor_in.webp"
+      },
+      {
+        "n": "pc",
+        "x": 106.22,
+        "y": -117.703,
+        "w": 65.455,
+        "h": 117.703,
+        "layer": 1,
+        "mat": "metal",
+        "dens": 0.0016,
+        "elec": 3,
+        "out": "art/desk_pc_out.webp",
+        "off": "art/desk_pc_off.webp",
+        "in": "art/desk_pc_in.webp"
+      },
+      {
+        "n": "papers",
+        "x": -170.813,
+        "y": -88.708,
+        "w": 79.234,
+        "h": 25.55,
+        "layer": 1,
+        "mat": "paper",
+        "dens": 0.0007,
+        "paper": 14,
+        "out": "art/desk_papers_out.webp",
+        "in": "art/desk_papers_in.webp"
+      },
+      {
+        "n": "keyboard",
+        "x": -48.804,
+        "y": -14.641,
+        "w": 117.99,
+        "h": 14.641,
+        "layer": 2,
+        "mat": "plastic",
+        "dens": 0.001,
+        "elec": 1,
+        "keys": 16,
+        "out": "art/desk_keyboard_out.webp",
+        "in": "art/desk_keyboard_in.webp"
+      },
+      {
+        "n": "mouse",
+        "x": 73.78,
+        "y": -15.215,
+        "w": 22.679,
+        "h": 15.215,
+        "layer": 2,
+        "mat": "plastic",
+        "dens": 0.0012,
+        "elec": 1,
+        "out": "art/desk_mouse_out.webp",
+        "in": "art/desk_mouse_in.webp"
+      },
+      {
+        "n": "mug",
+        "x": -90.431,
+        "y": -33.301,
+        "w": 40.191,
+        "h": 33.301,
+        "layer": 2,
+        "mat": "ceramic",
+        "dens": 0.0014,
+        "wet": 1,
+        "out": "art/desk_mug_out.webp",
+        "in": "art/desk_mug_in.webp"
+      }
+    ],
+    "card": "art/card_desk.webp",
+    "price": null,
+    "description": "机ごと斬って崩せる夜のオフィス",
+    "level": 6
+  },
+  {
+    "id": "kyuri",
+    "name": "きゅうり",
+    "level": 1,
+    "type": "board",
+    "background": "art/front-kitchen.webp",
+    "extra": [
+      "art/kyuri.webp",
+      "art/kyuri-face.webp"
+    ],
+    "parts": [],
+    "card": "art/kyuri.webp"
+  },
+  {
+    "id": "root",
+    "name": "大根",
+    "level": 2,
+    "type": "board",
+    "background": "art/front-kitchen.webp",
+    "extra": [
+      "art/root.webp",
+      "art/root-face.webp"
+    ],
+    "parts": [],
+    "card": "art/root.webp"
+  },
+  {
+    "id": "suite_tv",
+    "name": "テレビ台",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/card-tv.webp",
+    "background": "interiors/layers/tv.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-tv.webp",
+      "interiors/layers/tv0.webp",
+      "interiors/layers/tv1.webp",
+      "interiors/layers/tv2.webp",
+      "interiors/layers/tv3.webp",
+      "interiors/layers/tv4.webp",
+      "interiors/layers/tv5.webp",
+      "interiors/layers/tv6.webp",
+      "art/desk_monitor_in.webp"
+    ],
+    "stars": 4,
+    "air": 190,
+    "items": [
+      [
+        0,
+        512,
+        962,
+        668,
+        476,
+        "interiors/layers/tv0.webp"
+      ],
+      [
+        0,
+        87,
+        1134,
+        155,
+        360,
+        "interiors/layers/tv1.webp"
+      ],
+      [
+        4,
+        938,
+        1140,
+        172,
+        375,
+        "interiors/layers/tv2.webp"
+      ],
+      [
+        0,
+        285,
+        1057,
+        165,
+        71,
+        "interiors/layers/tv3.webp"
+      ],
+      [
+        8,
+        512,
+        1057,
+        110,
+        76,
+        "interiors/layers/tv4.webp"
+      ],
+      [
+        8,
+        745,
+        1057,
+        148,
+        67,
+        "interiors/layers/tv5.webp"
+      ],
+      [
+        7,
+        512,
+        1100,
+        694,
+        167,
+        "interiors/layers/tv6.webp"
+      ]
+    ],
+    "floors": [
+      1110,
+      1134,
+      1140,
+      1110,
+      1110,
+      1110,
+      1110
+    ]
+  },
+  {
+    "id": "suite_garage",
+    "name": "車庫",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/card-garage.webp",
+    "background": "interiors/layers/garage.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-garage.webp",
+      "interiors/layers/plume.webp",
+      "art/flame.webp",
+      "interiors/layers/garage0.webp",
+      "interiors/layers/garage1.webp",
+      "interiors/layers/garage2.webp",
+      "interiors/layers/garage3.webp",
+      "interiors/layers/garage4.webp",
+      "interiors/layers/garage5.webp"
+    ],
+    "stars": 5,
+    "air": 102,
+    "items": [
+      [
+        1,
+        502,
+        1045,
+        614,
+        507,
+        "interiors/layers/garage0.webp"
+      ],
+      [
+        1,
+        805,
+        511,
+        376,
+        280,
+        "interiors/layers/garage1.webp"
+      ],
+      [
+        1,
+        98,
+        862,
+        178,
+        510,
+        "interiors/layers/garage2.webp"
+      ],
+      [
+        8,
+        912,
+        891,
+        204,
+        351,
+        "interiors/layers/garage3.webp"
+      ],
+      [
+        1,
+        148,
+        1242,
+        248,
+        225,
+        "interiors/layers/garage4.webp"
+      ],
+      [
+        8,
+        869,
+        1231,
+        213,
+        230,
+        "interiors/layers/garage5.webp"
+      ]
+    ],
+    "floors": [
+      1045,
+      832,
+      862,
+      891,
+      1242,
+      1231
+    ]
+  },
+  {
+    "id": "suite_treasure",
+    "name": "お父さんの宝物棚",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/card-treasure.webp",
+    "background": "interiors/layers/treasure.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-treasure.webp",
+      "interiors/layers/treasure0.webp",
+      "interiors/layers/treasure1.webp",
+      "interiors/layers/treasure2.webp",
+      "interiors/layers/treasure3.webp",
+      "interiors/layers/treasure4.webp",
+      "interiors/layers/treasure5.webp"
+    ],
+    "stars": 5,
+    "air": 315,
+    "items": [
+      [
+        1,
+        388,
+        858,
+        639,
+        358,
+        "interiors/layers/treasure0.webp"
+      ],
+      [
+        2,
+        789,
+        1280,
+        245,
+        339,
+        "interiors/layers/treasure1.webp"
+      ],
+      [
+        1,
+        215,
+        1280,
+        270,
+        353,
+        "interiors/layers/treasure2.webp"
+      ],
+      [
+        1,
+        229,
+        425,
+        329,
+        366,
+        "interiors/layers/treasure3.webp"
+      ],
+      [
+        0,
+        727,
+        425,
+        408,
+        350,
+        "interiors/layers/treasure4.webp"
+      ],
+      [
+        1,
+        862,
+        856,
+        308,
+        334,
+        "interiors/layers/treasure5.webp"
+      ]
+    ],
+    "floors": [
+      858,
+      1280,
+      1280,
+      425,
+      425,
+      856
+    ],
+    "whisky": 1
+  },
+  {
+    "id": "suite_staff",
+    "name": "職員室",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/v83-staff.webp",
+    "background": "interiors/layers/staff.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-staff.webp",
+      "interiors/layers/staff0.webp",
+      "interiors/layers/staff1.webp",
+      "interiors/layers/staff2.webp",
+      "interiors/layers/staff3.webp",
+      "interiors/layers/staff4.webp",
+      "interiors/layers/staff5.webp"
+    ],
+    "stars": 4,
+    "air": 510,
+    "items": [
+      [
+        3,
+        515,
+        1198,
+        465,
+        510,
+        "interiors/layers/staff0.webp"
+      ],
+      [
+        7,
+        171,
+        791,
+        271,
+        375,
+        "interiors/layers/staff1.webp"
+      ],
+      [
+        3,
+        159,
+        1134,
+        228,
+        270,
+        "interiors/layers/staff2.webp"
+      ],
+      [
+        2,
+        778,
+        677,
+        187,
+        269,
+        "interiors/layers/staff3.webp"
+      ],
+      [
+        1,
+        870,
+        954,
+        221,
+        344,
+        "interiors/layers/staff4.webp"
+      ],
+      [
+        8,
+        804,
+        1260,
+        187,
+        236,
+        "interiors/layers/staff5.webp"
+      ]
+    ],
+    "floors": [
+      1198,
+      791,
+      1134,
+      677,
+      954,
+      1260
+    ]
+  },
+  {
+    "id": "suite_museum",
+    "name": "美術館",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/museum-91.webp",
+    "background": "interiors/layers/museum.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-museum.webp",
+      "interiors/layers/museum0.webp",
+      "interiors/layers/museum1.webp",
+      "interiors/layers/museum2.webp",
+      "interiors/layers/museum4.webp",
+      "interiors/layers/gallery0.webp",
+      "interiors/layers/gallery1.webp",
+      "interiors/layers/gallery2.webp",
+      "interiors/layers/fuji-landscape.webp"
+    ],
+    "stars": 5,
+    "air": 77,
+    "items": [
+      [
+        4,
+        512,
+        960,
+        440,
+        555,
+        "interiors/layers/museum0.webp"
+      ],
+      [
+        7,
+        151,
+        628,
+        246,
+        338,
+        "interiors/layers/museum1.webp"
+      ],
+      [
+        4,
+        512,
+        1165,
+        443,
+        248,
+        "interiors/layers/museum2.webp"
+      ],
+      [
+        7,
+        884,
+        866,
+        229,
+        202,
+        "landscape"
+      ],
+      [
+        8,
+        353,
+        1284,
+        284,
+        178,
+        "rope"
+      ],
+      [
+        7,
+        513,
+        355,
+        412,
+        270,
+        "interiors/layers/gallery0.webp"
+      ],
+      [
+        7,
+        877,
+        570,
+        240,
+        173,
+        "interiors/layers/gallery1.webp"
+      ],
+      [
+        7,
+        151,
+        838,
+        232,
+        153,
+        "interiors/layers/gallery2.webp"
+      ],
+      [
+        2,
+        194,
+        1430,
+        132,
+        370,
+        "leftPole"
+      ],
+      [
+        2,
+        830,
+        1430,
+        132,
+        370,
+        "rightPole"
+      ],
+      [
+        2,
+        512,
+        1430,
+        132,
+        370,
+        "leftPole"
+      ],
+      [
+        8,
+        671,
+        1284,
+        284,
+        178,
+        "rope"
+      ]
+    ],
+    "floors": [
+      1165,
+      1066,
+      1165,
+      1089,
+      1430,
+      1165,
+      1090,
+      1066,
+      1430,
+      1430,
+      1430,
+      1430
+    ]
+  },
+  {
+    "id": "suite_wedding",
+    "name": "結婚式場",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/v83-wedding.webp",
+    "background": "interiors/layers/wedding.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-wedding.webp",
+      "interiors/layers/wedding0.webp",
+      "interiors/layers/wedding1.webp",
+      "interiors/layers/wedding2.webp",
+      "interiors/layers/wedding3.webp",
+      "interiors/layers/wedding4.webp",
+      "interiors/layers/latex0.webp",
+      "interiors/layers/latex1.webp",
+      "interiors/layers/pedestal.webp",
+      "interiors/layers/banquet.webp"
+    ],
+    "stars": 5,
+    "air": 680,
+    "items": [
+      [
+        6,
+        510,
+        896,
+        444,
+        550,
+        "interiors/layers/wedding0.webp"
+      ],
+      [
+        2,
+        145,
+        975,
+        238,
+        365,
+        "interiors/layers/wedding1.webp"
+      ],
+      [
+        4,
+        882,
+        973,
+        236,
+        370,
+        "interiors/layers/wedding2.webp"
+      ],
+      [
+        1,
+        158,
+        442,
+        215,
+        345,
+        "interiors/layers/wedding3.webp"
+      ],
+      [
+        3,
+        694,
+        1010,
+        126,
+        74,
+        "interiors/layers/wedding4.webp"
+      ],
+      [
+        8,
+        793,
+        393,
+        179,
+        240,
+        "interiors/layers/latex0.webp"
+      ],
+      [
+        8,
+        911,
+        472,
+        168,
+        220,
+        "interiors/layers/latex1.webp"
+      ],
+      [
+        4,
+        510,
+        978,
+        495,
+        115,
+        "interiors/layers/pedestal.webp"
+      ],
+      [
+        7,
+        512,
+        1254,
+        997,
+        320,
+        "interiors/layers/banquet.webp"
+      ]
+    ],
+    "floors": [
+      1310,
+      1310,
+      1310,
+      1310,
+      1310,
+      1310,
+      1310,
+      1310,
+      1310
+    ]
+  },
+  {
+    "id": "suite_balloon",
+    "name": "バルーン",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/v84-balloon.webp",
+    "background": "interiors/layers/sky.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/outdoor0.webp",
+      "interiors/layers/outdoor1.webp",
+      "interiors/layers/outdoor2.webp",
+      "interiors/layers/outdoor3.webp"
+    ],
+    "stars": 5,
+    "air": 960,
+    "items": [
+      [
+        8,
+        512,
+        800,
+        141,
+        330,
+        "interiors/layers/outdoor0.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        141,
+        330,
+        "interiors/layers/outdoor1.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        163.56,
+        330,
+        "interiors/layers/outdoor2.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        141,
+        330,
+        "interiors/layers/outdoor3.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        193,
+        330,
+        "interiors/layers/outdoor0.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        193,
+        330,
+        "interiors/layers/outdoor1.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        223.88,
+        330,
+        "interiors/layers/outdoor2.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        193,
+        330,
+        "interiors/layers/outdoor3.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        245,
+        330,
+        "interiors/layers/outdoor0.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        245,
+        330,
+        "interiors/layers/outdoor1.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        284.2,
+        330,
+        "interiors/layers/outdoor2.webp"
+      ],
+      [
+        8,
+        512,
+        800,
+        245,
+        330,
+        "interiors/layers/outdoor3.webp"
+      ]
+    ],
+    "floors": [
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536,
+      1536
+    ]
+  },
+  {
+    "id": "suite_pantry",
+    "name": "食器棚",
+    "type": "suite",
+    "access": "free",
+    "level": 1,
+    "card": "interiors/layers/pantry-91.webp",
+    "background": "interiors/layers/pantry.webp",
+    "parts": [],
+    "extra": [
+      "interiors/layers/cut-museum.webp",
+      "interiors/layers/pillar.webp",
+      "interiors/layers/rail.webp",
+      "interiors/layers/china0.webp",
+      "interiors/layers/china7.webp",
+      "interiors/layers/china8.webp",
+      "interiors/layers/china1.webp",
+      "interiors/layers/china2.webp",
+      "interiors/layers/china3.webp",
+      "interiors/layers/china4.webp",
+      "interiors/layers/china5.webp",
+      "interiors/layers/china6.webp",
+      "art/desk_board_in.webp"
+    ],
+    "stars": 5,
+    "air": 105,
+    "items": [
+      [
+        7,
+        83,
+        1300,
+        106,
+        1130,
+        "post89"
+      ],
+      [
+        7,
+        941,
+        1300,
+        106,
+        1130,
+        "post89"
+      ],
+      [
+        7,
+        512,
+        510,
+        808,
+        91,
+        "shelf89"
+      ],
+      [
+        7,
+        512,
+        761,
+        808,
+        91,
+        "shelf89"
+      ],
+      [
+        7,
+        512,
+        1012,
+        808,
+        91,
+        "shelf89"
+      ],
+      [
+        7,
+        512,
+        1263,
+        808,
+        91,
+        "shelf89"
+      ],
+      [
+        4,
+        220,
+        432,
+        88,
+        155,
+        "interiors/layers/china1.webp"
+      ],
+      [
+        2,
+        366,
+        432,
+        76,
+        145,
+        "interiors/layers/china0.webp"
+      ],
+      [
+        4,
+        512,
+        432,
+        87,
+        148,
+        "interiors/layers/china8.webp"
+      ],
+      [
+        2,
+        658,
+        432,
+        76,
+        145,
+        "interiors/layers/china0.webp"
+      ],
+      [
+        4,
+        804,
+        432,
+        88,
+        155,
+        "interiors/layers/china1.webp"
+      ],
+      [
+        2,
+        187,
+        464,
+        79,
+        133,
+        "interiors/layers/china7.webp"
+      ],
+      [
+        2,
+        317,
+        464,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        2,
+        447,
+        464,
+        79,
+        133,
+        "interiors/layers/china7.webp"
+      ],
+      [
+        2,
+        577,
+        464,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        2,
+        707,
+        464,
+        79,
+        133,
+        "interiors/layers/china7.webp"
+      ],
+      [
+        2,
+        837,
+        464,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        4,
+        220,
+        683,
+        138,
+        153,
+        "interiors/layers/china3.webp"
+      ],
+      [
+        4,
+        366,
+        683,
+        88,
+        155,
+        "interiors/layers/china1.webp"
+      ],
+      [
+        4,
+        512,
+        683,
+        138,
+        153,
+        "interiors/layers/china3.webp"
+      ],
+      [
+        4,
+        658,
+        683,
+        88,
+        155,
+        "interiors/layers/china1.webp"
+      ],
+      [
+        4,
+        804,
+        683,
+        138,
+        153,
+        "interiors/layers/china3.webp"
+      ],
+      [
+        2,
+        187,
+        715,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        4,
+        317,
+        715,
+        126,
+        67,
+        "interiors/layers/china6.webp"
+      ],
+      [
+        2,
+        447,
+        715,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        2,
+        577,
+        715,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        4,
+        707,
+        715,
+        126,
+        67,
+        "interiors/layers/china6.webp"
+      ],
+      [
+        2,
+        837,
+        715,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        2,
+        220,
+        934,
+        76,
+        145,
+        "interiors/layers/china0.webp"
+      ],
+      [
+        4,
+        366,
+        934,
+        88,
+        155,
+        "interiors/layers/china1.webp"
+      ],
+      [
+        4,
+        512,
+        934,
+        136,
+        104,
+        "interiors/layers/china5.webp"
+      ],
+      [
+        4,
+        658,
+        934,
+        88,
+        155,
+        "interiors/layers/china1.webp"
+      ],
+      [
+        2,
+        804,
+        934,
+        76,
+        145,
+        "interiors/layers/china0.webp"
+      ],
+      [
+        4,
+        187,
+        966,
+        105,
+        75,
+        "interiors/layers/china4.webp"
+      ],
+      [
+        4,
+        317,
+        966,
+        105,
+        75,
+        "interiors/layers/china4.webp"
+      ],
+      [
+        4,
+        447,
+        966,
+        105,
+        75,
+        "interiors/layers/china4.webp"
+      ],
+      [
+        4,
+        577,
+        966,
+        105,
+        75,
+        "interiors/layers/china4.webp"
+      ],
+      [
+        4,
+        707,
+        966,
+        105,
+        75,
+        "interiors/layers/china4.webp"
+      ],
+      [
+        4,
+        837,
+        966,
+        105,
+        75,
+        "interiors/layers/china4.webp"
+      ],
+      [
+        4,
+        220,
+        1185,
+        87,
+        148,
+        "interiors/layers/china8.webp"
+      ],
+      [
+        4,
+        366,
+        1185,
+        138,
+        153,
+        "interiors/layers/china3.webp"
+      ],
+      [
+        4,
+        512,
+        1185,
+        87,
+        148,
+        "interiors/layers/china8.webp"
+      ],
+      [
+        4,
+        658,
+        1185,
+        138,
+        153,
+        "interiors/layers/china3.webp"
+      ],
+      [
+        4,
+        804,
+        1185,
+        87,
+        148,
+        "interiors/layers/china8.webp"
+      ],
+      [
+        4,
+        187,
+        1217,
+        126,
+        67,
+        "interiors/layers/china6.webp"
+      ],
+      [
+        2,
+        317,
+        1217,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        2,
+        447,
+        1217,
+        79,
+        133,
+        "interiors/layers/china7.webp"
+      ],
+      [
+        2,
+        577,
+        1217,
+        79,
+        133,
+        "interiors/layers/china7.webp"
+      ],
+      [
+        2,
+        707,
+        1217,
+        77,
+        88,
+        "interiors/layers/china2.webp"
+      ],
+      [
+        4,
+        837,
+        1217,
+        126,
+        67,
+        "interiors/layers/china6.webp"
+      ]
+    ],
+    "floors": [
+      1300,
+      1300,
+      1300,
+      1300,
+      1300,
+      1300,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370,
+      1370
+    ]
+  }
+]

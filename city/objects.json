@@ -1,0 +1,658 @@
+[
+  {
+    "id": "r001",
+    "name": "電柱",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 8,
+    "motion": "立つ",
+    "inside": "灰色のコンクリートと鉄筋。切れた電線が火花を散らして垂れる",
+    "out_file": "r001_out.webp",
+    "in_file": "r001_in.webp",
+    "key": "pole",
+    "mat": "stone",
+    "out": "spark2",
+    "big": 1,
+    "elec": true,
+    "stick": false,
+    "cw": 0.4,
+    "pixels": [
+      589,
+      2048
+    ],
+    "sourcePixels": [
+      504,
+      1753
+    ]
+  },
+  {
+    "id": "r002",
+    "name": "郵便ポスト",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 1.4,
+    "motion": "立つ",
+    "inside": "手紙とはがきの束が吹き出す",
+    "out_file": "r002_out.webp",
+    "in_file": "r002_in.webp",
+    "key": "post",
+    "mat": "metal",
+    "out": "letter",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      1950,
+      2048
+    ],
+    "sourcePixels": [
+      1194,
+      1254
+    ]
+  },
+  {
+    "id": "r003",
+    "name": "ブロック塀",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 1.8,
+    "motion": "道をふさぐ",
+    "inside": "穴のあいたブロックの断面と粉",
+    "out_file": "r003_out.webp",
+    "in_file": "r003_in.webp",
+    "key": "barrier",
+    "mat": "stone",
+    "out": "dust",
+    "big": 1,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      2048,
+      989
+    ],
+    "sourcePixels": [
+      1743,
+      842
+    ]
+  },
+  {
+    "id": "r004",
+    "name": "自動販売機",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 1.9,
+    "motion": "立つ",
+    "inside": "並んだ缶、配線、冷えた霧。缶が転がる",
+    "out_file": "r004_out.webp",
+    "in_file": "r004_in.webp",
+    "key": "vend",
+    "mat": "metal",
+    "out": "can",
+    "big": 1,
+    "elec": true,
+    "stick": false,
+    "pixels": [
+      1726,
+      2048
+    ],
+    "sourcePixels": [
+      1065,
+      1264
+    ]
+  },
+  {
+    "id": "r005",
+    "name": "道路標識",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 2.4,
+    "motion": "立つ",
+    "inside": "薄い鉄板と空洞の支柱",
+    "out_file": "r005_out.webp",
+    "in_file": "r005_in.webp",
+    "key": "sign",
+    "mat": "metal",
+    "out": "-",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "cw": 0.24,
+    "pixels": [
+      825,
+      2048
+    ],
+    "sourcePixels": [
+      711,
+      1766
+    ]
+  },
+  {
+    "id": "r006",
+    "name": "カーブミラー",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 2.6,
+    "motion": "立つ",
+    "inside": "鏡が大きな破片で割れる",
+    "out_file": "r006_out.webp",
+    "in_file": "r006_in.webp",
+    "key": "mirror",
+    "mat": "ceramic",
+    "out": "glass",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "cw": 0.3,
+    "pixels": [
+      716,
+      2048
+    ],
+    "sourcePixels": [
+      844,
+      2415
+    ]
+  },
+  {
+    "id": "r007",
+    "name": "工事の三角コーン",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.7,
+    "motion": "立つ",
+    "inside": "空洞のプラスチック",
+    "out_file": "r007_out.webp",
+    "in_file": "r007_in.webp",
+    "key": "cone",
+    "mat": "soft",
+    "out": "-",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      1329,
+      2048
+    ],
+    "sourcePixels": [
+      986,
+      1520
+    ]
+  },
+  {
+    "id": "r008",
+    "name": "ドラム缶",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.9,
+    "motion": "立つ",
+    "inside": "さびた内側と黒い油",
+    "out_file": "r008_out.webp",
+    "in_file": "r008_in.webp",
+    "key": "drum",
+    "mat": "metal",
+    "out": "oil",
+    "big": 1,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      1342,
+      2048
+    ],
+    "sourcePixels": [
+      997,
+      1522
+    ]
+  },
+  {
+    "id": "r009",
+    "name": "角材の束",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.5,
+    "motion": "飛んでくる",
+    "inside": "年輪、節、おがくず",
+    "out_file": "r009_out.webp",
+    "in_file": "r009_in.webp",
+    "key": "wood",
+    "mat": "wood",
+    "out": "saw",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      2048,
+      1512
+    ],
+    "sourcePixels": [
+      1414,
+      1044
+    ]
+  },
+  {
+    "id": "r010",
+    "name": "段ボールの山",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 1.7,
+    "motion": "立つ",
+    "inside": "緩衝材と荷物があふれる",
+    "out_file": "r010_out.webp",
+    "in_file": "r010_in.webp",
+    "key": "boxes",
+    "mat": "paper",
+    "out": "foam",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      2048,
+      1980
+    ],
+    "sourcePixels": [
+      1260,
+      1218
+    ]
+  },
+  {
+    "id": "r011",
+    "name": "バイク",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 1.3,
+    "motion": "前から走ってくる（無人）",
+    "inside": "エンジンの歯車、オイル、外れるタイヤ",
+    "out_file": "r011_out.webp",
+    "in_file": "r011_in.webp",
+    "key": "bike",
+    "mat": "metal",
+    "out": "tire",
+    "big": 0,
+    "elec": true,
+    "stick": false,
+    "cw": 0.6,
+    "pixels": [
+      1789,
+      2048
+    ],
+    "sourcePixels": [
+      1139,
+      1304
+    ]
+  },
+  {
+    "id": "r012",
+    "name": "乗用車",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 1.5,
+    "motion": "前から走ってくる（無人）",
+    "inside": "座席、エンジン、配線、割れるガラス",
+    "out_file": "r012_out.webp",
+    "in_file": "r012_in.webp",
+    "key": "car",
+    "mat": "metal",
+    "out": "tire",
+    "big": 1,
+    "elec": true,
+    "stick": false,
+    "cw": 1.7,
+    "pixels": [
+      2048,
+      1857
+    ],
+    "sourcePixels": [
+      1285,
+      1165
+    ]
+  },
+  {
+    "id": "r013",
+    "name": "荷台が満載のトラック",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 3.2,
+    "motion": "道をふさぐ",
+    "inside": "荷物が雪崩になる",
+    "out_file": "r013_out.webp",
+    "in_file": "r013_in.webp",
+    "key": "truck",
+    "mat": "metal",
+    "out": "box",
+    "big": 2,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      1961,
+      2048
+    ],
+    "sourcePixels": [
+      1216,
+      1270
+    ]
+  },
+  {
+    "id": "r014",
+    "name": "信号機",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 5,
+    "motion": "立つ",
+    "inside": "赤黄青のランプと基板",
+    "out_file": "r014_out.webp",
+    "in_file": "r014_in.webp",
+    "key": "signal",
+    "mat": "metal",
+    "out": "spark2",
+    "big": 1,
+    "elec": true,
+    "stick": false,
+    "cw": 0.26,
+    "pixels": [
+      961,
+      2048
+    ],
+    "sourcePixels": [
+      1751,
+      3733
+    ]
+  },
+  {
+    "id": "r015",
+    "name": "商店街のアーチ",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 5,
+    "motion": "頭上をふさぐ",
+    "inside": "鉄骨と電球の列",
+    "out_file": "r015_out.webp",
+    "in_file": "r015_in.webp",
+    "key": "arch",
+    "mat": "metal",
+    "out": "spark2",
+    "big": 1,
+    "elec": true,
+    "stick": false,
+    "pixels": [
+      2048,
+      1970
+    ],
+    "sourcePixels": [
+      1256,
+      1208
+    ]
+  },
+  {
+    "id": "r016",
+    "name": "花瓶",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.5,
+    "motion": "上から落ちる",
+    "inside": "白い陶器の断面、水、花びら、土",
+    "out_file": "r016_out.webp",
+    "in_file": "r016_in.webp",
+    "key": "vase",
+    "mat": "ceramic",
+    "out": "flower",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      1012,
+      2048
+    ],
+    "sourcePixels": [
+      874,
+      1768
+    ]
+  },
+  {
+    "id": "r017",
+    "name": "ポリバケツ",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.9,
+    "motion": "飛んでくる",
+    "inside": "生ごみ、魚の骨の形の包み紙、空き缶、バナナの皮",
+    "out_file": "r017_out.webp",
+    "in_file": "r017_in.webp",
+    "key": "bucket",
+    "mat": "soft",
+    "out": "trash",
+    "big": 0,
+    "elec": false,
+    "stick": false,
+    "pixels": [
+      1975,
+      2048
+    ],
+    "sourcePixels": [
+      1223,
+      1268
+    ]
+  },
+  {
+    "id": "r018",
+    "name": "洗濯物のパンツ",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.5,
+    "motion": "飛んでくる。斬り損ねると顔に貼りつく",
+    "inside": "布の繊維がほつれる",
+    "out_file": "r018_out.webp",
+    "in_file": "r018_in.webp",
+    "key": "pants",
+    "mat": "cloth",
+    "out": "fiber",
+    "big": 0,
+    "elec": false,
+    "stick": true,
+    "pixels": [
+      2048,
+      1872
+    ],
+    "sourcePixels": [
+      1294,
+      1183
+    ]
+  },
+  {
+    "id": "r019",
+    "name": "0点の答案用紙",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.4,
+    "motion": "飛んでくる。斬り損ねると顔に貼りつく",
+    "inside": "紙片が舞う",
+    "out_file": "r019_out.webp",
+    "in_file": "r019_in.webp",
+    "key": "test",
+    "mat": "paper",
+    "out": "letter",
+    "big": 0,
+    "elec": false,
+    "stick": true,
+    "pixels": [
+      1615,
+      2048
+    ],
+    "sourcePixels": [
+      995,
+      1262
+    ]
+  },
+  {
+    "id": "r020",
+    "name": "特売チラシ",
+    "world": 1,
+    "worldName": "街",
+    "range": "0〜500m",
+    "height_m": 0.4,
+    "motion": "飛んでくる。斬り損ねると顔に貼りつく",
+    "inside": "紙片が舞う",
+    "out_file": "r020_out.webp",
+    "in_file": "r020_in.webp",
+    "key": "flyer",
+    "mat": "paper",
+    "out": "letter",
+    "big": 0,
+    "elec": false,
+    "stick": true,
+    "pixels": [
+      2048,
+      1875
+    ],
+    "sourcePixels": [
+      1287,
+      1178
+    ]
+  },
+  {
+    "id": "pot",
+    "key": "pot",
+    "mat": "metal",
+    "out": "wet",
+    "height_m": 0.67,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "quilt",
+    "key": "kotatsu",
+    "mat": "wood",
+    "out": "saw",
+    "height_m": 0.9,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "fridge",
+    "key": "fridge",
+    "mat": "metal",
+    "out": "spark2",
+    "height_m": 2.34,
+    "big": 1,
+    "elec": true,
+    "stick": false
+  },
+  {
+    "id": "bath",
+    "key": "bath",
+    "mat": "ceramic",
+    "out": "wet",
+    "height_m": 1.32,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "desk",
+    "key": "desk",
+    "mat": "metal",
+    "out": "spark2",
+    "height_m": 1.79,
+    "big": 1,
+    "elec": true,
+    "stick": false
+  },
+  {
+    "id": "chair",
+    "key": "chair",
+    "mat": "cloth",
+    "out": "fiber",
+    "height_m": 1.45,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "piano",
+    "key": "piano",
+    "mat": "wood",
+    "out": "saw",
+    "height_m": 2.31,
+    "big": 1,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "soda",
+    "key": "soda",
+    "mat": "metal",
+    "out": "wet",
+    "height_m": 0.44,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "letters",
+    "key": "letters",
+    "mat": "paper",
+    "out": "letter",
+    "height_m": 0.55,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "mailbeast",
+    "key": "mailbeast",
+    "mat": "metal",
+    "out": "letter",
+    "height_m": 2,
+    "big": 1,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "drinks",
+    "key": "dispenser",
+    "mat": "metal",
+    "out": "can",
+    "height_m": 2.36,
+    "big": 1,
+    "elec": true,
+    "stick": false
+  },
+  {
+    "id": "aid",
+    "key": "aid",
+    "mat": "paper",
+    "out": "foam",
+    "height_m": 0.65,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  },
+  {
+    "id": "lid",
+    "key": "lid",
+    "mat": "metal",
+    "out": "metal",
+    "height_m": 0.66,
+    "big": 0,
+    "elec": false,
+    "stick": false
+  }
+]

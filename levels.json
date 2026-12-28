@@ -1,0 +1,119 @@
+[
+  {
+    "level": 1,
+    "name": "見習い",
+    "event": "kyuri",
+    "goal": 20,
+    "label": "包丁できゅうり",
+    "reward": "大根",
+    "opens": [
+      "root"
+    ]
+  },
+  {
+    "level": 2,
+    "name": "台所番",
+    "event": "root",
+    "goal": 30,
+    "label": "大根",
+    "reward": "巻藁",
+    "opens": [
+      "maki"
+    ]
+  },
+  {
+    "level": 3,
+    "name": "素振り",
+    "event": "challenge",
+    "goal": 1,
+    "label": "包丁で巻藁に挑む",
+    "reward": "日本刀",
+    "opens": [
+      "katana"
+    ]
+  },
+  {
+    "level": 4,
+    "name": "門下生",
+    "event": "katana",
+    "goal": 40,
+    "label": "日本刀で巻藁",
+    "reward": "剣豪モード",
+    "opens": [
+      "ken",
+      "beam"
+    ]
+  },
+  {
+    "level": 5,
+    "name": "剣士",
+    "event": "ken",
+    "goal": 3,
+    "label": "剣豪で解放",
+    "reward": "仕事机",
+    "opens": [
+      "desk",
+      "normal"
+    ]
+  },
+  {
+    "level": 6,
+    "name": "腕利き",
+    "event": "normal",
+    "goal": 80,
+    "label": "斬り放題で一度に",
+    "reward": "千切り・指定斬り",
+    "fallback": 10,
+    "opens": [
+      "sen",
+      "spot"
+    ]
+  },
+  {
+    "level": 7,
+    "name": "達人",
+    "event": "trials",
+    "goal": 5,
+    "label": "千切り・指定斬り",
+    "reward": "刹那",
+    "opens": [
+      "setsuna",
+      "point"
+    ]
+  },
+  {
+    "level": 8,
+    "name": "師範",
+    "event": "desk",
+    "goal": 3,
+    "label": "剣豪で仕事机",
+    "reward": "ハード・全対象",
+    "opens": [
+      "hard",
+      "catalog"
+    ]
+  },
+  {
+    "level": 9,
+    "name": "剣豪",
+    "event": "total",
+    "goal": 3000,
+    "label": "累計",
+    "reward": "免許皆伝",
+    "opens": [
+      "light"
+    ]
+  },
+  {
+    "level": 10,
+    "name": "剣聖",
+    "event": "total",
+    "goal": 10000,
+    "label": "累計",
+    "reward": "金の刀身・剣聖",
+    "opens": [
+      "gold"
+    ]
+  }
+]
+
