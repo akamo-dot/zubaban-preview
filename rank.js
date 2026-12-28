@@ -51,7 +51,7 @@ players = [
 function ending(v) {
   pend=null;$("owner89").hidden=true;
   guide129.result(mode,!v);
-  ledger.end(v,maxc);playStats.finish(true);
+  const hadHall=infinite157.eligible();ledger.end(v,maxc);if(!hadHall&&infinite157.eligible())setTimeout(()=>{if(state==="over")infinite157.unlock()},1700);playStats.finish(true);
   const prev=ranks[mode]?.[0]?.v;mix.end(v>0&&(["normal","hard"].includes(mode)?isNew.n:mode==="sen"?X.newBest:!prev||(mode==="setsuna"?v<prev:v>prev)));
   $("progress").hidden=true;
   say("","");brand.show();

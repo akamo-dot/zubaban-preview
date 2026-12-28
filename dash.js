@@ -914,6 +914,7 @@
     b.textContent=j?.error?"もう一度読み込む":j?.ready?"先へ進む":"準備中　"+Math.floor(100*(j?.fraction||0))+"%";
   }
   function teaBreak(){
+    if(dist===4100)infinite157.prepare(true).catch(()=>{});
     loadTea();clearInput();guide129.hide();phase="tea";ledger.clock(true);playStats.pause(true);mix.flush();arcadeMusic.pause();
     $("hud").hidden=true;$("quit").hidden=true;
     const prev=hp;if(hp===rules.lives)course.lid=true;hp=Math.min(rules.lives,hp+1);
@@ -2012,6 +2013,32 @@
   friendTest.paint();
   if(ledger.dev)document.querySelector("nav a").href+="&dev=1";
   const teaPreview=ledger.dev&&new URLSearchParams(location.search).get("tea")==="1";
+  if(infinite157.demo){
+    previewSession.removeItem("dashGo");
+    $("guide").hidden=true;$("tag").textContent="確認用　・　保存なし";
+    $("ttl").textContent="無限の間";$("sub").textContent="武器を選んで開始";
+    const sel=document.createElement("select");sel.id="testBlade";sel.style.cssText="font-size:17px;color:white;background:#192738;padding:10px;border-radius:10px";
+    for(const [k,v] of Object.entries({katana:"日本刀",kitchen:"包丁",beam:"ビームサーベル",claw:"三本かぎ爪"}))sel.add(new Option(v,k));
+    $("go").before(sel);
+    for(const [title,run,through] of [["疾走斬り　走破から",true,true],["疾走斬り　無限の間から",true,false],["斬り放題　無限の間",false,false]]){
+      const b=document.createElement("button");b.textContent=title;b.style.cssText="display:block;margin:6px auto;min-height:44px;font-size:16px;width:96%";
+      $("go").before(b);b.onclick=async()=>{
+        if(phase!=="title")return;
+        audio();$("menu").hidden=true;
+        if(through){
+          phase="prepare";infinite157.prepare(true).catch(()=>{});
+          b.textContent="準備中…";$("menu").hidden=false;
+          const era=dashRoute.length-1;
+          try{await loadGroup(era+1)}catch{phase="title";b.textContent="再試行";return}
+          start();guide129.hide();visualSword=sel.value;course.era=era;dist=4960;stepN=dist;zone=zoneAt(dist);
+          next=waves.length;focusRow=next-1;course.lootIndex=rules.loot.length;
+          sideCursor=world.props.length;hud();last=performance.now();return
+        }
+        phase="infinite";infinite157.start({run,weapon:sel.value,audio})
+      }
+    }
+    $("go").hidden=true;
+  }
   if(teaPreview){
     previewSession.removeItem("dashGo");
     for(const m of teaStops){
@@ -2848,8 +2875,10 @@
     if (fx.length > limit) fx.splice(0, fx.length - limit);
     if (!over && dist >= rules.end) {
       hud();$("bar").value=rules.end;
-      mine = cuts;
-      result();
+      mine=cuts;phase="infinite";clearInput();guide129.hide();$("hud").hidden=true;
+      ledger.clock(true);ledger.end(5000,best1);playStats.finish(true);friendTest.finish(true);
+      if(!ledger.dev)previewLocal.setItem(arcade.dashKey,5000);
+      infinite157.start({run:true,through:true,tier:arcade.tier,used:course.revived,seconds:300,combo,weapon:visualSword,audio});
     }
   }
   function debris(f, p, k) {

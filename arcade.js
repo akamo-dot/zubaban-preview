@@ -24,7 +24,7 @@ const arcade=(()=>{
      b.querySelector("small").textContent=b.disabled?"🔒 "+names[i-1]+"で "+gates[id][i]+(id==="dash"?unit:"太刀"):"最高 "+record(id,i)+unit+(id==="normal"?" ・ "+catalog.read().swings[i]+"太刀":"");
      b.onclick=()=>{if(!can(id,i))return;level=i;d.close();if(id==="dash")try{previewSession.setItem("runTier",i)}catch{}go(i)}
    });
-   d.showModal()
+   infinite157.menu(d,id);d.showModal()
  }
  const knownKey="kirihodai-v1-players";
  function recent(){

@@ -1,7 +1,7 @@
 function isolated(type){
  const pre="zubaban.preview.v1:";
  const q=new URLSearchParams(location.search);
- if(location.pathname.endsWith("/dash.html")&&q.get("dev")==="1"&&q.get("tea")==="1"){
+ if(location.pathname.endsWith("/dash.html")&&q.get("dev")==="1"&&(q.get("tea")==="1"||q.get("hall")==="1"||window[type].getItem(pre+"kirihodai.master")==="on")){
    const data=new Map();
    for(const key of Object.keys(window[type]))if(key.startsWith(pre))data.set(key.slice(pre.length),window[type].getItem(key));
    return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
