@@ -25,7 +25,7 @@ window.matGame = (() => {
     $("blade").setAttribute("aria-label", blade.name + "。武器を持ち替える");
     $("blade").dataset.effect = blade.effect;
     if(blade.id==="shuriken")ken=false;
-    $("ken").disabled = blade.id==="shuriken"||!pathA.allowed(pathA.gate("ken"));
+    $("ken").disabled = blade.id==="shuriken"||!pathA.allowed(5);
     $("ken").title = "";
     $("ken").textContent =
        "剣豪 " + (ken ? "入" : "切");
@@ -50,7 +50,7 @@ window.matGame = (() => {
   }
   function select() {
     close();
-    ken=ken&&pathA.allowed(pathA.gate("ken"));
+    ken=ken&&pathA.allowed(5);
     $("tune").open = false;
     $("picker").append($("tune"));
     $("picker").hidden = false;
@@ -62,7 +62,7 @@ window.matGame = (() => {
     const order = ["desk","maki","root","kyuri","suite_tv","suite_pantry","suite_museum","suite_balloon"];
     const priority=o=>order.includes(o.id)?order.indexOf(o.id):10;
     gear.stages(
-      targets.filter(o=>catalog.public(o.id)&&pathA.showTarget(o.id)).sort(
+      targets.filter(o=>catalog.public(o.id)).sort(
         (a, b) =>
           priority(a)-priority(b)||Number(a.type==='suite')-Number(b.type==='suite')||a.level-b.level,
       ),
@@ -184,7 +184,7 @@ window.matGame = (() => {
     scene.render();
   };
   $("ken").onclick = () => {
-    if (blade.id==="shuriken"||scene.locked||!pathA.allowed(pathA.gate("ken"))) return;
+    if (blade.id==="shuriken"||scene.locked||!pathA.allowed(5)) return;
     ken = !ken;if(ken)guide129.start("ken");
     scene.ken(ken);playStats.config(blade.name,ken);
     settings();
@@ -249,9 +249,9 @@ window.matGame = (() => {
       delta[0] * direction[0] + delta[1] * direction[1] <= 0
     ) {
       ledger.next();ledger.cut();playStats.cut();
-      {
+      if(currentTarget!=="仕事机"||gear.available(blade)){
         const event=currentTarget==="きゅうり"?"kyuri":currentTarget==="大根"?"root":currentTarget==="巻藁"&&blade.id==="katana"?"katana":"practice";
-        pathA.record(pathA.p.level===1?"practice":event)
+        pathA.record(event)
       }
       if (!swings++) $("read").dataset.result = subject + "を、ズバった。";
     }
@@ -268,12 +268,12 @@ window.matGame = (() => {
       const item=gear.targets.find(o=>o.id===id);
       if(!item||!gear.available(item))return;
       if(!this.active)await this.enter();else close();
-      gear.equip(weapon);ken=useKen&&pathA.allowed(pathA.gate("ken"));
+      gear.equip(weapon);ken=useKen&&pathA.allowed(5);
       await open(item)
     },
     async enter() {
       arcadeMusic.play("practice");
-      ken=ken&&pathA.allowed(pathA.gate("ken"));
+      ken=ken&&pathA.allowed(5);
       blades.loadSnd();
       targets = gear.targets;
       blade = gear.practiceItem;

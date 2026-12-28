@@ -60,7 +60,7 @@ function ending(v) {
   $("end").hidden = false;
   $("bg").hidden = true;
   arcade.win(true,fmt(mode,v));
-  if (ledger.dev||!(v > 0)||ledger.last?.revived) return;
+  if (!(v > 0)||ledger.last?.revived) return;
   const boardKey=division99();
   const n = placeOf(boardKey, v);
   if (n > 10) return;

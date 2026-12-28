@@ -9,7 +9,7 @@ const arcade=(()=>{
  const sliceKeys=["kirihodai-v1-rec","kirihodai-v1-hard","zubaban-shura"];
  let level=0,photo="",player=get("zubaban-profile",{});
  const record=(id,i)=>id==="dash"?get(dashKeys[i],0):Math.max(get(sliceKeys[i],{}).n||0,i===0?+get("kirihodai-v1-best",0):0);
- function masterEnabled(){try{return new URLSearchParams(location.search).get("dev")==="1"&&previewLocal.getItem("kirihodai.master")==="on"}catch{return false}}
+ function masterEnabled(){try{return ["1","2"].includes(previewSession.getItem("settings.unlock"))||new URLSearchParams(location.search).get("dev")==="1"&&previewLocal.getItem("kirihodai.master")==="on"}catch{return false}}
  const can=(id,i)=>(el("dashShare")?masterEnabled():gear.all)||i===0||(id==="dash"?record(id,i-1):catalog.read().swings[i-1])>=gates[id][i];
  if(el("dashShare")){
    try{const n=Number(previewSession.getItem("runTier"));if([1,2].includes(n)&&can("dash",n))level=n}catch{}

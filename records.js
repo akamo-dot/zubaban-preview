@@ -54,7 +54,6 @@ const ledger=(()=>{
    if(!run||run.done)return;
    clock132(true);
    const {k,m,weapon,cuts,pops,base}=run;
-   if(new URLSearchParams(location.search).get('dev')==='1'){run.done=true;last={k,v,base,fresh:false,swings:cuts,revived:!!run.revived};return}
    if(run.revived&&playStats.enabled()){
      const item=m==="dash"?"dash":"slice",ms=Math.round(run.ms);
      try{
@@ -116,7 +115,7 @@ const ledger=(()=>{
    const top=all.sort((a,b)=>row(b).cuts-row(a).cuts)[0];
    const total=all.reduce((s,t)=>s+row(t).cuts,0);
    const gold=all.some(k=>row(k).fresh)?' class="gold111"':'';
-   write("maki",document.getElementById("menu").dataset.rooms==="1"?guide129.caption("practice"):total?'<b'+gold+'>合計 '+total.toLocaleString()+'太刀</b><div>'+top+' '+row(top).cuts+'太刀</div>':"まだ記録なし",all);
+   write("maki",total?'<b'+gold+'>合計 '+total.toLocaleString()+'太刀</b><div>'+top+' '+row(top).cuts+'太刀</div>':"まだ記録なし",all);
    if(consume)save()
  }
  function details(){

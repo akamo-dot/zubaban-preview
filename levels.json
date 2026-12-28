@@ -1,59 +1,41 @@
 {
   "levels": [
     {
-      "event": "practice",
-      "goal": 10,
-      "label": "試し斬りで合計10太刀",
-      "reward": "斬り放題が開く",
-      "pic": "melon_out",
-      "opens": [
-        "normal",
-        "root",
-        "maki"
-      ],
-      "action": "rooms",
-      "unit": "太刀",
-      "lock": "試し斬りで10太刀",
+      "level": 1,
       "name": "見習い",
-      "level": 1
+      "event": "kyuri",
+      "goal": 10,
+      "label": "きゅうりを10太刀",
+      "reward": "千枚斬りが開く",
+      "pic": "cabbage_out",
+      "opens": [
+        "sen",
+        "root"
+      ],
+      "action": "kyuri",
+      "play": "sen",
+      "unit": "太刀",
+      "lock": "きゅうりを10太刀斬ると開く"
     },
     {
-      "event": "normal",
-      "goal": 15,
-      "label": "斬り放題で一度に15太刀",
-      "reward": "疾走斬りが開く",
-      "pic": "street",
-      "opens": [
-        "dash"
-      ],
-      "action": "normal",
-      "unit": "太刀",
-      "fallback": 2,
-      "alternate": "または斬り放題を2回",
+      "level": 2,
       "name": "台所番",
-      "level": 2
+      "event": "root",
+      "goal": 10,
+      "label": "大根を10太刀",
+      "reward": "巻藁に挑戦できる",
+      "pic": "card_maki",
+      "opens": [
+        "maki"
+      ],
+      "action": "root",
+      "play": "challenge",
+      "unit": "太刀",
+      "lock": "大根を10太刀斬ると開く"
     },
     {
       "level": 3,
       "name": "素振り",
-      "event": "dash",
-      "goal": 200,
-      "label": "疾走斬りで200m",
-      "reward": "千枚斬りが開く",
-      "pic": "cabbage_out",
-      "opens": [
-        "sen"
-      ],
-      "action": "dash",
-      "play": "sen",
-      "unit": "m",
-      "lock": "疾走斬りで200m、または2回遊ぶ",
-      "fallback": 2,
-      "alternate": "または疾走斬りを2回"
-    },
-    {
-      "level": 4,
-      "name": "門下生",
       "event": "challenge",
       "goal": 1,
       "label": "包丁で巻藁に挑む",
@@ -68,8 +50,8 @@
       "lock": "包丁で巻藁に挑むと開く"
     },
     {
-      "level": 5,
-      "name": "剣士",
+      "level": 4,
+      "name": "門下生",
       "event": "katana",
       "goal": 15,
       "label": "日本刀で巻藁を15太刀",
@@ -85,8 +67,8 @@
       "lock": "日本刀で巻藁を15太刀斬ると開く"
     },
     {
-      "level": 6,
-      "name": "腕利き",
+      "level": 5,
+      "name": "剣士",
       "event": "ken",
       "goal": 3,
       "label": "剣豪で3回斬る",
@@ -101,14 +83,13 @@
       "lock": "剣豪で3回斬ると開く"
     },
     {
-      "level": 7,
-      "name": "達人",
+      "level": 6,
+      "name": "腕利き",
       "event": "normal",
       "goal": 40,
       "label": "斬り放題で一度に40太刀",
       "reward": "部屋お試し券 1枚",
-      "pic": "room",
-      "ticket": "room",
+      "pic": "room", "ticket":"room",
       "opens": [],
       "action": "normal",
       "play": "rooms",
@@ -117,17 +98,31 @@
       "alternate": "または斬り放題を3回"
     },
     {
-      "level": 8,
-      "name": "師範",
+      "level": 7,
+      "name": "達人",
       "event": "trials",
       "goal": 5,
-      "label": "千枚斬り・刹那斬り・指定斬りで計5回",
+      "label": "千枚斬り・指定斬りで計5回",
       "reward": "武器お試し券 1枚",
-      "pic": "weapon",
-      "ticket": "weapon",
+      "pic": "weapon", "ticket":"weapon",
       "opens": [],
       "action": "sen",
       "play": "weapons",
+      "unit": "回"
+    },
+    {
+      "level": 8,
+      "name": "師範",
+      "event": "desk",
+      "goal": 3,
+      "label": "剣豪で仕事机を3回",
+      "reward": "刃の光の色が選べる",
+      "pic": "light",
+      "opens": [
+        "light"
+      ],
+      "action": "desk",
+      "play": "light",
       "unit": "回"
     },
     {
@@ -205,8 +200,7 @@
     "start": "目標をやる",
     "later": "あとで",
     "nowPlay": "すぐ遊ぶ",
-    "help": "遊び方",
-    "replay": "選ぶと次のプレイで案内をもう一度表示します。",
+    "help": "遊び方", "replay":"選ぶと次のプレイで案内をもう一度表示します。",
     "close": "閉じる",
     "left": "あと",
     "join": "で、",
@@ -214,23 +208,9 @@
     "done": "達成",
     "room": "部屋",
     "weapon": "武器",
-    "alternative": "か",
-    "fallbackReward": "で、部屋券1枚",
+    "alternative": "か", "fallbackReward":"で、部屋券1枚",
     "times": "回",
     "seal": "皆伝",
-    "back": "戻る",
-    "nextRoom": "新しい間が開く",
-    "suffix": "の間",
-    "arrive": "新しい間が開いた",
-    "master": "ホームの枚数",
-    "automatic": "自動"
-  },
-  "home": [
-    "practice",
-    "normal",
-    "dash",
-    "sen",
-    "setsuna",
-    "spot"
-  ]
+    "back": "戻る"
+  }
 }

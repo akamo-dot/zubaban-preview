@@ -93,7 +93,7 @@ function ready() {
   document.body.classList.add("draw102");say("構え","",1.1);
 }
 function foul() {
-  pathA.record("trials",1,0);guide129.result("setsuna",true);mix.end(false,true);ledger.end(false);playStats.finish(true);
+  guide129.result("setsuna",true);mix.end(false,true);ledger.end(false);playStats.finish(true);
   Z.phase = "foul";
   Z.t = 0;
   nz("lowpass", 500, 80, 1, 0.3, 0.9, 0, false, 0.003, true);
@@ -170,7 +170,7 @@ function duelStep(dt) {
       say("", "");
     }
   } else if (q.phase === "go" && q.t > 4) {
-    q.phase = "foul";pathA.record("trials",1,0);guide129.result("setsuna",true);mix.end(false,true);ledger.end(false);playStats.finish(true);
+    q.phase = "foul";guide129.result("setsuna",true);mix.end(false,true);ledger.end(false);playStats.finish(true);
     nz("lowpass",500,80,1,.3,.9,0,false,.003,true);say("遅い！", "もう一度");
     brand.show();
     $("end").hidden = false;
@@ -181,7 +181,7 @@ function duelStep(dt) {
       q.done = true;
       q.best = !ranks.setsuna.length || q.ms < ranks.setsuna[0].v;
       brand.hit("maki");pathA.record("practice");
-      pathA.record("trials",1,0);ending(q.ms);
+      ending(q.ms);
     }
   }
 }
@@ -738,7 +738,7 @@ function spray(a, b) {
 const soft = (o) => ["apple", "melon", "alien"].includes(o.t);
 function trialUp(){if(mode==="point"&&X?.phase==="go")weakness.finish(X,stroke)}
 function closeTrial(v) {
-  if(["sen","spot","setsuna"].includes(mode))pathA.record("trials",1,0);
+  if(["sen","spot"].includes(mode))pathA.record("trials",1,0);
   say("", "");
   X.done = true;
   X.score = v;

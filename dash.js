@@ -1759,19 +1759,11 @@
     if (tone) tone.frequency.setTargetAtTime(21000, ac.currentTime, 0.06);
     let best = 0;
     const m = Math.floor(dist);
-    if(!ledger.dev){
-      const key="kirihodai-path-v1",p=playStats.read(key,null);
-      if(p&&p.level===3){
-        p.n=Math.max(m,p.n||0);
-        if(!course.revived)p.tries=(p.tries||0)+1;
-        try{previewLocal.setItem(key,JSON.stringify(p))}catch{}
-      }
-    }
     guide129.result("dash",m<60);ledger.end(m,best1);friendTest.finish(true);
     try {
       const key = arcade.dashKey+(["odachi","shuriken"].includes(visualSword)?"-special":"");
       const prev=Number(previewLocal.getItem(key))||0;best=Math.max(m,prev);mix.end(m>prev);
-      if(!ledger.dev)previewLocal.setItem(key, best);
+      previewLocal.setItem(key, best);
     } catch {}
     panel(
       "result",
@@ -1843,7 +1835,7 @@
     }
   };
   const back125=document.querySelector('a[href="./?home=1"]');
-  back125.addEventListener("click",()=>{playStats.finish(phase==="result");back125.href=friendTest.url("./?home=1"+(ledger.dev?"&dev=1":""))});
+  back125.addEventListener("click",()=>{playStats.finish(phase==="result");back125.href=friendTest.url("./?home=1")});
   friendTest.paint();
   if(ledger.dev)document.querySelector("nav a").href+="&dev=1";
   $("pause").onclick = pause;
@@ -2400,7 +2392,7 @@
     }
     inp.l = p;
   }
-  function dashSwing(){if(ledger.dev)return;
+  function dashSwing(){
     const key="kirihodai-path-v1",p=playStats.read(key,null);
     if(p){p.total=(p.total||0)+1;try{previewLocal.setItem(key,JSON.stringify(p))}catch{}}
   }

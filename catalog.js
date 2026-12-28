@@ -132,7 +132,7 @@ const catalog=(()=>{
    if(!a||!["kitchen","katana","claw","beam"].includes(a.id))return "katana";
    if(current.weapon)end("weapon");
    if(a.trial){pending.weapon=a.id;previewSession.removeItem("dashWeapon");return activate(a.id)?a.id:"katana"}
-   return !item(a.id)||ledger.dev&&a.unlock?a.id:"katana"
+   return !item(a.id)||(a.unlock&&["1","2"].includes(previewSession.getItem("settings.unlock")))||ledger.dev&&a.unlock?a.id:"katana"
  }
  function revival(mode,cb){
    if(typeof window.adBreak!=="function"){cb();return}
