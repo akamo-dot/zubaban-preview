@@ -2878,6 +2878,7 @@
       mine=cuts;phase="infinite";clearInput();guide129.hide();$("hud").hidden=true;
       ledger.clock(true);ledger.end(5000,best1);playStats.finish(true);friendTest.finish(true);
       if(!ledger.dev)previewLocal.setItem(arcade.dashKey,5000);
+      render(); // Capture WebGL scenery before the drawing buffer is discarded.
       infinite157.start({run:true,through:true,tier:arcade.tier,used:course.revived,seconds:300,combo,weapon:visualSword,audio});
     }
   }

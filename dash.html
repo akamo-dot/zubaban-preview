@@ -225,7 +225,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
       function loadScript(file, attempts = 0) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = file + (["street.js","dash.js"].includes(file)?"?rev=157":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
+          script.src = file + (["street.js","dash.js"].includes(file)?"?rev=157b":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
           script.onload = resolve;
           script.onerror = () => {
             if (attempts === 2) return reject(new Error(file));
