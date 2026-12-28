@@ -752,7 +752,8 @@ function streetScene(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     return { tint, haze };
   }
-  async function load(image) {
+  const posted=new Set();
+  async function load(image,ids,init=false) {
     const files = [
       ...Array.from({ length: 44 }, (_, i) => "view" + i),
       ...Array.from({ length: 4 }, (_, i) => "side" + i),
@@ -769,32 +770,30 @@ function streetScene(canvas) {
     const c = document.createElement("canvas");
     c.width = c.height = size;
     const g = c.getContext("2d");
-    let n = 0;
-    async function worker() {
-      while (n < files.length) {
-        const j = n++,
-          im = await image(files[j]);
-        if (j >= 44) pictures[j] = im;
-        g.clearRect(0, 0, size, size);
-        g.drawImage(im, 0, 0, size, size);
-        gl.texSubImage3D(
-          T,
-          0,
-          0,
-          0,
-          j,
-          size,
-          size,
-          1,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          c,
-        );
+    if(!vertices){
+      // Geometry only needs the original aspect ratios, not decoded pixels.
+      [[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[621,621],[500,487],[208,500],[500,479],[500,476],[528,547],[415,582],[535,570],[173,588],[589,2048],[300,600],[345,600],[193,480],[457,480],[168,480],[198,720],[443,442],[443,442],[443,442],[443,442],[443,442],[443,442],[443,442],[443,442],[195,405],[298,398],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[724,181],[360,388],[349,346],[317,395],[403,382],[508,508],[508,508],[508,508],[508,508],[508,508],[508,508],[350,414],[402,357],[402,359],[412,354],[406,406],[406,406],[406,406],[406,406],[406,406],[406,406],[406,406],[406,406],[406,406],[396,318],[179,383],[371,326],[348,332],[282,446],[346,357]].forEach(([width,height],i)=>pictures[i]={width,height});
+      build()
+    }
+    let n=0;
+    async function worker(){
+      while(n<ids.length){
+        const j=ids[n++];
+        if(posted.has(j))continue;
+        const im=await image(files[j]);
+        if(j>=44)pictures[j]=im;
+        if(!init)await new Promise(r=>setTimeout(r,12));
+        gl.bindTexture(T,tex);
+        // Upload only this layer. Regenerating the entire array at each gate stalls the GPU.
+        for(let m=0;m<10;m++){
+          const w=size>>m;
+          g.clearRect(0,0,w,w);g.drawImage(im,0,0,w,w);
+          gl.texSubImage3D(T,m,0,0,j,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,c)
+        }
+        posted.add(j);
       }
     }
-    await Promise.all(Array.from({ length: 4 }, worker));
-    gl.generateMipmap(T);
-    build();
+    await Promise.all(Array.from({length:init?4:1},worker));
   }
-  return { load, draw, props, pictures, cut, snip, reset };
+  return { load, draw, forget(ids){for(const j of ids)if(j>=44){const {width,height}=pictures[j];pictures[j]={width,height};posted.delete(j)}}, props, pictures, cut, snip, reset };
 }

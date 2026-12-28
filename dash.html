@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-  <head><script src="./isolate.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <head><link rel="preload" href="./city/start155.bin" as="fetch" crossorigin><script src="./isolate.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -188,18 +188,19 @@
         <p id="sub">破片も斬って連斬を伸ばそう。<br>ライフは3つ。光る物を斬ろう。</p>
         <div id="guide"><span><img src="./city/heart.svg" alt="ハート">斬ってライフを1つ回復</span><span><img src="./city/guard.svg" alt="盾">斬って次の衝突を1回防ぐ</span></div>
         <button id="revive" hidden>無料で続きから（1回だけ）</button>
-        <button id="go" disabled>準備中…</button>
+        <button id="go" disabled>疾走斬り</button>
 <button id="dashShare" hidden>共有</button><nav>
           <a href="./?home=1">ホーム</a><button id="snd">音 あり</button
           ><button id="quit2" hidden>やめる</button>
         </nav>
       </section>
     </main>
+<dialog id="stream155" style="color:white;background:#101f33;border:1px solid #dfbf83;border-radius:16px;text-align:center;padding:16px"><p></p><button>もう一度読み込む</button><button>ここで終わる</button></dialog>
 <link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="design151.css"><script>
       function loadScript(file, attempts = 0) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = file + (file==="dash.js"?"?rev=154":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
+          script.src = file + (["street.js","dash.js"].includes(file)?"?rev=155":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
           script.onload = resolve;
           script.onerror = () => {
             if (attempts === 2) return reject(new Error(file));
@@ -217,7 +218,12 @@
         go.onclick = () => location.reload();
       }
       window.addEventListener("error", failedStart, { once: true });
-      ["assets","impact","glass","combo","swipe-guard","arcade","playstats","friends","guide","records","catalog","screens","mix","music","flair","street","shuriken","odachi","dash"].reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
+      const scripts155=["assets","impact","glass","combo","swipe-guard","arcade","playstats","friends","guide","records","catalog","screens","mix","music","flair","street","shuriken","odachi","dash"];
+      for(const name of scripts155){
+        const link=document.createElement('link');link.rel="preload";link.as="script";
+        link.href=name+".js?rev="+(["street","dash"].includes(name)?"155":"design151");document.head.append(link)
+      }
+      scripts155.reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
     </script>
   </body>
 </html>

@@ -34,7 +34,7 @@
   let tone;
 
   const impacts = [],
-    tracks = [0, 1, 2, 3, 4].map((i) =>
+    tracks = () => [0, 1, 2, 3, 4].map((i) =>
       assets99.bytes(i===4?"./public/audio/glass-76.wav":"./city/impact" + i + ".wav")
         
         .catch(() => null),
@@ -72,7 +72,7 @@
       master.connect(c);
       arcadeMusic.attach(ac,master);mix.attach(ac,master);mix.enter("dash");
 
-      tracks.forEach(async (track, i) => {
+      tracks().forEach(async (track, i) => {
         try {
           const data = await track;
           if (data) impacts[i] = await ac.decodeAudioData(data);
@@ -616,7 +616,7 @@
       .filter((q) => !q.cut && !q.side && !q.bullet && q.z > 0)
       .map((q) => q.n);
     for (const wave of [[null, active], ...waves.slice(index, index + 2)]) {
-      const order = wave[1].slice().sort((a, b) => DEF[b].h - DEF[a].h);
+      const order = wave[1].filter(n=>DEF[n]).sort((a, b) => DEF[b].h - DEF[a].h);
       for (const name of order) {
         const d = DEF[name];
         if (!d.pixels || names.has(name)) continue;
@@ -654,7 +654,7 @@
       assets99.image("./city/"+DEF[n].id+"_out.webp?run=2")
         .then(async im=>{
           entry.tex=im;
-          if(nearArt.get(n)!==entry)return;
+          if(nearArt.get(n)!==entry||!DEF[n])return;
           entry.cut=await assets99.image("./city/"+DEF[n].id+"_in.webp?run=2");
         })
         .catch(() => {})
@@ -679,13 +679,65 @@
     }
   }
   const jsonAsset=assets99.json;
-  const image = async name=>{
-    const im=await assets99.image((name==="root-face"?"./public/art/":"./city/")+name+".webp?run=2");
-    if (phase === "load")
-      $("go").textContent =
-        "準備中　" + Math.min(99,Math.floor((++loaded / 307) * 100)) + "%";
-    return im;
-  };
+
+  function noteLoad(failed){
+    if(ledger.dev||!playStats.enabled())return;
+    try{
+      const key="zubaban.dash.load."+playStats.day();
+      const summary=playStats.read(key,{starts:0,ms:0,failures:0});
+      if(failed)summary.failures++;else{summary.starts++;summary.ms+=Math.round(performance.now())}
+      previewLocal.setItem(key,JSON.stringify(summary))
+    }catch{}
+  }
+  function alphaMask(ctx,canvas){
+    const w=canvas.width,h=canvas.height,rgba=ctx.getImageData(0,0,w,h).data;
+    const d=new Uint8Array(w*h);
+    for(let i=0;i<d.length;i++)d[i]=rgba[i*4+3];
+    return {w,h,d}
+  }
+  const startup=new Map(),decoded=new Map(),jobs=new Map(),sets=new Map();
+  const streetIDs=[[0,1,2,3,4,5,6,7,32,33,36,37,40,44,48,51,52,53,54,55,56,57,58],[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,34,35,38,39,41,42,43,45,46,47,49,50],
+    [85,86,87,91,92],[59,60,61,62,63,64,65,66,67,68],[75,76,77,78,79,80,83,84],
+    [69,70,71,72,73,74,81,82],[88,89,90,93,94],[95,96,97,104,105],[98,99,100,106,107],[101,102,103,108,109]];
+  // The first city block streams separately so a slow link need not fetch the piano before the first bike.
+  const early=[8,9,10,11,12,13,14,15,45,49,41];
+  streetIDs[1]=streetIDs[1].filter(j=>!early.includes(j));streetIDs[10]=early;
+  const layerNames=["view0","view1","view2","view3","view4","view5","view6","view7","view8","view9","view10","view11","view12","view13","view14","view15","view16","view17","view18","view19","view20","view21","view22","view23","view24","view25","view26","view27","view28","view29","view30","view31","view32","view33","view34","view35","view36","view37","view38","view39","view40","view41","view42","view43","side0","side1","side2","side3","view44","view45","view46","view47","r001_out","drinks_mid","overhead_mid","r005_mid","r002_mid","r006_mid","drinks_side","inn0","inn1","inn2","inn3","inn4","inn5","inn6","inn7","paperLamp","cask","hall0","hall1","hall2","hall3","hall4","hall5","hall6","hall7","hall8","hall9","hall10","hall11","kettle","ricepot","speaker","schooldesk","hall12","hall13","hall14","hall15","hall16","hall17","swivel","brief","meteor","solar","hall18","hall19","hall20","hall21","hall22","hall23","hall24","hall25","hall26","basket","milkBox","sugarStar","cocoa","cabinet","prize"];
+  const dialog=$("stream155"),[again,quitStream]=dialog.querySelectorAll("button");
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  let sectionArt=[],loadObject,source,blocking=null;
+  async function readPack(){
+    let bytes;
+    try{
+      const r=await fetch("./city/start155.bin",{signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(90000):undefined});
+      if(!r.ok||!r.body)throw Error("start155.bin");
+      const stream=r.body.getReader(),chunks=[];let total=0;
+      for(;;){
+        const {value,done}=await stream.read();if(done)break;
+        chunks.push(value);total+=value.length;loaded=Math.floor(35*Math.min(1,total/4226244))
+      }
+      bytes=new Uint8Array(await new Blob(chunks).arrayBuffer())
+    }catch{bytes=new Uint8Array(await assets99.bytes("./city/start155.bin"))}
+    const header=bytes.indexOf(10);
+    let offset=header+1;
+    for(const [name,size] of JSON.parse(new TextDecoder().decode(bytes.subarray(0,header)))){
+      startup.set(name,new Blob([bytes.subarray(offset,offset+size)],{type:"image/webp"}));offset+=size
+    }
+    if(offset!==bytes.length)throw Error("start155.bin");
+  }
+  async function image(name){
+    if(!decoded.has(name)){
+      const pending=(async()=>{
+        const blob=startup.get(name);
+        if(!blob)return assets99.image((name==="root-face"?"./public/art/":"./city/")+name+".webp?run=2");
+        const im=new Image(),url=URL.createObjectURL(blob);
+        try{im.src=url;await im.decode();loaded+=.26;return im}finally{URL.revokeObjectURL(url)}
+      })();
+      decoded.set(name,pending);pending.catch(()=>decoded.delete(name))
+    }
+    return decoded.get(name)
+  }
+  const progress=setInterval(()=>{if(performance.now()>=1000&&phase==="load")$("go").textContent="準備中　"+Math.min(99,Math.floor(loaded*100/48))+"%"},100);
   async function art() {
     function soundRing(){
       const c=document.createElement("canvas");c.width=c.height=256;const b=c.getContext("2d");
@@ -702,9 +754,6 @@
       for(let j=0;j<80;j++){const a=TAU*j/80,k=.81+.075*Math.sin(7*a)+.085*Math.cos(13*a);b.lineTo(150+149*k*Math.cos(a),102+99*k*Math.sin(a))}
       b.clip();b.drawImage(im,im.width*.22,im.height*.065,im.width*.53,im.height*.24,0,0,300,204);return c
     }
-    const tasks = [];
-    for(const name of ["bladeMove0","bladeMove1","coreBlade"])
-      tasks.push(async()=>{TEX[name]=[await image(name)]});
     const nightProps=[
       ["geta",.89,"timber","wood"],["lacquer",1.16,"silkIn","wood"],["kimono",1.78,"silkIn","cloth"],
       ["soulmirror",1.52,"hoops","ceramic"],["kasa",1.87,"hoops","paper"],["tubspirit",1.29,"oakIn","wood"],
@@ -731,19 +780,12 @@
       ["parasol",1.34,"hoops","paper"],["paperLamp",1.26,"hoops","paper"],
       ["micro",.94,"microIn","metal"],["oniLamp",1.74,"hoops","paper"],["wisp",.68,"wisp","paper"]
     ];
-    const shared=new Map();
-    function texture(name){
-      if(!shared.has(name))shared.set(name,image(name));
-      return shared.get(name);
-    }
+
     for(const [key,height_m,inside,mat] of nightProps)
       list.push({key,height_m,inside,mat,out:mat==="wood"?"saw":"paper",big:key==="haycart"?1:0,night:true});
-
-    for (const [arr, n, prefix] of [[chips, 9, "chip"]])
-      for (let j = 0; j < n; j++)
-        tasks.push(async () => (arr[j] = await image(prefix + j)));
-    for (const d of list)
-      tasks.push(async () => {
+    source=Object.fromEntries(list.map(d=>[d.key,d]));
+    const texture=image;
+    loadObject=async d=>{
         const n = d.key,
           icon = n === "aid" ? "heart" : n === "lid" ? "guard" : null,
           [tex, it, far] = d.night ? await Promise.all([n==="echo"?Promise.resolve(soundRing()):n==="stew"?splash():texture(n==="sugarShot"?"sugarStar":n),texture(d.inside)]).then(([a,b])=>[a,b,a]) : icon
@@ -776,11 +818,7 @@
           far,
           P: box(w, h),
           b: [-w / 2, -h, w / 2, 0],
-          al: {
-            d: b.getImageData(0, 0, c.width, c.height).data,
-            w: c.width,
-            h: c.height,
-          },
+          al: alphaMask(b,c),
         };
 
         b.globalCompositeOperation = "source-in";
@@ -788,24 +826,84 @@
         b.fillRect(0, 0, c.width, c.height);
         DEF[n].shadow = c;DEF[n].voice=itemVoice(DEF[n]);
         TEX[n] = [tex];
-      });
-    await Promise.all([
-      world.load(image),
-      ...Array.from({ length: 4 }, async () => {
-        while (tasks.length) await tasks.shift()();
-      }),
-    ]);
+    };
+    await starter;
+    await Promise.all([Promise.all(Array.from({length:9},async(_,i)=>chips[i]=await image("chip"+i))),
+      Promise.all([0,1,2,3].map(i=>image("section"+i))).then(a=>sectionArt=a),loadGroup(0)]);
+    await prepareSides(0);
   }
-
-  // Only the hit silhouettes close to the runner enter the blade simulation.
-  // Intact props remain in the depth-tested street; fragments use the normal blade.
-  let sideCursor = 0,
-    focusRow = -1;
+  const extras=["bike car aid lid","pole post soda letters dispenser","swivel brief files","paperLamp cask wisp","speaker schooldesk echo","kettle ricepot stew","meteor solar wisp","basket milkBox","sugarStar cocoa sugarShot","cabinet prize","flyer test pants vase bucket pot"];
+  async function loadGroup(i){
+    const route=dashRoute[Math.max(0,i-1)],names=new Set(extras[i].split(" "));
+    if(i&&i!==10)for(const row of waves)if(row[3]>=route.start&&row[3]<route.end)
+      for(const n of row[1])names.add(n==="fallpole"?"pole":n);
+    sets.set(i,names);
+    const todo=[...names].filter(n=>!DEF[n]);
+    await Promise.all([world.load(image,streetIDs[i],i===0),
+      ...Array.from({length:i?2:4},async()=>{
+        while(todo.length){
+          const n=todo.shift();
+          if(i)await delay(12);
+          await loadObject(source[n])
+        }
+      })]);
+    if(i===1){DEF.fallpole=DEF.pole;TEX.fallpole=TEX.pole}
+    if(i)await prepareSides(i);
+  }
+  function requestGroup(i){
+    if(i>10||jobs.has(i))return;
+    const entry={ready:false};jobs.set(i,entry);
+    loadGroup(i).then(()=>{
+      entry.ready=true;
+      if(i===10&&course.era===0)requestGroup(1);
+      else if(i>1&&i!==10&&course.era===0&&dist<100)retireGroup(i)
+    }).catch(e=>{entry.error=e;noteLoad(true);console.warn("区間の読み込み失敗",i,e)})
+  }
+  function retireGroup(i){
+    // Keep the launch set resident for immediate replays.
+    if(!i)return;
+    jobs.delete(i);sets.delete(i);
+    for(const n of Object.keys(DEF)){
+      if(n.startsWith("curb")||[...sets.values()].some(group=>group.has(n)))continue;
+      delete DEF[n];delete TEX[n]
+    }
+    for(const j of streetIDs[i])if(j>=44){
+      for(const n of Object.keys(DEF))if(n.startsWith("curb"+j+"_")){delete DEF[n];delete TEX[n]}
+    }
+    world.forget(streetIDs[i]);
+    const keep=new Set(startup.keys());
+    for(const [g,names] of sets){
+      for(const j of streetIDs[g])keep.add(layerNames[j]);
+      for(const n of names){
+        const d=source[n];
+        if(d.night){keep.add(n);keep.add(d.inside)}
+        else for(const f of ["out","mid","far","in","section"])keep.add(d.id+"_"+f)
+      }
+    }
+    for(const n of decoded.keys())if(!keep.has(n))decoded.delete(n);
+  }
+  function gateReady(i,dt,wait=3){
+    requestGroup(i);
+    const job=jobs.get(i);
+    if(job.ready){
+      if(blocking){dialog.close();blocking=null;ledger.clock(false);playStats.pause(false);last=performance.now()}
+      return true
+    }
+    if(!blocking){blocking={i,elapsed:0};clearInput();ledger.clock(true);playStats.pause(true)}
+    blocking.elapsed+=dt;
+    if(job.error||blocking.elapsed>=wait){
+      dialog.querySelector("p").textContent=job.error?"読み込めませんでした":"もう少し";
+      again.hidden=quitStream.hidden=!job.error;
+      if(!dialog.open)dialog.showModal()
+    }
+    return false
+  }
+  dialog.oncancel=e=>e.preventDefault();
+  again.onclick=()=>{if(!blocking)return;const i=blocking.i;jobs.delete(i);requestGroup(i);blocking.elapsed=3};
+  quitStream.onclick=()=>{dialog.close();blocking=null;course.warp=null;hp=1;finish(false)};
+  let sideCursor = 0,focusRow = -1;
   const cleared = new Set();
-  async function prepareSides() {
-    const inside = await Promise.all(
-      [0, 1, 2, 3].map((i) => image("section" + i)),
-    );
+  async function prepareSides(group) {
     const templates = [
       "vase",
       "signal",
@@ -824,12 +922,14 @@
     ];
     const textures = [0, 2, 3, 0, 0, null, 3, 1];
     for (const p of world.props) {
+      if(!streetIDs[group].includes(p.id))continue;
       const tex = world.pictures[p.id],
         index = p.id - 44,
         key = "curb" + p.id + "_" + p.h;
       p.key = key;
       if (DEF[key]) continue;
-      const base = DEF[p.id>=104?["basket","milkBox","sugarStar","cocoa","cabinet","prize"][p.id-104]:p.id>=91?["swivel","brief","meteor","solar"][p.id-91]:p.id>=81?["kettle","ricepot","speaker","schooldesk"][p.id-81]:p.id===67?"paperLamp":p.id===68?"cask":templates[index]],
+      const name = p.id>=104?["basket","milkBox","sugarStar","cocoa","cabinet","prize"][p.id-104]:p.id>=91?["swivel","brief","meteor","solar"][p.id-91]:p.id>=81?["kettle","ricepot","speaker","schooldesk"][p.id-81]:p.id===67?"paperLamp":p.id===68?"cask":templates[index];
+      const d=source[name], base=DEF[name]||{...d,it:sectionArt[textures[index]]||await image(d.id+'_section')},
         w = p.w,
         h = p.h,
         c = document.createElement("canvas");
@@ -837,17 +937,14 @@
       c.height = Math.ceil(h * PM);
       const b = c.getContext("2d");
       b.drawImage(tex, 0, 0, c.width, c.height);
+      if(group)await delay(1);
       DEF[key] = {
         ...base,
         w,
         h,
-        it: inside[textures[index]] || base.it,
+        it: sectionArt[textures[index]] || base.it,
         far: tex,
-        al: {
-          w: c.width,
-          h: c.height,
-          d: b.getImageData(0, 0, c.width, c.height).data,
-        },
+        al: alphaMask(b,c),
         b: [-w / 2, -h, w / 2, 0],
         P: box(w, h),
       };
@@ -856,6 +953,7 @@
       DEF[key].voice=itemVoice(DEF[key]);TEX[key] = [tex];
     }
   }
+
   function addSides(prev) {
     while (
       sideCursor < world.props.length &&
@@ -1441,6 +1539,8 @@
     sideCursor = 0;
     focusRow = -1;
     cleared.clear();
+    for(const [i,j] of jobs)if(i>1&&j.ready)retireGroup(i);
+    requestGroup(10);if(jobs.get(10).ready)requestGroup(1);
     world.reset();
     prefetch(0);
     $("quit").hidden = false;
@@ -1814,6 +1914,7 @@
     last = performance.now();
   }
   function pause() {
+    if(blocking)return;
     if (phase === "run" && !over){guide129.hide();clearInput()}
     if (phase === "run" && !over)
       panel("pause", "一時停止", Math.floor(dist) + " m", ZONE[zone], "再開");
@@ -2251,6 +2352,9 @@
   function advance(dt) {
     course.recovery=Math.max(0,course.recovery-dt);
     const cap=rules.gates[course.era];
+    if(!over&&course.era===0&&dist>=48&&!gateReady(10,dt,0))return null;
+    if(!over&&course.era===0&&dist>=165&&!gateReady(1,dt,0))return null;
+    if(!over&&course.era<dashRoute.length-1&&cap-dist<=305)requestGroup(course.era+2);
     if(!over&&!course.warp&&dist>=cap&&course.era+1<dashRoute.length){
       const next=course.era+1;
       course.warp={next,age:0};clearInput();big=mask=null;
@@ -2259,7 +2363,10 @@
     if(course.warp){
       const w=course.warp,target=dashRoute[w.next];w.age+=dt;
       if(w.age>=.32&&course.era!==w.next){
+        if(!gateReady(w.next+1,dt)){w.age=.32;return null}
+        const previous=course.era+1;
         course.era=w.next;odachi.clear();items=[];fx=[];trail=[];stagePool=[];
+        if(previous===1)retireGroup(10);retireGroup(previous);nearArt.clear();queue=[];
         course.boss=null;course.lastX=null;course.pulse=0;course.wires.clear();
         shake=flash=stickT=0;glassHit=null;cam.x=cam.y=0;
         zone=zoneAt(dist);hud();
@@ -2337,7 +2444,7 @@
         u + i < A.w &&
         v >= 0 &&
         v < A.h &&
-        A.d[(v * A.w + u + i) * 4 + 3] > 40
+        A.d[v * A.w + u + i] > 40
       )
         return true;
     return false;
@@ -2425,7 +2532,7 @@
   shuriken.bind(cv,()=>visualSword==="shuriken"&&phase==="run"&&!course.warp&&!over&&mode>=0,
     toW,(kind,gain)=>{audio();shuriken.fx(osc,nz,kind,gain)});
   cv.addEventListener("pointerdown", (e) => {
-    if (course.warp || phase !== "run" || inp.on || mode < 0 || over) return;
+    if (blocking || course.warp || phase !== "run" || inp.on || mode < 0 || over) return;
     audio();
     ledger.next();inp.dir=null;inp.on = true;
     inp.id = e.pointerId;
@@ -2464,6 +2571,7 @@
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
   function step(dt0) {
+    if(blocking&&!gateReady(blocking.i,dt0))return;
     t += dt0;
     if(glassHit)glassHit.age+=dt0;shake *= Math.exp(-8 * dt0);
     flash = Math.max(0, flash - dt0 * 3.5);
@@ -3362,8 +3470,10 @@
     try {
       const old = world;
       world = streetScene($("street"));
-      await world.load(image);
-      await prepareSides();
+      for(const i of sets.keys()){
+        await world.load(image,streetIDs[i],true);
+        await prepareSides(i)
+      }
       const remap = (p) => world.props[old.props.indexOf(p)];
       for (const q of items) if (q.side) q.side = remap(q.side);
       const past = Array.from(cleared, remap);
@@ -3382,19 +3492,20 @@
   size();
   addEventListener("resize", () => {
     size();
-    if (phase !== "load") render();
+    if (phase !== "load"&&phase!=="failed") render();
   });
-  Promise.all([art(),catalog.ready])
-    .then(()=>prepareSides())
+  const starter=readPack();
+  Promise.all([starter,art(),catalog.ready])
+    .finally(()=>clearInterval(progress))
     .then(() => {
       prefetch(0);
+      performance.mark("dash-ready");noteLoad(false);
       phase = "title";
       $("go").disabled = false;
       $("go").textContent = "ズバる";
       zone = 0;
       newRun();
-      DEF.fallpole = DEF.pole;
-      TEX.fallpole = TEX.pole;
+
       try {
         if (previewSession.getItem("dashGo") === "yes") {
           previewSession.removeItem("dashGo");
@@ -3416,7 +3527,7 @@
     })
     .catch((e) => {
       console.error(e);
-      phase = "failed";$("menu").hidden=false;$("hud").hidden=true;
+      noteLoad(true);phase = "failed";$("menu").hidden=false;$("hud").hidden=true;
       $("sub").textContent =
         "読み込めませんでした。通信状態を確認して再度お試しください。";
       $("go").textContent = "もう一度読み込む";

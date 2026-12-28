@@ -219,5 +219,18 @@
   <div id="roomEnd" hidden><button id="roomAgain">もう一回ズバる</button><button id="roomShare">共有</button></div>
 </section>
 <script src="./room-sections.js"></script><script src="./musou.js"></script><script src="daily.js?rev=150"></script><script src="opening.js?rev=150"></script><script src="./combo.js"></script><script src="./swipe-guard.js"></script><script src="./app.js?rev=150"></script>
-  </body>
+  <script>
+(()=>{
+ const c=navigator.connection;
+ if(c&&(c.saveData||/2g|3g/.test(c.effectiveType)||c.downlink<4))return;
+ let once=false;
+ function warm(){
+   if(once||document.hidden||!navigator.onLine)return;
+   once=true;
+   fetch("./city/start155.bin",{priority:"low"}).then(r=>r.ok&&r.arrayBuffer()).catch(()=>{once=false})
+ }
+ document.getElementById("runCity").addEventListener("click",warm);
+ const timer=setInterval(()=>{if(document.getElementById("runCity").getClientRects().length){clearInterval(timer);setTimeout(warm,1800)}},1500)
+})();
+</script></body>
 </html>
