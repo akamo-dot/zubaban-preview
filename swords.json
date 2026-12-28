@@ -38,26 +38,5 @@
     "sound": "claw",
     "weight": 1,
     "level": 1
-  },
-  {
-    "id": "odachi",
-    "name": "妖刀",
-    "reading": "ようとう",
-    "description": "残り火で3秒間、次の物も斬れる",
-    "access": "paid",
-    "effect": "odachi",
-    "sound": "odachi",
-    "weight": 1.6,
-    "level": 1
-  },
-  {
-    "id": "shuriken",
-    "name": "手裏剣",
-    "description": "なぞった物に手裏剣が飛ぶ",
-    "effect": "shuriken",
-    "sound": "shuriken",
-    "weight": 0.55,
-    "access": "paid",
-    "level": 1
   }
 ]

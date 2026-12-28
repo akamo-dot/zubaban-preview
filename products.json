@@ -95,22 +95,6 @@
       "kind": "room",
       "price": null,
       "public": false
-    },
-    {
-      "id": "odachi",
-      "name": "妖刀",
-      "kind": "weapon",
-      "price": null,
-      "public": true,
-      "prototype": true
-    },
-    {
-      "id": "shuriken",
-      "name": "手裏剣",
-      "kind": "weapon",
-      "price": null,
-      "public": true,
-      "prototype": true
     }
   ],
   "thresholds": {

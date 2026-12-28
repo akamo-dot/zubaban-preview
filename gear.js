@@ -296,12 +296,6 @@ const gear = (() => {
     else edgeSound(k);
   }
   async function init() {
-    const cursed=new Image();
-    cursed.onload=()=>{
-      const c=mk(cursed.width,cursed.height);c.getContext("2d").drawImage(cursed,0,0);
-      icons.set("odachi",c)
-    };
-    cursed.src="./public/art/yoto.png";
     [list, stages] = await Promise.all(
       ["swords", "targets"].map(async (n) =>
         (await fetch("./" + n + ".json")).json(),

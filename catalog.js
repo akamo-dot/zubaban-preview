@@ -129,7 +129,7 @@ const catalog=(()=>{
  }
  function dashWeapon(){
    let a;try{a=JSON.parse(previewSession.getItem("dashWeapon"))}catch{}
-   if(!a)return "katana";
+   if(!a||!["kitchen","katana","claw","beam"].includes(a.id))return "katana";
    if(current.weapon)end("weapon");
    if(a.trial){pending.weapon=a.id;previewSession.removeItem("dashWeapon");return activate(a.id)?a.id:"katana"}
    return !item(a.id)||(a.unlock&&["1","2"].includes(previewSession.getItem("settings.unlock")))||ledger.dev&&a.unlock?a.id:"katana"
