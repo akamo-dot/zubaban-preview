@@ -1,6 +1,6 @@
 "use strict";
 const guide129=(()=>{
- const key="zubaban.coach.1",data=playStats.read(key,{}),ready=assets99.json("./levels.json?ab=3");
+ const key="zubaban.coach.1",data=playStats.read(key,{}),ready=assets99.json("./levels.json?rev=150");
  let current=null,settings,tip,timer,at=0;
  const save=()=>{try{previewLocal.setItem(key,JSON.stringify(data))}catch{}};
  ready.then(x=>settings=x);

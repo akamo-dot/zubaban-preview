@@ -19,7 +19,7 @@
   {
     "id": "desk",
     "type": "assembly",
-    "name": "仕事机",
+    "name": "仕事場",
     "image": "art/desk_monitor_out.webp",
     "background": "art/office.webp",
     "access": "free",

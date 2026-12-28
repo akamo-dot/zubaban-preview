@@ -308,3 +308,5 @@ function bootRetry(error){
   b.textContent="もう一度読み込む";b.onclick=()=>location.reload();
   d.append(b);document.body.append(d);d.showModal()
 }
+
+$("menu").addEventListener("scroll",()=>document.body.style.setProperty("--scroll150",-$("menu").scrollTop+"px"),{passive:true});

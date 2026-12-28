@@ -70,7 +70,7 @@ const daily=(()=>{
    if(!card){card=document.createElement("button");card.id="later111";$("goal129").before(card)}
    const r=read();
    card.innerHTML="<b>今日の一太刀</b><span></span>";
-   card.lastChild.textContent=r?.date===today?ratio(r)+"　"+points(r)+"点 ›":"まだ斬っていない ›";
+   card.lastChild.textContent=r?.date===today?(r.first??r.pct).toFixed(2)+"%　"+points(r)+"点":"まだ斬っていない";
    card.onclick=()=>present()
  }
  function week(d,leave,animate){

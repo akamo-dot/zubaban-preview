@@ -72,7 +72,7 @@ function trainScene(base,host,id){
      s.mark=h;s.last=s.t;if(!mix.old)nz("bandpass",4440,3170,18,.105,1.1,0,false,.001);
      if(s.desk){
        nz("bandpass",5600,3500,19,.27,.91);s.scars.push(h);
-       if(s.scars.length>18)s.scars.shift();$("read").textContent="はじかれた"
+       if(s.scars.length>18)s.scars.shift();$("read").textContent="包丁では斬れない。"
      }else{
        s.ph="stuck";s.age=0;
        nz("lowpass",1240,170,2,.122,1,0,false,.001,true);

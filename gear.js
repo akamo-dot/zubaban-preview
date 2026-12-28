@@ -7,7 +7,13 @@ const gear = (() => {
     unlocked = false, trueMaster = false, changeMaster,
     onUse = null;
 
-  const available = o=>catalog.can(o.id)|| (o.type==="suite" ? (o.id==="suite_balloon"?unlocked:trueMaster) : stages.includes(o)&&pathA.p?.legacyStages||unlocked || o.access!=="paid" && (pathA.p?.level||1)>=pathA.gate(o.id));
+  const available=o=>{
+    if(unlocked&&o.type!=="suite")return true;
+    if(o.id==="desk"||o.id==="katana")return pathA.sword;
+    if(o.id==="maki")return pathA.straw;
+    if(o.type==="suite")return catalog.can(o.id)||(o.id==="suite_balloon"?unlocked:trueMaster);
+    return catalog.can(o.id)||o.access!=="paid"&&(pathA.p?.level||1)>=pathA.gate(o.id)
+  };
   const icons = new Map();
   function icon(id) {
     if(id==="shuriken")return shuriken.icon();
@@ -182,7 +188,7 @@ const gear = (() => {
     im.src = o.id==="odachi"?"./public/art/yoto.png":o.card ? "./public/" + o.card : icon(o.id).toDataURL();
     return im;
   }
-  function row(id, items, action, selected = equipped, loan=null) {
+  function row(id, items, action, selected = equipped) {
     const rail = $(id),
       parent = rail.parentElement;
     rail.replaceChildren();
@@ -195,7 +201,7 @@ const gear = (() => {
       b.type = "button";
       b.dataset.id = o.id;
       name.textContent = o.id==="suite_tv"?"リビング":o.name;
-      const locked = o!==loan&&!available(o);
+      const locked = !available(o);
       b.className =
         "tile" + (locked ? " locked" : "") + (o === selected ? " chosen" : "");
       if(locked&&catalog.item(o.id)){
@@ -214,15 +220,20 @@ const gear = (() => {
               : "マスター";
       if (!locked) status.textContent = (o===selected?"✓ ":"")+(o.access==="future"?"使用可":o.practice&&!onUse?"試し斬りへ":o===selected?"選択中":"使用可");
       if(catalog.can(o.id))status.textContent="お試し";
-      if(o===loan)status.textContent="仕事机で貸出中";
       b.append(picture(o), name, status);if(o.id==="odachi"||o.id==="shuriken"){b.title=o.description;if(locked)status.textContent=catalog.read().used[o.id]?"試作中":"無料で1プレイ"}
       if(id==="cards"){
-        const n=document.createElement("em");n.textContent=ledger.stat(o.name);b.append(n)
+        if(!locked)status.textContent=ledger.stat(o.name);
+        else if(catalog.item(o.id))status.innerHTML="<b>"+catalog.price(o.id)+"</b>　お試し";
+        else {
+          const condition=o.id==="maki"?"大根を10太刀":"日本刀で開く";
+          status.innerHTML=lock+" "+condition;
+          b.setAttribute("aria-label",o.name+"　"+condition);b.disabled=true
+        }
       }
       b.onclick = () => {
         audio();
         if(locked&&catalog.item(o.id))return catalog.offer(o.id,()=>action(o));
-        if (o!==loan&&!available(o)) status.textContent=pathA.lock(o.id);
+        if (!available(o)) status.textContent=pathA.lock(o.id);
         else action(o);
       };
       rail.append(b);
@@ -256,8 +267,7 @@ const gear = (() => {
     $("chooseGear").title = o.name;
     $("chooseGear").querySelector("img").src = o.id==="odachi"?"./public/art/yoto.png":icon(o.id).toDataURL();
   }
-  function choose(cb,standard=false,deskSelection=null) {
-    const loan=deskSelection&&!available(this.deskSword)?this.deskSword:null;
+  function choose(cb,standard=false,selection=null) {
     onUse = cb;
     blades.stop();
     const choices = cb&&!standard
@@ -272,14 +282,14 @@ const gear = (() => {
       choices,
       (b) => {
         if(!catalog.item(b.id)&&$("arena").hidden)catalog.end("weapon");
-        if(!deskSelection){practiceItem = b.practice ? b : null;
-          if (!b.practice) use(b)}
+        practiceItem = b.practice ? b : null;
+        if (!b.practice) use(b)
         $("armory").close();
         if (onUse) onUse(b);
         else if (b.practice) $("maki").click();
         else preview(b.id);
       },
-      deskSelection||(cb&&!standard ? practiceItem || equipped : equipped),loan,
+      selection||(cb&&!standard ? practiceItem || equipped : equipped),
     );
     $("gearLabel").textContent = unlocked
       ? trueMaster?"真のマスター":"マスター・全武器"
@@ -298,7 +308,7 @@ const gear = (() => {
   async function loadStages(){
     stages=[];
     try{
-      await catalog.ready;const rows=await assets99.json("./targets.json?ab=1");
+      await catalog.ready;const rows=await assets99.json("./targets.json?rev=150");
       if(!Array.isArray(rows))return false;
       const valid=rows.filter(o=>o&&o.id&&o.name&&Array.isArray(o.parts)&&catalog.public(o.id));
       if(!["desk","maki","root","kyuri"].every(id=>valid.some(o=>o.id===id)))return false;
@@ -394,7 +404,6 @@ const gear = (() => {
     get targets() {
       return stages;
     },
-    get deskSword(){return list.find(o=>o.id==="katana")},
     get practiceItem() {
       return practiceItem || equipped;
     },

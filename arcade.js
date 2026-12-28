@@ -56,7 +56,7 @@ const arcade=(()=>{
    const menu=el("menu"),nav=menu.querySelector("nav");
    el("install").setAttribute("aria-label","ホーム画面に置く");el("m1").hidden=true;el("m1").disabled=true;
    const cards=el("modes");
-   for(const id of ["runCity","m0","maki","m2","m3","m4"])cards.append(el(id));
+   for(const id of ["maki","m0","runCity","m3","m2","m4"])cards.append(el(id));
    const profile=el("identity"),form=el("profileEdit");
    profile.append(el("journey"));menu.append(profile);
    const draw=()=>{el("avatar").src=player.photo||"./192.png";el("nick").textContent=player.name||"プレイヤー"};

@@ -9,13 +9,13 @@
       "reward": "千枚斬りが開く",
       "pic": "cabbage_out",
       "opens": [
-        "sen",
-        "root"
+        "sen"
       ],
       "action": "kyuri",
       "play": "sen",
       "unit": "太刀",
-      "lock": "きゅうりを10太刀斬ると開く"
+      "lock": "きゅうりを10太刀斬ると開く",
+      "compact": "きゅうりを10太刀"
     },
     {
       "level": 2,
@@ -39,13 +39,15 @@
       "event": "challenge",
       "goal": 1,
       "label": "包丁で巻藁に挑む",
-      "reward": "日本刀がもらえる",
+      "reward": "日本刀を獲得",
+      "notice": "仕事場が開いた",
       "pic": "sword",
       "opens": [
-        "katana"
+        "katana",
+        "desk"
       ],
       "action": "challenge",
-      "play": "katana",
+      "play": "workplace",
       "unit": "回",
       "lock": "包丁で巻藁に挑むと開く"
     },
@@ -64,7 +66,8 @@
       "action": "katana",
       "play": "ken",
       "unit": "太刀",
-      "lock": "日本刀で巻藁を15太刀斬ると開く"
+      "lock": "日本刀で巻藁を15太刀斬ると開く",
+      "compact": "巻藁を15太刀"
     },
     {
       "level": 5,
@@ -80,7 +83,8 @@
       "action": "ken",
       "play": "spot",
       "unit": "回",
-      "lock": "剣豪で3回斬ると開く"
+      "lock": "剣豪で3回斬ると開く",
+      "compact": "剣豪で3回"
     },
     {
       "level": 6,
@@ -89,7 +93,8 @@
       "goal": 40,
       "label": "斬り放題で一度に40太刀",
       "reward": "部屋お試し券 1枚",
-      "pic": "room", "ticket":"room",
+      "pic": "room",
+      "ticket": "room",
       "opens": [],
       "action": "normal",
       "play": "rooms",
@@ -104,7 +109,8 @@
       "goal": 5,
       "label": "千枚斬り・指定斬りで計5回",
       "reward": "武器お試し券 1枚",
-      "pic": "weapon", "ticket":"weapon",
+      "pic": "weapon",
+      "ticket": "weapon",
       "opens": [],
       "action": "sen",
       "play": "weapons",
@@ -115,7 +121,7 @@
       "name": "師範",
       "event": "desk",
       "goal": 3,
-      "label": "剣豪で仕事机を3回",
+      "label": "剣豪で仕事場を3回",
       "reward": "刃の光の色が選べる",
       "pic": "light",
       "opens": [
@@ -200,7 +206,8 @@
     "start": "目標をやる",
     "later": "あとで",
     "nowPlay": "すぐ遊ぶ",
-    "help": "遊び方", "replay":"選ぶと次のプレイで案内をもう一度表示します。",
+    "help": "遊び方",
+    "replay": "選ぶと次のプレイで案内をもう一度表示します。",
     "close": "閉じる",
     "left": "あと",
     "join": "で、",
@@ -208,7 +215,8 @@
     "done": "達成",
     "room": "部屋",
     "weapon": "武器",
-    "alternative": "か", "fallbackReward":"で、部屋券1枚",
+    "alternative": "か",
+    "fallbackReward": "で、部屋券1枚",
     "times": "回",
     "seal": "皆伝",
     "back": "戻る"

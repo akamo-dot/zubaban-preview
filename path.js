@@ -8,7 +8,13 @@ const pathA=(()=>{
  const fresh=level=>({level,n:0,total:0,tries:0,light:"#b2faff",mastered:level>=10,gold:false,newModes:[],since:Date.now()});
  const gate=id=>1+(levels?.find(r=>r.opens.includes(id))?.level||0);
  const lock=id=>levels.find(r=>r.opens.includes(id))?.lock;
- const amount=()=>rule().event==="total"?p.total:rule().event==="normal"?Math.max(run,p.n):p.n;
+ function amount(){
+   const e=rule().event;
+   if(e==="kyuri"||e==="root")return ledger.progress(e);
+   if(e==="katana")return Math.max(p.n,ledger.progress(e));
+   if(e==="challenge"&&p.hasSword)return 1;
+   return e==="total"?p.total:e==="normal"?Math.max(run,p.n):p.n
+ }
  const left=()=>Math.max(0,rule().goal-amount());
  function remaining(short=false){
    const r=rule();
@@ -45,7 +51,7 @@ const pathA=(()=>{
      MODES.forEach(([id],i)=>{
        const b=$("m"+i),locked=!allowed(gate(id));
        b.disabled=false;b.classList.toggle("sealed",locked);b.classList.toggle("just129",!locked&&p.newModes.includes(id));
-       if(locked)b.querySelector("small").textContent=lock(id);
+       if(locked)b.querySelector("small").textContent=levels[gate(id)-2].compact||lock(id);
      });
      $("ken").disabled=$("blade").dataset.effect==="shuriken"||!allowed(5);$("ken").title=allowed(5)?"":lock("ken");
      $("levelPick").value=p.level;
@@ -59,7 +65,7 @@ const pathA=(()=>{
  function promote(){
    const old=rule();grant(old);
    friendTest.progress("達成",old.level,Date.now()-p.since);
-   pending.push(old);
+   if(old.event!=="challenge"||!p.presentedSword)pending.push(old);
    for(const id of old.opens)if(["sen","spot","setsuna"].includes(id))p.newModes.push(id);
    if(old.level===10){p.gold=true;gear.repaint()}
    else{if(old.level===9)p.mastered=true;p.level++}
@@ -69,6 +75,10 @@ const pathA=(()=>{
  function record(event,n=1,cuts=n){
    if(!ready||n<=0)return;
    p.total+=cuts;
+   if(event==="challenge"&&!p.hasSword&&p.level<4){
+     p.hasSword=true;
+     if(p.level<3){pending.push(levels[2]);schedule()}
+   }
    if(!p.gold){
      const r=rule();
      if(r.event===event){
@@ -91,15 +101,16 @@ const pathA=(()=>{
  }
  function reveal(){
    const got=pending.splice(0),last=got.at(-1);guide129.hide();
+   const sword=got.find(o=>o.event==="challenge");if(sword){p.presentedSword=true;save()}
    const d=box("award129",L.level+p.level+"　"+rule().name);
-   for(const item of got){const row=node("div");row.className="reward129";row.innerHTML=art(item)+"<b>"+item.reward+"</b>";d.append(row)}
-   function choose(go){for(const r of got)friendTest.progress(go?"すぐ遊ぶ":"あとで",r.level);d.close();if(go)start(last.play)}
-   d.append(button(L.nowPlay,()=>choose(true)),button(L.later,()=>choose(false)));
+   for(const item of got){const row=node("div");row.className="reward129";row.innerHTML=art(item)+"<b>"+item.reward+"</b>";if(item.notice)row.append(node("b",item.notice));d.append(row)}
+   function choose(go){for(const r of got)friendTest.progress(go?"すぐ遊ぶ":"あとで",r.level);d.close();if(go)start((sword||last).play)}
+   d.append(button(sword?"すぐ斬る":L.nowPlay,()=>choose(true)),button(L.later,()=>choose(false)));
    d.oncancel=e=>{e.preventDefault();choose(false)};d.showModal();if(!mute)mix.dodon()
  }
  function start(action){
    audio();if(matGame.active)$("practiceHome").click();else if(state!=="menu")toMenu();
-   const table={kyuri:["kyuri","kitchen"],root:["root","kitchen"],challenge:["maki","kitchen"],katana:["maki","katana"],ken:["maki","katana",true],desk:["desk","katana",true]};
+   const table={workplace:["desk","katana"],kyuri:["kyuri","kitchen"],root:["root","kitchen"],challenge:["maki","kitchen"],katana:["maki","katana"],ken:["maki","katana",true],desk:["desk","katana",true]};
    if(table[action])return matGame.direct(...table[action]);
    if(action==="rooms")return matGame.enter();
    if(action==="weapons")return gear.choose(null);
@@ -149,7 +160,7 @@ const pathA=(()=>{
    const cfg=await guide129.ready;levels=cfg.levels;L=cfg.text;
    const raw=read(key,null);
    const prev=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:null;
-   p={...fresh(prev?1:["v1-rank","v1-best","v1-rec","v1-hard","target","hint"].some(k=>read("kirihodai-"+k,null)!=null)?5:1),...prev};
+   p={...fresh(1),...prev};
    if(!Number.isInteger(p.level)||!levels[p.level-1])p.level=1;
    for(const field of ["n","total","tries"])if(!Number.isSafeInteger(p[field])||p[field]<0)p[field]=0;
    if(p.staged){
@@ -160,10 +171,10 @@ const pathA=(()=>{
    p.newModes=Array.isArray(p.newModes)?p.newModes.filter(k=>["sen","setsuna","spot"].includes(k)):[];
    p.gold=p.gold===true&&p.level===10;
    if(p.level===3&&(p.wood||p.n>0)){p.level=4;p.n=0}
-   if(!p.v129){p.legacyStages=!!prev||p.level>1;p.v129=true}
+   p.v129=true;delete p.legacyStages;
    delete p.wood;delete p.teacher;delete p.day;
    for(const r of levels)if(r.level<p.level)grant(r);
-   if(p.level>=4)gear.equip("katana");
+   if(p.level>=4||p.hasSword===true)gear.equip("katana");
    $("journey").onclick=resume;
    for(const r of levels)$("levelPick").add(new Option(r.level+" "+r.name,r.level));
    $("levelPick").onchange=e=>selectLevel(+e.target.value);
@@ -177,7 +188,7 @@ const pathA=(()=>{
    while(!p.gold&&(!left()||rule().fallback&&p.tries>=rule().fallback))promote()
  }
  return {init,mount,update,record,save,allowed,resume,gate,lock,play,
-    get reward(){return p.gold?L.all:remaining()},
+    get sword(){return !!p&&(p.level>=4||p.hasSword===true)},get straw(){return !!p&&(p.level>=3||ledger.progress("root")>=10)},get reward(){return p.gold?L.all:remaining()},
     get freeze(){return false},get p(){return p},get limit(){return levels[2].goal},
     get light(){return p.gold?"#ffce44":allowed(9)||catalog.title?p.light:"#b2faff"},
     resetRun(){counted=false;run=0;update()},

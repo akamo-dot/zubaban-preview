@@ -19,7 +19,7 @@ const ledger=(()=>{
    return r
  };
  let data=read(key,null),run,seq=0,last;
- const alias=t=>t==="テレビ台"?"リビング":t;
+ const alias=t=>t==="テレビ台"?"リビング":t==="仕事場"?"仕事机":t;
  if(!valid(data)||!valid(data.rows))data=null;else if(!Number.isFinite(data.total))data.total=0;
  if(!data){
    data={rows:{},total:0};
@@ -76,7 +76,7 @@ const ledger=(()=>{
      friendTest.reviveTime?.(item,ms)
    }
    friendTest.score(v);run.done=true;refresh();best(k);const r=row(k);
-   if(!run.revived)r.plays++;
+   if(!run.revived&&!run.started)r.plays++;
    data.total+=cuts-(run.saved||0);r.cuts+=cuts-(run.saved||0);run.saved=cuts||0;
    if(m==="practice"){
      if(cuts||pops)r.fresh=true;
@@ -104,7 +104,7 @@ const ledger=(()=>{
    if(run&&!run.done&&(run.cuts||run.pops||run.revived)){const [v,c]=run.sample?.()||[0];end(v,c,true)};
    run=null
  }
- function stat(t){const r=row(alias(t));return (t==="バルーン"?(r.pops??(r.plays?"－":0))+"個":r.cuts+"太刀")+"・"+r.plays+"回"}
+ function stat(t){const r=row(alias(t));if(!r.cuts&&!r.pops)return "まだ斬っていない";return (t==="バルーン"?(r.pops??(r.plays?"－":0))+"個":r.cuts+"太刀")+"・"+r.plays+"回"}
  function home(consume=false){
    if(!document.querySelector("#maki small"))return;
    refresh();
@@ -121,14 +121,12 @@ const ledger=(()=>{
      write(id,none?"まだ記録なし":ks.map((t,i)=>"<em>"+tiers[i]+value(t)+"</em>").join(""),ks)
    }
    for(const [i,k] of Object.keys(names).entries()){
-     const r=row(k);
-     write("m"+(i+2),best(k)==null?"まだ記録なし":"<div>"+(k==="setsuna"?"最速 ":"最高 ")+value(k)+"</div><div>"+r.plays+"回</div>",[k])
+     write("m"+(i+2),best(k)==null?"記録なし":value(k),[k])
    }
    const all=targets.filter(k=>data.rows[k]);
-   const top=all.sort((a,b)=>row(b).cuts-row(a).cuts)[0];
    const total=all.reduce((s,t)=>s+row(t).cuts,0);
    const gold=all.some(k=>row(k).fresh)?' class="gold111"':'';
-   write("maki",total?'<b'+gold+'>合計 '+total.toLocaleString()+'太刀</b><div>'+top+' '+row(top).cuts+'太刀</div>':"まだ記録なし",all);
+   write("maki",'<b'+gold+'>合計 '+total.toLocaleString()+'太刀</b>',all);
    if(consume)save()
  }
  function details(){
@@ -152,7 +150,7 @@ const ledger=(()=>{
      }
      if(history)h+="<small>難易度不明の過去分 "+history+"回</small>"
    }
-   h+="<h3>試し斬り</h3>"+targets.map(t=>"<section>"+t+"　"+stat(t)+"</section>").join("");
+   h+="<h3>試し斬り</h3>"+targets.map(t=>"<section>"+(t==="仕事机"?"仕事場":t)+"　"+stat(t)+"</section>").join("");
    return h
  }
  addEventListener("pagehide",leave);
@@ -169,7 +167,18 @@ const ledger=(()=>{
    if(base===v)return "自己最高タイ";
    return (fresh?"自己新記録　":"自己最高まで ")+format(k,Math.abs(v-base))+(fresh?"更新":"")
  }
- return {clock:clock132,eligible(){clock132();return !!run&&!run.revived&&run.ms>=30000},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
+ function checkpoint(weapon){
+   if(!run||run.done||run.m!=="practice"||run.cuts===(run.saved||0))return;
+   const r=row(run.k),n=run.cuts-(run.saved||0);
+   if(!run.started){r.plays++;run.started=true}
+   if(run.k==="巻藁"&&weapon==="katana")r.katana=(r.katana||0)+n;
+   r.cuts+=n;data.total+=n;run.saved=run.cuts;save()
+ }
+ function progress(event){
+   if(event==="katana")return Number(row("巻藁").katana)||0;
+   return event==="root"?row("大根").cuts:event==="kyuri"?row("きゅうり").cuts:0
+ }
+ return {checkpoint,progress,clock:clock132,eligible(){clock132();return !!run&&!run.revived&&run.ms>=30000},get swings(){return run?.cuts||0},dashRank,difference,begin,end,leave,stat,home,details,get last(){return last},get active(){return run&&!run.done},
  cut(flame){if(run&&!run.done&&(flame||run.seq!==seq)){run.cuts++;if(!flame)run.seq=seq;return true}return false},
  next(){seq++},pop(){if(run)run.pops++},revive(){if(run?.done&&!run.revived){if(run.prior){refresh();row(run.k).scores=run.prior;save()}run.done=false;run.revived=true;run.ms=0;clock132(false);return true}return false},
  get dev(){return new URLSearchParams(location.search).get("dev")==="1"}}

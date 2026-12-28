@@ -73,7 +73,7 @@ window.matGame = (() => {
     blade = gear.practiceItem;
     $("stageBlade").textContent = "武器　" + blade.name + "　›";
 
-    const order = ["desk","maki","root","kyuri","suite_tv","suite_pantry","suite_museum","suite_balloon"];
+    const order = ["kyuri","root","maki","desk","suite_tv","suite_pantry","suite_museum","suite_balloon"];
     const priority=o=>order.includes(o.id)?order.indexOf(o.id):10;
     if(!targets.length){$("cards").replaceChildren();return retry(()=>reload())}
     gear.stages(
@@ -81,16 +81,24 @@ window.matGame = (() => {
         (a, b) =>
           priority(a)-priority(b)||Number(a.type==='suite')-Number(b.type==='suite')||a.level-b.level,
       ),
-      open,
+      pick,
     );
     const rack=$("stageRack");rack.scrollTop=listY;
     const tile=rack.querySelector('[data-id="'+selectedId+'"]');
     if(tile){const a=tile.getBoundingClientRect(),r=rack.getBoundingClientRect();rack.scrollTop+=Math.max(0,a.bottom-r.bottom)+Math.min(0,a.top-r.top)}
   }
+  function pick(t){
+    if(!["desk","maki"].includes(t.id)||gear.practiceItem.id!=="kitchen"||!gear.available({id:"katana"}))return open(t);
+    const d=document.createElement("dialog");d.className="path129";
+    const go=document.createElement("button"),back=document.createElement("button");
+    go.textContent="日本刀に持ち替える";back.textContent="戻る";
+    d.append(go,back);document.body.append(d);d.onclose=()=>d.remove();
+    back.onclick=()=>d.close();go.onclick=()=>{d.close();gear.equip("katana");open(t)};d.showModal()
+  }
   async function open(t) {
     if (!t||!gear.available(t)) return;
     listY=$("stageRack").scrollTop;selectedId=t.id;
-    blade = t.id==="desk"&&!["odachi","shuriken"].includes(gear.practiceItem.id)?gear.deskSword:gear.practiceItem;
+    blade = gear.practiceItem;
     audio();
     blades.loadSnd();
     const id = ++epoch;
@@ -110,7 +118,7 @@ window.matGame = (() => {
       if (id !== epoch || !gear.available(t)) return;
       controller = new AbortController();
       $("arena").hidden = false;
-      subject = t.id === "desk" ? "本日締切" : t.name;
+      subject = t.name;
       $("picker").hidden = true;
       $("new").textContent = t.id==="suite_balloon"?"もう一回":"新しくする";
       $("mat").setAttribute("aria-label", t.name + "をなぞって斬る");
@@ -120,9 +128,8 @@ window.matGame = (() => {
 
         signal: controller.signal,
         effect: blade.effect,
-        loan:()=>t.id==="desk"&&blade.id==="katana"&&!gear.available(blade),
         noteSwing,
-        release(){if(!this.loan())pathA.release(t.id)},
+        release(){pathA.release(t.id)},
         startSwings,
         beginSwing() {
           direction = null;
@@ -217,7 +224,7 @@ window.matGame = (() => {
       if(catalog.item(b.id)&&!gear.all&&!catalog.activate(b.id))return;
       odachi.clear();if(b.id==="shuriken"){ken=false;scene.ken(false)}scene.switchBlade(b.effect);if(["shuriken","odachi"].includes(b.id))guide129.start(b.id);playStats.config(blade.name,ken);
       settings();
-    },false,currentTarget==="仕事机"?blade:null);
+    },false,blade);
   };
 
   $("matSound").onclick = () => {
@@ -263,11 +270,9 @@ window.matGame = (() => {
       !direction ||
       delta[0] * direction[0] + delta[1] * direction[1] <= 0
     ) {
-      ledger.next();ledger.cut();playStats.cut();
-      if(currentTarget!=="仕事机"||gear.available(blade)){
-        const event=currentTarget==="きゅうり"?"kyuri":currentTarget==="大根"?"root":currentTarget==="巻藁"&&blade.id==="katana"?"katana":"practice";
-        pathA.record(event)
-      }
+      ledger.next();ledger.cut();ledger.checkpoint(blade.id);playStats.cut();
+      const event=currentTarget==="きゅうり"?"kyuri":currentTarget==="大根"?"root":currentTarget==="巻藁"&&blade.id==="katana"?"katana":"practice";
+      pathA.record(event);
       if (!swings++) $("read").dataset.result = subject + "を、ズバった。";
     }
     direction = delta;
