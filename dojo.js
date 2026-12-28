@@ -342,7 +342,7 @@ function practiceLight(g,unit=1,room){
    if(room)room.style.boxShadow=dim>.005?"inset 0 0 0 100vmax rgba(4,3,10,"+dim+")":""
  }
  function reset(){dim=0;rays=[];smoke=[];backdrop()}
- function mark(a,b,beam){rays.push({a,b,beam,t:0})}
+ function mark(a,b,beam,clips){rays.push({a,b,beam,clips,t:0})}
  function burn(a,b){
    for(let i=0;i<5;i++){
      const f=(i+Math.random())/5;
@@ -373,8 +373,10 @@ function practiceLight(g,unit=1,room){
      g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle="rgba(4,3,10,"+dim+")";
      g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore()
    }
-   g.save();g.globalCompositeOperation="lighter";g.lineCap="round";
-   for(const {a,b,t,beam} of rays){
+   g.save();g.globalCompositeOperation="lighter";g.lineCap="butt";
+   for(const {a,b,t,beam,clips} of rays){
+     g.save();
+     if(clips)for(const path of clips)g.clip(path);
      g.beginPath();g.moveTo(...a);g.lineTo(...b);
      for(const [w,c,alpha] of [[16,beam?"#ff3708":"#3f8cff",.14],[8,beam?"#ff6a1a":pathA.light,.32],[3.5,beam?"#ffb05a":"#cfe8ff",.76],[1.4,"white",1]]){
        g.globalAlpha=alpha;g.strokeStyle=c;g.lineWidth=w*unit;g.stroke()
@@ -386,6 +388,7 @@ function practiceLight(g,unit=1,room){
        glow.addColorStop(0,"white");glow.addColorStop(1,beam?"#ff540000":"#4b9eff00");
        g.fillStyle=glow;g.fillRect(x-r,y-r,r*2,r*2)
      }
+     g.restore()
    }
    g.restore()
  }

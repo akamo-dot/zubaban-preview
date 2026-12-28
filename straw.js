@@ -200,12 +200,20 @@ function makeStraw(target, images, host) {
     if (images.candy) section.b = .68 * Math.hypot(1,a);
     return section;
   }
+  // Area alone lets long, thread-thin slices become rigid bodies.
+  function sliver(q){
+    const P=q.cutOutline||q.P;
+    let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+    for(const [x,y] of P){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+    return area(P)<Math.min(4.5,R*.12)*hyp(r-l,b-t);
+  }
   function halves(q, p, min) {
     const U = make(q.T, [...q.B, p], q, false),
       L = make([...q.T, p], q.B, q, q.fixed);
     if(veg&&[U,L].some(o=>o.cutOutline.length<3||area(o.cutOutline)<1))return null;
     if (U.P.length < 3 || L.P.length < 3 || area(U.P) < min || area(L.P) < min)
       return null;
+    if(sliver(U)||sliver(L))return null;
     U.src = L.src = q.src || q;
     return [U, L];
   }
@@ -401,10 +409,12 @@ function makeStraw(target, images, host) {
     const p = planeOf(q, A, Z);
     if(p&&veg)p.direction=Math.sign(Z[0]-A[0])||1;
     if (!p || !halves(q, p, 60)) return;
+    if(K.cuts.some(c=>c.q===q && Math.abs(c.p.y-p.y)+R*Math.abs(c.p.a-p.a)<4.5*hyp(1,p.a)))return;
     /* 光る線は、筒の手前の丸みに沿わせる */ const L = [];
     for (let i = 0; i <= 200; i++) {
-      const x = -R * Math.cos((Math.PI * i) / 200),
-        z = zf(x),
+      const v=Math.PI*i/200,
+        x=p.section?p.section.mid-p.section.rx*Math.cos(v):-R*Math.cos(v),
+        z=p.section?p.section.rz*Math.sin(v):zf(x),
         y = at(p, x, z) - q.tip * z;
       let ok = true;
       for (const k of q.T) if (y < at(k, x, z) - q.tip * z) ok = false;
@@ -472,6 +482,7 @@ function makeStraw(target, images, host) {
     }
   }
   function kFall() {
+    K.glow=0;
     K.ph = "fall";
     host.release();
     K.t = 0;
@@ -554,7 +565,18 @@ function makeStraw(target, images, host) {
     if (a > 0) {
       g.save();
       g.globalCompositeOperation = "lighter";
-      g.lineCap = g.lineJoin = "round";
+      g.lineCap = "butt";g.lineJoin="round";
+      // K.cuts reference the stationary source pieces until release.
+      g.beginPath();
+      for(const q of new Set(K.cuts.map(c=>c.q))){
+        const points=q.cutOutline||q.P;
+        points.forEach((pt,i)=>{
+          const [x,y]=toG(q,pt);
+          if(i)g.lineTo(x,y);else g.moveTo(x,y)
+        });
+        g.closePath()
+      }
+      if(K.cuts.length)g.clip();
       g.beginPath();
       for (const c of K.cuts)
         c.L.forEach((p, i) =>
@@ -646,13 +668,17 @@ function makeStraw(target, images, host) {
       }
       if (q.in && K?.ph === "cut" && !K.over) followSweep(q, n);
       if (!h && q.in) {
-        const a = toG(q, q.in);
+        const a = toG(q, q.in), sweep=q.sweep;
         const sameEdge =
           K && Math.abs(q.in[0]) >= R && Math.sign(q.in[0]) * toL(q, n)[0] >= R;
         q.in = null;
         q.sweep = null;
         if (sameEdge) continue;
-        if(K)kCut(q,a,n);else if(sword==="claw")clawStrike(q,a,n,null,slash2,parts);else slash2(q,a,n);
+        if(K){
+          // Use the tracked outward leg, never the chord across a U-turn.
+          if(sweep && Math.abs(n[1]-a[1])>1.5*Math.abs(n[0]-a[0]))kCut(q,sweep.start,sweep.tip);
+          else kCut(q,a,n);
+        }else if(sword==="claw")clawStrike(q,a,n,null,slash2,parts);else slash2(q,a,n);
       }
     }
     inp.l = n;
@@ -696,7 +722,7 @@ function makeStraw(target, images, host) {
       }
       return
     }
-    trail.push({ x, y, l: 0.2 });
+    if(!K)trail.push({ x, y, l: 0.2 });
     if (!inp.l) {
       inp.l = [x, y];
       return;

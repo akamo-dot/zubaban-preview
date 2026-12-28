@@ -744,6 +744,7 @@ function makeDesk(target, images, host) {
     }
   }
   function kFall() {
+    K.glow=0;
     K.ph = "fall";host.release();
     K.t = 0;
     let i = 0;
@@ -796,7 +797,7 @@ function makeDesk(target, images, host) {
     if (a > 0) {
       g.save();
       g.globalCompositeOperation = "lighter";
-      g.lineCap = "round";
+      g.lineCap = "butt";
       g.beginPath();
       for (const c of K.cuts) {
         g.moveTo(c.A[0], c.A[1]);

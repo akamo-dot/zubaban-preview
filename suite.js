@@ -814,6 +814,33 @@ function makeSuite(t,images,host){
      tidy();
    }
  }
+ // Clip the entire glow, including its halo, to both source alpha and the remaining fragment.
+ const silhouettes=new WeakMap();
+ function markCut(q,h,beam){
+   let mask=silhouettes.get(q.art);
+   if(!mask){
+     const {l,top,w,h,solid}=q.art;
+     mask=new Path2D();
+     for(let y=0;y<160;y++){
+       let start=-1;
+       for(let x=0;x<=160;x++){
+         if(x<160&&solid(l+w*(x+.5)/160,top+h*(y+.5)/160)){
+           if(start<0)start=x
+         }else if(start>=0){
+           mask.rect(l+w*start/160,top+h*y/160,w*(x-start)/160,h/160);
+           start=-1
+         }
+       }
+     }
+     silhouettes.set(q.art,mask)
+   }
+   const tx=new DOMMatrix().translate(q.x,q.y).rotate(q.r*180/Math.PI).translate(-q.a,-q.b);
+   const art=new Path2D(),piece=new Path2D();
+   art.addPath(mask,tx);
+   for(const p of q.P)piece.lineTo(...worldPoint(q,p));
+   piece.closePath();
+   fx.mark(worldPoint(q,h.ends[0]),worldPoint(q,h.ends.at(-1)),beam,[piece,art])
+ }
  function sweep(A,Z){
    if(sword==="odachi"){
      const m=odachi.swing(A,Z,1024/390);if(!m)return;
@@ -827,7 +854,7 @@ function makeSuite(t,images,host){
        const h=section(q,...line);if(!h)continue;
        m.s.seen.add(q);
        if(!ken){strike(...line,q);continue}
-       fx.mark(worldPoint(q,h.ends[0]),worldPoint(q,h.ends.at(-1)),false);
+       markCut(q,h,false);
        if(!stroke.sounded){edgeSound(sword);stroke.sounded=true;tally(count+(++pending))}
        marks.push([...line,stroke,q.i])
      }
@@ -844,7 +871,7 @@ function makeSuite(t,images,host){
          hit=true;
          if(group.has(q))continue;
          group.add(q);
-         fx.mark(worldPoint(q,h.ends[0]),worldPoint(q,h.ends.at(-1)),sword==="beam");
+         markCut(q,h,sword==="beam");
          if(!stroke.sounded){
            if(!q.balloon)if(!practiceHit(sword,q.stock.voice))edgeSound(sword);
            stroke.sounded=true;
@@ -854,7 +881,7 @@ function makeSuite(t,images,host){
        }
        if(hit||sliceSheets(a,b,true))marks.push([a,b,stroke])
      }else strike(a,b);
-     trail.push([a,b,realTime])
+     if(!ken)trail.push([a,b,realTime])
    }
  }
  function point(e){return canvasPoint(cv,e,k)}
