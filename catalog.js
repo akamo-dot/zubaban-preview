@@ -13,7 +13,7 @@ const catalog=(()=>{
  const save=d=>previewLocal.setItem(key,JSON.stringify(d));
  const runner=!!document.getElementById("dashShare");
  function event(action,id){
-   if(!playStats.enabled())return;
+   if(!playStats.enabled())return;friendTest.event(action,id);
    try{
      const k=stats+playStats.day(),rows=playStats.read(k,{}),field=action+"/"+id;
      rows[field]=(rows[field]||0)+1;previewLocal.setItem(k,JSON.stringify(rows))
@@ -82,10 +82,19 @@ const catalog=(()=>{
    for(const a of d.querySelectorAll("[data-sku]")){
      observer.observe(a);
      const id=a.dataset.sku;
-     a.querySelector("button").onclick=()=>{
-       if(id==="odachi"||id==="shuriken")a.querySelector("button").textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id);
+     const b=a.querySelector("button");
+     if(!friendTest.src){b.onclick=()=>{b.textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id)};continue}
+     if(friendTest.safe()){
+       for(const e of a.querySelectorAll("p,small,div:has(s)"))e.hidden=true;
+       b.textContent="おうちの人に見せる";b.onclick=()=>{event("見せる",id);friendTest.parent(id==="pack"?config.pack:item(id))};continue
+     }
+     b.textContent=friendTest.wanted(id)?"ほしい！":"ほしい";
+     b.setAttribute("aria-pressed",String(friendTest.wanted(id)));
+     b.after(Object.assign(document.createElement("small"),{textContent:"まだ買えません"}));
+     b.onclick=()=>{
+       const on=friendTest.wish(id,a.querySelector("button"));event(on?"ほしい":"取消",id);if(on&&read().used[id])event("お試し後の希望",id);
        let msg=d.querySelector("output");if(!msg){msg=document.createElement("output");d.querySelector("header").after(msg)}
-       msg.textContent="ありがとう！発売準備中です";msg.hidden=false;clearTimeout(msg.timer);msg.timer=setTimeout(()=>msg.hidden=true,2100)
+       msg.textContent=on?"ありがとう！ほしい人が多い物から準備します":"取り消しました";msg.hidden=false;clearTimeout(msg.timer);msg.timer=setTimeout(()=>msg.hidden=true,2100)
      }
    }
    d.showModal()
@@ -95,6 +104,7 @@ const catalog=(()=>{
    d.id="shop99";
    d.insertAdjacentHTML("beforeend",'<article class="pack99" data-sku="pack"><b>'+p.name+'</b><p>'+p.copy+'</p><small>広告なしの復活つき</small><div><s>¥'+sum+'</s>　<strong>¥'+p.price+'</strong>　'+Math.round(100-p.price/sum*100)+'%引き</div><button>ほしい</button><small>'+p.notice+'</small></article>');
    for(const type of ["room","weapon"])d.insertAdjacentHTML("beforeend","<h3>"+(type==="room"?"試し斬りの部屋":"武器")+"　・　券 "+read()[type]+"枚</h3>"+items.filter(p=>p.kind===type).map(card).join(""));
+   if(friendTest.src){   const poll=document.createElement("button");poll.id="poll125";poll.textContent="次は何を斬りたい？";poll.onclick=friendTest.vote;d.querySelector("header").after(poll);}
    wire(d)
  }
  function offer(id,go){
