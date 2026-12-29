@@ -10,67 +10,45 @@ const brand = (() => {
   };
   const logo = $("logo"),
     ctx = logo.getContext("2d");
-  // The original JPEG has a white matte. Key it at native size before the browser scales the logo.
-  const homeImage=new Image();
-  homeImage.onload=()=>{
-    ctx.drawImage(homeImage,0,0);
-    const frame=ctx.getImageData(0,0,logo.width,logo.height),px=frame.data;
-    for(let i=0;i<px.length;i+=4){
-      const white=Math.min(px[i],px[i+1],px[i+2]);
-      px[i+3]=Math.min(255,(255-white)*92)
-    }
-    ctx.putImageData(frame,0,0)
-  };
-  homeImage.src="./home161.jpg";
 
-  // Native pixel bounds of ズ, バ, ー, ン in the supplied sheet.
-  const movie=make(1400,600),tiles=[];
-  const ready=new Promise(resolve=>{
-    const sheet=new Image();
-    sheet.onload=()=>{
-      const parts=[[36,48,268,337],[352,62,265,292],[669,163,232,109],[968,85,270,274]].map(([x,y,w,h])=>{
-        const tile=make(w,h),g=tile.getContext("2d");
-        g.drawImage(sheet,x,y,w,h,0,0,w,h);
-        const frame=g.getImageData(0,0,w,h),px=frame.data;
-        // Use the local white level to suppress JPEG speckle within the ink.
-        for(let i=0;i<px.length;i+=4){
-          const luma=px[i];
-          const adjacent=i>=w*4&&i+4*w<px.length?(px[i-4]+px[i+4]+px[i-w*4]+px[i+w*4])/4:luma;
-          px[i+3]=Math.max(0,Math.min(255,(254.9-(luma*.43+adjacent*.57))*158))
-        }
-        g.putImageData(frame,0,0);return tile
-      });
-      tiles.push(...[0,1,1,1,2,3].map(i=>parts[i]));finish();resolve()
+  let logoReady=false;
+  const movie=make(1278,976),tiles=[];
+  const ready=Promise.all([4,0,1,2,3].map(i=>new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{
+      if(i===4){ctx.drawImage(img,0,-220);logoReady=true}
+      else tiles[i]=img;
+      finish();resolve()
     };
-    sheet.onerror=()=>resolve();
-    sheet.src="./letters162.jpg"
-  });
-  function lettering(g,full,count=6,age=1){
-    const layout=[[78,165,151],[201,159,114],[306,151,114],[411,143,114],[513,138,92],[621,128,140]];
-    g.save();g.shadowColor="#000b";g.shadowBlur=9;g.shadowOffsetY=5;
+    img.onerror=()=>resolve();
+    img.src="./ink163-"+i+".png"
+  })));
+  // Bounds in the supplied two-row artwork, excluding transparent top padding.
+  const positions=[[175,74,420],[494,96,324],[730,89,314],[16,310,1241]];
+  function lettering(g,count,age){
+    if(count===4&&age>=.23&&logoReady){g.drawImage(logo,0,0);return}
+    if(!tiles[0]&&logoReady){g.drawImage(logo,0,0);return}
+    const reveal=count===4&&logoReady?Math.min(1,Math.max(0,(age-.10)/.13)):0;
+    g.save();
+    if(reveal){g.globalAlpha=reveal;g.drawImage(logo,0,0)}
+    g.globalAlpha=1-reveal**3;g.shadowColor="#000d";g.shadowBlur=10;g.shadowOffsetY=5;
     tiles.forEach((tile,i)=>{
       if(i>=count)return;
-      const [x,y,w]=layout[i],h=w*tile.height/tile.width;
-      const bump=i===count-1?Math.max(0,1-age/.15)**2:0;
-      g.save();g.translate(x-(i===5?bump*18:0),y);g.scale(1+bump*.38,1+bump*.54);
+      const [x,y,w]=positions[i],h=w*tile.height/tile.width;
+      const punch=i===count-1?Math.max(0,1-age/(i===3?.19:.155))**3:0;
+      g.save();g.translate(x+w/2,y+h/2);g.scale(1+punch*(i===3?.04:.22),1+punch*.42);
       g.drawImage(tile,-w/2,-h/2,w,h);g.restore()
     });g.restore()
   }
   function finish(){
-
-    for(const [out,full] of [[movie.getContext("2d"),true]]){
-      out.setTransform(2,0,0,2,0,0);out.clearRect(0,0,700,300);
-      for(const sign of [-1,1]){
-        out.save();out.beginPath();out.moveTo(0,185);out.lineTo(700,115);out.lineTo(700,sign<0?0:300);out.lineTo(0,sign<0?0:300);out.closePath();out.clip();
-        out.translate(sign*5,sign*6);lettering(out,full);out.restore()
-      }
-      const edge=out.createLinearGradient(0,0,700,0);
-      for(const [t,color] of [[0,"#849bb700"],[.31,"#acc7d7"],[.66,"#fff"],[1,"#deedff00"]])edge.addColorStop(t,color);
-      out.fillStyle=edge;out.shadowColor="#8acaff";out.shadowBlur=6;
-      out.beginPath();out.moveTo(0,185);out.lineTo(438,139);out.lineTo(700,115);out.lineTo(438,143);out.fill();out.shadowBlur=0
+    const out=movie.getContext("2d");
+    out.clearRect(0,0,1278,976);
+    for(const side of [-1,1]){
+      out.save();out.beginPath();out.moveTo(0,552);out.lineTo(1278,424);
+      out.lineTo(1278,side<0?0:976);out.lineTo(0,side<0?0:976);out.closePath();out.clip();
+      out.translate(side*6,side*8);lettering(out,4,1);out.restore()
     }
   }
-  finish();
   let item = "",
     n = 0;
   function hit(id, swing) {
@@ -114,7 +92,7 @@ const brand = (() => {
       c.fillStyle = vignette;
       c.fillRect(0, 65, 500, 500);
     }
-    c.drawImage(movie, 458, 87, 730, 313);
+    c.drawImage(movie, 570, 12, 492, 376);
     c.textAlign = "center";
     c.fillStyle = "white";
     c.font = "bold 34px sans-serif";
