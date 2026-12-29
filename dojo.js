@@ -28,9 +28,9 @@ window.matGame = (() => {
     $("ken").disabled = blade.id==="shuriken"||!pathA.allowed(5);
     $("ken").title = "";
     $("ken").textContent =
-       "剣豪 " + (ken ? "入" : "切");
+       "剣豪モード " + (ken ? "入" : "切");
     $("ken").setAttribute("aria-pressed", ken);
-    $("matSound").textContent = mute ? "音 なし" : "音 あり";
+
   }
   function close() {
     guide129.hide();
@@ -227,13 +227,7 @@ window.matGame = (() => {
     },false,blade);
   };
 
-  $("matSound").onclick = () => {
-    audio();
-    mute = !mute;try{previewLocal.setItem("mute102",String(mute))}catch{}
-    if (master) master.gain.value = mute ? 0 : 0.9;
-    if (mute) blades.stop();
-    settings();
-  };
+  $("matSound").onclick = () => $("feelDialog").showModal();
   addEventListener("resize", () => scene?.resize());
   if (window.ResizeObserver)
     new ResizeObserver(() => scene?.resize()).observe($("mat"));

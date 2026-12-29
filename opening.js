@@ -180,17 +180,22 @@ function homeTools(){
     const state=document.createElement("span");state.textContent=mute?"切":"入";$("homeAudio").replaceChildren("音",state);
     $("homeAudio").setAttribute("aria-checked",String(!mute))
   };
-  $("homeAudio").onclick=()=>$("snd").click();
+  $("homeAudio").onclick=()=>{$("snd").click();if(mute)blades.stop()};
   new MutationObserver(sync).observe($("snd"),{childList:true,characterData:true,subtree:true});
   sync();
   const symbols={
     mr:["順位","M7 3h10v5a5 5 0 0 1-10 0z M7 5H3v1q0 5 5 5m9-6h4v1q0 5-5 5M12 13v5m-4 2h8"],
     share:["共有","M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"],
-    shop96:["ショップ","M4 11v10h16V11M2 9l3-6h14l3 6q-2 5-5 1-2 4-5 0-2 4-5 0-3 4-5-1ZM10 21v-6h4v6"],
-    feelSettings:["設定","M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1.4 2v3.6l1.4 2-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1.4-2v-3.6L3 8.2l2-3.5L7 5Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"]
+    shop96:["ショップ","M4 11v10h16V11M2 9l3-6h14l3 6q-2 5-5 1-2 4-5 0-2 4-5 0-3 4-5-1ZM10 21v-6h4v6"]
   };
   for(const [id,[name,d]] of Object.entries(symbols)){
     $(id).innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+name
+  }
+  const gearIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="3.1"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+i*45+' 12 12)" stroke-width="3" d="M12 2v1.8"/>').join("")+'</svg>';
+  for(const id of ["feelSettings","matSound"]){
+    $(id).innerHTML=gearIcon;
+    $(id).setAttribute("aria-label","設定");
+    $(id).setAttribute("title","設定")
   }
   $("journey").setAttribute("aria-description","ミッション")
 }

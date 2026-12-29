@@ -20,3 +20,17 @@ body #menu#menu nav button svg{color:#ffda90}
 body #menu#menu nav button+button{box-shadow:inset 1px 0 #b2c6e42b!important}
 
 body #menu#menu #homeTop #feelSettings#feelSettings{order:2!important;margin-left:auto!important;background:none!important;border:none!important;inset:auto!important}
+
+body #menu#menu#menu:has(#identity) h1 #replay{height:auto!important;aspect-ratio:1280/318;width:100%!important;margin:6px auto!important}
+body #menu#menu #homeTop #feelSettings#feelSettings,body #practice #arena #matSound#matSound{display:grid!important;place-items:center;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;background:#0b172abf!important;border:1px solid #bcd5fa55!important}
+body #menu#menu #homeTop #feelSettings svg,body #practice #arena #matSound svg{display:block!important;width:24px!important;height:24px!important;min-height:0!important;max-height:24px!important;transform:none!important;margin:0;fill:none;stroke:#fff4df;stroke-width:2;stroke-linecap:round}
+body #practice #arena #matActions{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);grid-template-rows:46px 46px;gap:8px}
+body #practice #arena #matActions #new{grid-column:1/-1;grid-row:1;font-size:18px!important}
+body #practice #arena #matActions :is(#blade,#ken){grid-row:2;min-width:0;white-space:nowrap}
+body #feelDialog #matShare{display:block!important;position:static;width:100%;height:auto;font-weight:700}
+body #menu#menu:has(#homeTop):not([hidden]){gap:clamp(8px,1.6dvh,18px)!important}
+@media(min-height:780px){#menu#menu{--hero:clamp(120px,16dvh,160px);--minor:clamp(100px,13dvh,125px)}}
+
+body #menu#menu #replay #logo{aspect-ratio:1280/318}
+body #practice #arena #matActions{bottom:calc(10px + var(--bottom118,0px))}
+@media(min-height:800px){body #menu#menu:has(#homeTop):not([hidden]){gap:clamp(14px,2.1dvh,22px)!important}}

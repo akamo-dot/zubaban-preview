@@ -71,7 +71,7 @@
     <button id="bg">背景</button><button id="snd">音 あり</button>
     <div id="msg" role="status"></div>
     <dialog style="max-height:90dvh;overflow-y:auto;touch-action:pan-y" id="feelDialog" aria-labelledby="feelHeading">
-      <button class="exit132" id="feelClose">閉じる</button><h2 id="feelHeading">設定</h2><button id="homeAudio" role="switch">音</button>
+      <button class="exit132" id="feelClose">閉じる</button><h2 id="feelHeading">設定</h2><button id="homeAudio" role="switch">音</button><button id="matShare">共有</button>
       <button id="vibration" role="switch" hidden>振動</button>
       <button id="motion" role="switch">画面の揺れ</button>
       <select id="lightChoice" aria-label="刀の光の色" hidden><option value="#b2faff">氷青</option><option value="#ff6940">朱</option><option value="#ffca36">金</option><option value="#98ffab">若葉</option></select>
@@ -81,7 +81,7 @@
       <button id="feelSettings" aria-haspopup="dialog">設定</button>
       <h1 aria-label="ズバババーン">
         <div id="replay" aria-label="ズバババーン">
-          <canvas id="logo" width="1278" height="976"
+          <canvas id="logo" width="1280" height="318"
             >ズバババーン</canvas
           ></div
         ><small>斬っちゃダメなものほど、気持ちいい。</small>
@@ -134,11 +134,11 @@
         <canvas id="mat" aria-label="巻藁をなぞって斬る"></canvas>
         <button id="suiteFinish">おわる</button><div id="read" role="status">0 太刀</div>
         <button id="practiceHome" class="toHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>ホーム</button
-        ><button id="leave">‹ 戻る</button><button id="matSound">音 あり</button>
+        ><button id="leave">‹ 戻る</button><button id="matSound" aria-label="設定" aria-haspopup="dialog"></button>
         <section id="suiteEnd" hidden><small></small><h2></h2><button id="suiteRetry">もう一回</button><button id="suiteNext">次の部屋</button><button id="suiteList">一覧へ</button></section><div id="matActions">
           <button id="blade"></button><button id="ken"></button
           ><button id="new">新しい巻藁</button
-          ><button id="matShare">共有</button>
+          >
         </div>
       </div>
     </section>
@@ -185,7 +185,7 @@
     <script src="./core.js"></script>
     <script src="./art.js"></script>
     <script src="./sprites.js"></script>
-    <script src="assets.js"></script><script src="arcade.js?rev=157"></script><script src="playstats.js?rev=150"></script><script src="friends.js"></script><script src="records.js?rev=150"></script><script src="catalog.js?rev=150"></script><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="practice150.css"><link rel="stylesheet" href="design151.css"><link rel="stylesheet" href="./home165.css"><script src="screens.js"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script src="./sound.js"></script>
+    <script src="assets.js"></script><script src="arcade.js?rev=157"></script><script src="playstats.js?rev=150"></script><script src="friends.js"></script><script src="records.js?rev=150"></script><script src="catalog.js?rev=150"></script><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="practice150.css"><link rel="stylesheet" href="design151.css"><link rel="stylesheet" href="./home165.css?rev=166"><script src="screens.js?rev=166"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script src="./sound.js"></script>
     <script src="./feedback.js"></script>
     <script src="./gallery.js"></script>
     <script src="./matter.js"></script>
@@ -197,14 +197,14 @@
     <script src="./impact.js"></script>
     <script src="./carve-physics.js"></script><script src="./carving.js"></script><script src="./shuriken.js"></script><script src="./odachi.js"></script><script src="./gear.js?rev=150"></script>
     <script src="./suite.js?rev=153"></script>
-    <script src="./dojo.js?rev=152"></script>
+    <script src="./dojo.js?rev=166"></script>
     <script src="./actions.js"></script><script src="./weak.js"></script><script src="./game.js?rev=150"></script>
     <script src="./input.js"></script>
     <script src="./giant.js"></script>
     <script src="./render.js"></script>
     <script src="./trials.js?rev=150"></script>
     <script src="./rank.js?rev=157"></script>
-    <script src="./brand.js?rev=163"></script>
+    <script src="./brand.js?rev=166"></script>
     <section id="progress" hidden><div id="progressText"></div><div id="remain"></div></section>
     <button id="unlock" hidden></button>
     <script src="./guide.js?rev=164"></script><script src="./path.js?rev=164"></script><script src="./board.js"></script><script src="./training.js?rev=150"></script>
@@ -220,7 +220,7 @@
   <div id="roomTools"><button id="roomWeapon"></button><div id="roomMap"><i></i></div><button id="roomSound"></button></div>
   <div id="roomEnd" hidden><button id="roomAgain">もう一回ズバる</button><button id="roomShare">共有</button></div>
 </section>
-<script src="./room-sections.js"></script><script src="./musou.js"></script><script src="daily.js?rev=165"></script><script src="opening.js?rev=165"></script><script src="./combo.js"></script><script src="./swipe-guard.js"></script><style>body #tiers .extra157,body #direct157{background:linear-gradient(105deg,#070910cc,#141927da),url(city/ink157.webp) center/cover;color:#fff1cb;border:1px solid #a59270;border-radius:13px;width:100%;min-height:50px;padding:9px;font:bold 18px serif}body #tiers#tiers .extra157{height:auto!important;min-height:84px!important;flex:none!important;display:block!important}body #tiers .extra157 small{display:block;font:600 12px/1.5 sans-serif}body #tiers[open]{overflow-y:auto}body #direct157{order:6}</style><script src="infinite157.js?rev=158"></script><script src="./app.js?rev=162"></script>
+<script src="./room-sections.js"></script><script src="./musou.js"></script><script src="daily.js?rev=165"></script><script src="opening.js?rev=166"></script><script src="./combo.js"></script><script src="./swipe-guard.js"></script><style>body #tiers .extra157,body #direct157{background:linear-gradient(105deg,#070910cc,#141927da),url(city/ink157.webp) center/cover;color:#fff1cb;border:1px solid #a59270;border-radius:13px;width:100%;min-height:50px;padding:9px;font:bold 18px serif}body #tiers#tiers .extra157{height:auto!important;min-height:84px!important;flex:none!important;display:block!important}body #tiers .extra157 small{display:block;font:600 12px/1.5 sans-serif}body #tiers[open]{overflow-y:auto}body #direct157{order:6}</style><script src="infinite157.js?rev=158"></script><script src="./app.js?rev=162"></script>
   <script>
 (()=>{
  const c=navigator.connection;

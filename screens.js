@@ -40,7 +40,7 @@ function reviewUI(){
  const stop=dialog("stop96","一時停止");
 
  let started;function close(){odachi.resume();if(mode==="setsuna"&&Z?.shown)Z.shown+=performance.now()-started;stop.close();ledger.clock(false);playStats.pause(false);arcadeMusic.play(mode)}
- const audioButton=button("snd96","",()=>{el("snd").click();audioButton.textContent=el("snd").textContent;el("matSound").textContent=audioButton.textContent});
+ const audioButton=button("snd96","",()=>{el("snd").click();audioButton.textContent=el("snd").textContent});
  const bg=button("bg96","背景",()=>{{el("bg").click();bg.textContent="背景　"+(bgi+1)+" / "+BGS.length}});
  stop.append(button("","再開",close),button("","やり直す",()=>{close();launch(mode,lastTarget)}),button("","ホーム",()=>{close();toMenu()}),audioButton,bg);
  stop.oncancel=e=>{e.preventDefault();close()};

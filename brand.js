@@ -8,7 +8,30 @@ const brand = (() => {
     c.height = h;
     return c;
   };
-  const logo = $("logo"),
+  // Keep the two-row title for the movie and share cards.
+  const home=new Image();
+  home.onload=()=>{
+    const canvas=$("logo"),g=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+    g.drawImage(home,0,-55);
+    // Only remove the exterior white matte. Preserve the paper inside the ink outline.
+    const frame=g.getImageData(0,0,w,h),a=frame.data,q=new Uint32Array(w*h);
+    let start=0,end=0;
+    function visit(i){
+      const j=i*4;
+      if(a[j+3]&&Math.min(a[j],a[j+1],a[j+2])>158){a[j+3]=0;q[end++]=i}
+    }
+    for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
+    while(start<end){
+      const i=q[start++];
+      if(i%w)visit(i-1);
+      if(i%w<w-1)visit(i+1);
+      if(i>=w)visit(i-w);
+      if(i<w*(h-1))visit(i+w)
+    }
+    g.putImageData(frame,0,0)
+  };
+  home.src="./home166.jpg";
+  const logo = make(1278,976),
     ctx = logo.getContext("2d");
 
   let logoReady=false;
