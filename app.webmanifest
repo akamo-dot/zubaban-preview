@@ -1,6 +1,6 @@
 {
   "name": "ズバババーン",
-  "short_name": "ズバババーン",
+  "short_name": "ズババン",
   "lang": "ja",
   "id": "./",
   "scope": "./",
@@ -11,19 +11,19 @@
   "background_color": "#0c0b10",
   "icons": [
     {
-      "src": "./192.png",
+      "src": "./app159-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./512.png",
+      "src": "./app159-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./mask.png",
+      "src": "./app159-mask.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
