@@ -90,16 +90,29 @@ const pathA=(()=>{
    }
    save()
  }
+ // Award immediately in storage, but let the last straw cut play out before opening the dialog.
+ let strawQuietSince=0;
+ function waitingForStraw(){
+   if(!matGame.active||matGame.subject!=="巻藁"||!matGame.scene)return false;
+   const now=performance.now(),idle=now-lastGesture;
+   const moving=matGame.scene.state?.parts?.some(q=>!q.fixed&&(
+     q.wait>0||q.body&&!q.body.isSleeping&&(q.body.speed>.55||q.body.angularSpeed>.025)
+   ));
+   if(moving||matGame.scene.locked||pointers.size)strawQuietSince=0;
+   else if(!strawQuietSince)strawQuietSince=now;
+   return idle<1500||idle<3200&&(!strawQuietSince||now-strawQuietSince<350)
+ }
  function schedule(){
    clearTimeout(timer);if(!pending.length)return;
    timer=setTimeout(()=>{
-     if(document.hidden||matGame.active&&!$("picker").hidden||pointers.size||document.querySelector("dialog[open]")||matGame.scene?.locked||
+     if(document.hidden||waitingForStraw()||matGame.active&&!$("picker").hidden||pointers.size||document.querySelector("dialog[open]")||matGame.scene?.locked||
       performance.now()-lastGesture<470||(!matGame.active&&!["menu","over","end"].includes(state)&&!$("victory"))||
       (document.body.classList.contains("triumph")&&!$("victory"))||mix.drumBusy||$("award129"))return schedule();
      reveal()
    },250)
  }
  function reveal(){
+   strawQuietSince=0;
    const got=pending.splice(0),last=got.at(-1);guide129.hide();
    const sword=got.find(o=>o.event==="challenge");if(sword){p.presentedSword=true;save()}
    const d=box("award129",L.level+p.level+"　"+rule().name);

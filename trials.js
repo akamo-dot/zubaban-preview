@@ -382,7 +382,7 @@ function criticalPath(){
 }
 const SEN_SECONDS = 7.5;
 function trial() {
-  life = 1;
+  life = mode === "spot" ? 3 : 1;
   if (mode === "sen") {
     arrivalSound();
     const id=lastTarget="cabbage", a=KIND[id][0]/KIND[id][1];
@@ -478,8 +478,9 @@ function hitTrial(best) {
   if (best) {
     if(!calm&&!flair.reduce&&mode==="spot")q.bolt=criticalPath();
     q.good++;
+    const healed = life < 3;
     life = Math.min(3, life + 1);
-    say("会心", "失敗を1回ゆるす", 0.75);
+    say("会心", healed ? "ライフ＋1" : "", 0.75);
     ring = 0.001;
     rx = W / 2;
     ry = H * 0.5;
