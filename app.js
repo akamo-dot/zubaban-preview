@@ -271,7 +271,7 @@ async function boot() {
       starting = false;
     }
   };
-  await pathA.init();
+  await Promise.all([pathA.init(),Promise.race([brand.ready,new Promise(r=>setTimeout(r,1800))])]);
   setupHome();catalog.migrate();
   warmCatalog();
   let last = performance.now();

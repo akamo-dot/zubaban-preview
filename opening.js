@@ -104,7 +104,7 @@ function shatterScreen(title){
        }
     }
     const zoom=1+2.7*(1-ease);
-    c.translate(w/2,h/2);c.scale(size*zoom/700,size*zoom/700);c.translate(-97-253*ease,-167+17*ease);
+    c.translate(w/2,h/2);c.scale(size*zoom/700,size*zoom/700);c.translate(-78-272*ease,-167+17*ease);
     const cut=Math.min(1,Math.max(0,(time-2.075)/.115));
     if(cut)c.drawImage(brand.movie,0,0,700,300);
     else brand.lettering(c,true,count,time-(timing[count-1]||0));

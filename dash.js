@@ -922,8 +922,8 @@
     $("teaC").textContent=String(combo);
     $("teaB").textContent=(+previewLocal.getItem(arcade.dashKey)||0).toLocaleString("ja-JP")+"m";
     $("teaLife").textContent="♥ ".repeat(hp)+(prev===hp?"　盾 × 1":" ライフを1回復");
-    teaLabel();tea.style.setProperty("--time","1");tea.showModal();
-    teaAge=0;teaSkip=false;windAndWater();
+    teaLabel();tea.showModal();
+    teaRemaining=0;$("teaCount").hidden=true;$("teaEnd").disabled=false;windAndWater();
     teaTimer=setInterval(teaLabel,200)
   }
   tea.oncancel=e=>e.preventDefault();
@@ -934,17 +934,19 @@
     audio()
   }
   $("teaEnd").onclick=()=>{
-    if(phase!=="tea")return;
+    if(phase!=="tea"||teaRemaining)return;
     teaChoice("ここで終わる");tea.close();playStats.finish();mine=cuts;result()
   };
   $("teaNext").onclick=()=>{
     if(phase!=="tea")return;
     const i=course.era+2,j=jobs.get(i);
     if(j?.error){jobs.delete(i);requestGroup(i);teaLabel();return}
-    teaSkip=true;if(!j?.ready)return;
-    depart(true);
+    if(!j?.ready||teaRemaining)return;
+    clearInterval(teaTimer);audio();
+    $("teaNext").disabled=$("teaEnd").disabled=true;
+    teaRemaining=3;$("teaCount").textContent="3";$("teaCount").hidden=false;last=performance.now();
   };
-  let teaAge=0,teaSkip=false,hushTea=()=>{};
+  let teaRemaining=0,hushTea=()=>{};
   function windAndWater(){
     if(!ac||mute)return;
     const out=ac.createGain(),wind=ac.createBufferSource(),filter=ac.createBiquadFilter();
@@ -961,14 +963,11 @@
     hushTea=()=>{clearInterval(bubble);out.gain.cancelScheduledValues(ac.currentTime);out.gain.setTargetAtTime(0,ac.currentTime,.012);wind.stop(ac.currentTime+.07);hushTea=()=>{}}
   }
   function teaFrame(dt){
-    if(document.hidden)return;
-    teaAge+=dt;
-    tea.style.setProperty("--time",Math.max(0,1-teaAge/3.5));
-    if((teaSkip||teaAge>=3.5)&&jobs.get(course.era+2)?.ready)depart(teaSkip)
-  }
-  tea.onclick=e=>{if(phase==="tea"&&!e.target.closest("button"))$("teaNext").click()};
-  function depart(tapped){
-    teaChoice(tapped?"先へ進む":"自動出発");tea.close();
+    if(document.hidden||!teaRemaining)return;
+    teaRemaining=Math.max(0,teaRemaining-dt);
+    if(teaRemaining>0){$("teaCount").textContent=String(Math.ceil(teaRemaining));return}
+    $("teaCount").hidden=true;
+    teaChoice("先へ進む");tea.close();
     course.warp={next:course.era+1,age:.79};course.quietTime=2;
     if(combo)comboT=rules.comboTime;
     $("quit").hidden=false;resume();drawSnd()
@@ -1635,6 +1634,13 @@
     ready();
     nz("lowpass",840,170,1,.23,.68,.016,false,.002);
   }
+  function placeLabel(){
+    const node=$("place"),cap=rules.gates[course.era],remaining=Math.ceil(cap-dist);
+    const near=teaStops.has(cap)&&remaining>0&&remaining<=150;
+    const text=near?"茶屋まであと "+remaining+"m":course.boss?"落ち武者":ZONE[zone];
+    if(node.textContent!==text)node.textContent=text;
+    node.classList.toggle("approach162",near)
+  }
   function hud() {
     showLife(hp,$("hp"),course.lid);
     $("hud").classList.toggle("danger", hp === 1);arcadeMusic.danger(hp===1);
@@ -1646,7 +1652,7 @@
       );
     $("hp").setAttribute("aria-label", "残り " + hp + " 回");
     $("num").textContent = Math.floor(dist) + " m";
-    $("place").textContent = course.boss?"落ち武者":ZONE[zone];
+    placeLabel();
   }
   const zoneAt=d=>{
     const block=dashRoute.find(r=>d<r.end)||dashRoute.at(-1);
@@ -1759,9 +1765,9 @@
         [3095,"saucer"],[3121,"comet"],[3139,"scope:-.74 capsule:.78:3"],[3161,"solar"],
         [3181,"meteor:-.94 spacehat:0:3 comet:.93:5"],[3203,"capsule"],[3226,"saucer:.45"],
         [3252,"solar:-.78 comet:.78:3"],[3271,"scope"],[3291,"meteor:.62 capsule:-.7:3"],
-        [3314,"kotatsu"],[3338,"comet:.8 spacehat:-.82:2"],[3360,"scope:-.72 meteor:.8:4"],
+        [3314,"capsule"],[3338,"comet:.8 spacehat:-.82:2"],[3360,"scope:-.72 meteor:.8:4"],
         [3380,"solar"],[3402,"saucer:-.7 comet:.82:5"],[3432,"capsule:.67 solar:-.77:3"],
-        [3454,"basket"],[3476,"saucer"],
+        [3454,"comet"],[3476,"saucer"],
         [3552,"basket"],[3574,"milkBox"],[3594,"banana"],[3613,"watermelon"],
         [3631,"milkBox:-.8 banana:.78:3"],[3650,"basket"],[3672,"watermelon:.65 milkBox:-.68:3"],
         [3691,"banana"],[3710,"milkBox:-.96 basket:0:3 watermelon:.98:6"],[3733,"fruitCart"],
@@ -1769,17 +1775,17 @@
         [3804,"tagRock"],[3829,"fruitCart:.42"],[3855,"milkBox:-.91 watermelon:0:2 banana:.94:4"],
         [3878,"basket"],[3897,"tagRock:.71 banana:-.88:4"],[3916,"watermelon"],
         [3936,"fruitCart:-.72 milkBox:.82:3"],[3962,"banana:.74 basket:-.75:3"],
-        [3983,"milkBox"],[4003,"fruitCart:-.94 fruitCart:.94:6"],[4032,"berryRing"],
+        [3983,"milkBox"],[4003,"fruitCart:-.94 fruitCart:.94:6"],[4032,"milkBox"],
         [4051,"basket:-.66 watermelon:.76:4"],[4075,"fruitCart:.52 banana:-.89:3"],
         [4152,"sugarStar"],[4172,"floss"],[4192,"cocoa"],[4211,"sugarStar:.75 floss:-.84:3"],
         [4230,"berryRing"],[4258,"cocoa:.62 sugarStar:-.82:3"],[4278,"floss"],
         [4299,"sugarStar:-.98 cocoa:0:3 floss:.98:6"],[4323,"berryRing:.48"],
-        [4351,"floss:.73 cocoa:-.79:2"],[4371,"sugarStar"],[4391,"grayDesk"],
+        [4351,"floss:.73 cocoa:-.79:2"],[4371,"sugarStar"],[4391,"berryRing"],
         [4416,"cocoa:-.76 sugarStar:.76:3"],[4438,"berryRing:-.66 floss:.88:4"],
-        [4466,"floss:.91 sugarStar:0:2 cocoa:-.92:5"],[4487,"grayDesk"],[4507,"cocoa:.61 sugarStar:-.78:3"],
+        [4466,"floss:.91 sugarStar:0:2 cocoa:-.92:5"],[4487,"floss"],[4507,"cocoa:.61 sugarStar:-.78:3"],
         [4527,"berryRing"],[4554,"floss:-.8 cocoa:.81:4"],[4576,"sugarStar"],
-        [4598,"berryRing:-.99 berryRing:.99:6"],[4627,"prize"],[4646,"cocoa:-.81 sugarStar:.8:3"],
-        [4673,"berryRing:.76 prize:-.78:4"],
+        [4598,"berryRing:-.99 berryRing:.99:6"],[4627,"floss"],[4646,"cocoa:-.81 sugarStar:.8:3"],
+        [4673,"berryRing:.76 floss:-.78:4"],
         [4752,"cabinet"],[4771,"prize"],[4791,"radish:-.81 prize:.83:3"],[4814,"grabber"],
         [4840,"cabinet:.76 radish:-.73:3"],[4861,"prize:-.95 radish:0:2 prize:.94:5"],
         [4884,"grabber:.52"],[4909,"radish:-.94 radish:0:2 radish:.94:5"],
@@ -2501,6 +2507,7 @@
     const adv = over||course.recovery>0 ? 0 : Math.min(speed * dt,cap-dist);
     const prev = dist;
     dist += adv;
+    if(teaStops.has(cap))placeLabel();
 
 
     if(course.quietTime>0){course.quietTime=Math.max(0,course.quietTime-dt);$("num").textContent=Math.floor(dist)+" m";$("bar").value=dist;return adv}
@@ -3521,7 +3528,7 @@
     }
     if(!over&&phase==="run"&&combo>1){
       comboBadge(g,combo,W*.5,Math.max(169+hudInset,H*.21),course.boss?.58:.71,
-        rules.comboTime-comboT,clamp(comboT/.27,0,1),calm||flair.reduce);
+        comboT > rules.comboTime ? .17 : rules.comboTime-comboT,clamp(comboT/.27,0,1),calm||flair.reduce);
     }
     if (big && !over && !course.boss) {
       const u = clamp((1.05 - Math.min(1.05, big.l % 1.5)) * 9, 0, 1),

@@ -22,40 +22,38 @@ const brand = (() => {
     ctx.putImageData(frame,0,0)
   };
   homeImage.src="./home161.jpg";
-  // Independent brush plates. A single blade axis is used by the title and fracture frames.
-  const accent="M100 26Q115 9 122 16Q136 30 127 55L122 50 119 58Q115 37 100 26ZM128 14Q143 -1 151 7Q162 19 153 43L150 37 147 44Q143 28 128 14Z";
-  const ink={
-    ズ:"M4 76Q25 64 78 46L74 44 88 42Q101 37 114 63L110 74 104 75Q88 110 74 126Q127 143 150 204L135 190 141 204Q102 172 58 148Q25 187 -30 211L-10 193 -27 201Q46 144 71 82Q31 99 15 103L8 99 3 105Q-3 95 4 76Z"+accent,
-    バ:"M38 77Q43 66 57 65L54 70Q77 68 74 86Q51 166 -20 201L-6 187 -25 198Q30 144 38 77ZM81 70Q107 66 111 76L109 80Q135 120 144 177L139 168 140 186 107 201 110 194 101 197Q107 140 81 70Z"+accent,
-    ー:"M-6 117Q36 103 155 95L144 100 163 101Q109 124 21 144L5 149Q-8 145 -6 117Z",
-    ン:"M27 56Q61 47 90 75L77 103 70 96 69 105Q52 74 27 56ZM24 167L32 166Q109 124 161 26L156 49 169 33Q125 151 41 205L44 199 31 210Q18 193 24 167Z"
-  };
-  let seed=4921;
-  const random=()=> (seed=seed*16807%2147483647)/2147483647;
-  function stamp(key){
-    const tile=make(520,500),g=tile.getContext("2d"),p=new Path2D(ink[key]);
-    g.setTransform(2,0,-.32,2,140,28);
-    const paint=g.createLinearGradient(0,0,0,214);
-    for(const [t,col] of [[0,"#eff6ff"],[.33,"#ffffff"],[.62,"#f8f6ee"],[1,"#bac7d5"]])paint.addColorStop(t,col);
-    g.fillStyle=paint;g.fill(p);g.clip(p);
-    g.globalCompositeOperation="destination-out";
-    for(let i=0;i<920;i++){
-      const x=random()*210-35,y=random()*220,k=random()**5*19+1;
-      g.globalAlpha=.12+.63*random();g.beginPath();g.moveTo(x,y);g.lineTo(x+random()*1.9,y+.6);g.lineTo(x-k,y+k*.72);g.fill()
-    }
-    return tile
-  }
-  const tiles=Array.from(name,stamp);
-  const movie=make(1400,600);
+
+  // Native pixel bounds of ズ, バ, ー, ン in the supplied sheet.
+  const movie=make(1400,600),tiles=[];
+  const ready=new Promise(resolve=>{
+    const sheet=new Image();
+    sheet.onload=()=>{
+      const parts=[[36,48,268,337],[352,62,265,292],[669,163,232,109],[968,85,270,274]].map(([x,y,w,h])=>{
+        const tile=make(w,h),g=tile.getContext("2d");
+        g.drawImage(sheet,x,y,w,h,0,0,w,h);
+        const frame=g.getImageData(0,0,w,h),px=frame.data;
+        // Use the local white level to suppress JPEG speckle within the ink.
+        for(let i=0;i<px.length;i+=4){
+          const luma=px[i];
+          const adjacent=i>=w*4&&i+4*w<px.length?(px[i-4]+px[i+4]+px[i-w*4]+px[i+w*4])/4:luma;
+          px[i+3]=Math.max(0,Math.min(255,(254.9-(luma*.43+adjacent*.57))*158))
+        }
+        g.putImageData(frame,0,0);return tile
+      });
+      tiles.push(...[0,1,1,1,2,3].map(i=>parts[i]));finish();resolve()
+    };
+    sheet.onerror=()=>resolve();
+    sheet.src="./letters162.jpg"
+  });
   function lettering(g,full,count=6,age=1){
-    const x=[50,167,278,389,493,550];
-    const scales=[.85,.72,.72,.755,.53,.865];
+    const layout=[[78,165,151],[201,159,114],[306,151,114],[411,143,114],[513,138,92],[621,128,140]];
     g.save();g.shadowColor="#000b";g.shadowBlur=9;g.shadowOffsetY=5;
     tiles.forEach((tile,i)=>{
       if(i>=count)return;
-      const k=scales[i],bump=i===count-1?Math.max(0,1-age/.15)**2:0;
-      g.save();g.translate(x[i]+k*51,150+(350-x[i])*.067);
-      g.scale(k*(full?(i===4?.82:i===5?.94:.885):.925)*(1+bump*.38),k*(1+bump*.54));g.drawImage(tile,-125,-125,260,250);g.restore()
+      const [x,y,w]=layout[i],h=w*tile.height/tile.width;
+      const bump=i===count-1?Math.max(0,1-age/.15)**2:0;
+      g.save();g.translate(x-(i===5?bump*18:0),y);g.scale(1+bump*.38,1+bump*.54);
+      g.drawImage(tile,-w/2,-h/2,w,h);g.restore()
     });g.restore()
   }
   function finish(){
@@ -130,7 +128,7 @@ const brand = (() => {
   }
   return {
     name,
-    card,tiles,movie,lettering,
+    ready,card,tiles,movie,lettering,
     finish,
     hit,
     show,

@@ -96,6 +96,20 @@ function streetScene(canvas) {
    }
    if(tex.a<.42)discard;
    vec3 rgb=tex.rgb;
+   // Continuous star field behind the station windows, fixed in viewing direction.
+   if(id>=88. && id<=90.){
+     vec2 d=abs(uv.xy-vec2(.5,.450));
+     float mask=max(max(d.y-.260,d.x-.447),d.x+d.y-.633);
+     vec2 dir=normalize(vec3(pos.x,pos.y-1.5,depth)).xy;
+     vec2 cell=dir*145.;
+     vec2 tile=floor(cell);
+     float seed=fract(sin(dot(tile,vec2(31.87,18.63)))*3311.3);
+     float sparkle=(1.-smoothstep(.02,.16,length(fract(cell)-vec2(seed,.25+.5*fract(seed*15.))))) * smoothstep(.68,.99,seed);
+     float haze=exp(-16.*abs(dir.y+.24*dir.x-.07));
+     vec3 outside=vec3(.016,.035,.083)+vec3(.05,.1,.19)*haze+vec3(.77,.86,1.)*sparkle;
+     outside+=vec3(.05,.14,.24)*exp(-95.*abs(mask));
+     rgb=mix(rgb,outside,1.-smoothstep(-.005,.003,mask));
+   }
    if(id==-2.){
      id=37.;rgb=texture(photos,vec3(.5+pos.x/6.48,1.-fract(pos.z/8.),37.)).rgb;
    }else if(id<0. && light>.09){

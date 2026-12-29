@@ -197,9 +197,9 @@
     </main>
 <dialog id="tea156" aria-labelledby="teaTitle">
  <div class="teascene">
- <div class="teaTop"><small>疾走斬り　／　ひと休み</small><h2 id="teaTitle">峠の茶屋</h2>
+ <div class="teaTop"><small>小休止</small><h2 id="teaTitle">峠の茶屋</h2>
  <dl><div><dt>走った距離</dt><dd id="teaM"></dd></div><div><dt>連斬り</dt><dd id="teaC"></dd></div><div><dt>自己最高</dt><dd id="teaB"></dd></div></dl></div>
- <footer><div id="teaLife"></div><button id="teaNext">先へ進む</button><button id="teaEnd">ここで終わる</button></footer>
+ <output id="teaCount" hidden></output><footer><div id="teaLife"></div><button id="teaNext">先へ進む</button><button id="teaEnd">ここで終わる</button></footer>
  </div>
 </dialog>
 <style>
@@ -208,7 +208,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
 #tea156::backdrop{background:#110e0e}
 #tea156 .teascene{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;max-width:620px;margin:auto;min-height:100vh;min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#070914e8,transparent 38%,transparent 66%,#130a08e8 93%),var(--scene,linear-gradient(#45293a,#ba693a));background-size:cover;background-position:center;text-align:center;text-shadow:0 2px 6px #080508}
 #tea156 .teaTop,#tea156 footer{width:100%;max-width:420px}
-#tea156 small{font:600 12px sans-serif;letter-spacing:.2em;color:#ffdc9b}
+#tea156 .teaTop small{display:block;font:800 22px/1.4 sans-serif;letter-spacing:.2em;color:#ffdc9b}
 #tea156 h2{font:bold clamp(32px,5.6dvh,52px)/1.18 "Yu Mincho",serif;letter-spacing:.14em;margin:8px 0 16px;padding-left:.14em}
 #tea156 dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:#140e13b8;border-block:1px solid #f0c48788;padding:10px 0}
 #tea156 dt{font:600 12px sans-serif;color:#ffdeaa}
@@ -217,7 +217,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
 #teaLife{color:#ffe2ae;font:bold 16px sans-serif;margin:0 auto 8px;text-shadow:0 1px 5px black,0 0 12px black}
 #tea156 button{display:block;position:static;margin:auto;min-height:44px;width:min(290px,92%);font:700 20px sans-serif;box-shadow:none;letter-spacing:.08em;border:1px solid #ffdc98;background:linear-gradient(#b94926,#852416);color:white;padding:10px;border-radius:12px}
 #tea156 #teaEnd{border:0;background:none;font-size:15px;margin-top:4px}
-#tea156 footer:after{display:block;content:"";height:2px;background:#f2c888;transform:scaleX(var(--time,1));width:70%;margin:auto}
+#tea156 #teaCount:not([hidden]){display:grid;place-items:center;position:absolute;inset:0;z-index:2;background:#0e071475;color:#fff1ce;font:900 clamp(96px,20vh,160px)/1 serif;text-shadow:0 4px 16px #170900}#hud #place.approach162{font-size:15px;letter-spacing:0;color:#ffeab9;background:#160f0cda;border:1px solid #e2b06a99;padding:5px 10px;border-radius:9px;width:max-content}
 @media(max-height:650px){#tea156 h2{margin:4px 0 8px}#tea156 dl{padding:6px 0}#teaLife{font-size:14px;margin-bottom:4px}}
 </style>
 <dialog id="stream155" style="color:white;background:#101f33;border:1px solid #dfbf83;border-radius:16px;text-align:center;padding:16px"><p></p><button>もう一度読み込む</button><button>ここで終わる</button></dialog>
@@ -225,7 +225,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
       function loadScript(file, attempts = 0) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = file + (["street.js","dash.js","infinite157.js"].includes(file)?"?rev=158":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
+          script.src = file + (["street.js","dash.js","infinite157.js"].includes(file)?"?rev=162":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
           script.onload = resolve;
           script.onerror = () => {
             if (attempts === 2) return reject(new Error(file));
@@ -246,7 +246,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
       const scripts155=["assets","impact","glass","combo","swipe-guard","arcade","playstats","friends","guide","records","catalog","screens","mix","music","flair","street","shuriken","odachi","infinite157","dash"];
       for(const name of scripts155){
         const link=document.createElement('link');link.rel="preload";link.as="script";
-        link.href=name+".js?rev="+(["street","dash","infinite157"].includes(name)?"158":"design151");document.head.append(link)
+        link.href=name+".js?rev="+(["street","dash","infinite157"].includes(name)?"162":"design151");document.head.append(link)
       }
       scripts155.reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
     </script>
