@@ -83,7 +83,14 @@ const catalog=(()=>{
      observer.observe(a);
      const id=a.dataset.sku;
      const b=a.querySelector("button");
-     if(!friendTest.src){b.onclick=()=>{b.textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id)};continue}
+     if(!friendTest.src){
+     a.querySelector("button").onclick=()=>{
+       if(id==="odachi"||id==="shuriken")a.querySelector("button").textContent="ほしい！";event("ほしい",id);if(read().used[id])event("お試し後の希望",id);
+       let msg=d.querySelector("output");if(!msg){msg=document.createElement("output");d.querySelector("header").after(msg)}
+       msg.textContent="ありがとう！発売準備中です";msg.hidden=false;clearTimeout(msg.timer);msg.timer=setTimeout(()=>msg.hidden=true,2100)
+     }
+       continue
+     }
      if(friendTest.safe()){
        for(const e of a.querySelectorAll("p,small,div:has(s)"))e.hidden=true;
        b.textContent="おうちの人に見せる";b.onclick=()=>{event("見せる",id);friendTest.parent(id==="pack"?config.pack:item(id))};continue
