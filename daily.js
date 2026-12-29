@@ -67,11 +67,12 @@ const daily=(()=>{
  const ratio=r=>(r.first??r.pct).toFixed(2)+"% ／ "+(100-(r.first??r.pct)).toFixed(2)+"%";
  function controls(){
    let card=$("later111");
-   if(!card){card=document.createElement("button");card.id="later111";$("goal129").before(card)}
+   if(!card){card=document.createElement("button");card.id="later111";$("feelSettings").before(card)}
    const r=read();
-   card.innerHTML="<b>今日の一太刀</b><span></span>";
+   card.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 2v5m10-5v5M3 10h18m-12 6 2 2 5-5"/></svg>今日の一太刀<span></span>';
+   card.classList.toggle("done",r?.date===today);
    card.lastChild.textContent=r?.date===today?(r.first??r.pct).toFixed(2)+"%　"+points(r)+"点":"まだ斬っていない";
-   card.onclick=()=>present()
+   card.title=card.lastChild.textContent;card.onclick=()=>present()
  }
  function week(d,leave,animate){
    phase="week";d.className="weekly";

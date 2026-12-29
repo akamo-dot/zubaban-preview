@@ -1,0 +1,22 @@
+
+body:has(#menu:not([hidden])) #snd#snd{display:none!important}
+body #menu#menu#menu:has(#homeTop):not([hidden]){padding-top:calc(8px + var(--top118,0px))!important;justify-content:flex-start!important}
+#menu #homeTop{display:flex;align-items:center;width:var(--rail);gap:8px;flex:none;order:-20}
+body #menu#menu #homeTop #identity{order:0!important;margin:0;padding:0;position:relative;min-width:0;flex:0 1 180px;background:none;border:none;display:grid;grid-template-columns:1fr;grid-template-rows:23px 23px;gap:0}
+body #menu#menu #homeTop #identity #editMe{grid-area:1/1/3/2;width:44px;overflow:visible;align-items:start;gap:8px;justify-content:start}
+body #menu #homeTop #identity #avatar{align-self:center}
+body #menu #homeTop #identity #editMe #nick{position:absolute;left:48px;top:0;width:calc(100% - 48px);margin:0;text-align:left;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - 48px)}
+body #menu#menu #homeTop #identity #level96{grid-area:2/1;margin-left:48px;text-align:left;font:700 12px/20px sans-serif;min-height:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+body #menu#menu #homeTop :is(#feelSettings,#later111){position:relative!important;inset:auto!important;translate:none;transform:none;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:44px!important;width:auto!important;height:50px!important;min-height:44px!important;margin:0;padding:0 4px;border:none;background:none;box-shadow:none;font:700 11px/15px sans-serif!important;color:white;order:2}
+body #menu#menu #homeTop #later111{order:1!important;color:#ffe3aa}
+#homeTop #later111 span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#homeTop #later111:not(.done):after{content:"";position:absolute;top:3px;right:18px;border-radius:50%;background:#ff593c;border:2px solid #0b1320;width:7px;height:7px}
+body #menu#menu :is(#homeTop,nav) button svg{display:block!important;position:static!important;width:23px!important;height:23px!important;margin:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+body #menu#menu #goal129 #journey section:before{content:"ミッション";display:block;color:#ffcf72;font:700 11px/16px sans-serif;letter-spacing:.12em}
+body #menu#menu:has(#identity) #goal129#goal129{height:76px!important}
+body #menu#menu:has(#identity) nav{background:#101c30e8;border:1px solid #c6d7f436;border-radius:14px;gap:0;overflow:hidden;flex:none}
+body #menu#menu:has(#identity) nav button:is(#mr,#share,#shop96):not([hidden]){display:flex!important;flex-direction:column;gap:4px;align-items:center;justify-content:center;height:62px!important;font:700 12px/16px sans-serif!important;background:none;border:none;border-radius:0}
+body #menu#menu nav button svg{color:#ffda90}
+body #menu#menu nav button+button{box-shadow:inset 1px 0 #b2c6e42b!important}
+
+body #menu#menu #homeTop #feelSettings#feelSettings{order:2!important;margin-left:auto!important;background:none!important;border:none!important;inset:auto!important}

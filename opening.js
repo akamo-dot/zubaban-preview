@@ -45,7 +45,7 @@ function setupHome() {
   let enter = $("maki").onclick;
   $("maki").onclick = () => go(enter);
   arcade.setup();reviewUI();
-  pathA.mount();infinite157.home();daily.init();arcadeMusic.home();
+  pathA.mount();infinite157.home();homeTools();daily.init();arcadeMusic.home();
   $("m0").onclick=()=>arcade.choose("normal",i=>window.modeReady(i?"hard":"normal","斬り放題 ・ "+arcade.name,i?"白い光を斬る。ドクロは避ける":"光が消えるまで斬る"));
   prime.onclick = () =>arcade.choose("dash",()=>{
     box.querySelector("h2").textContent="疾走斬り ・ "+arcade.name;
@@ -169,4 +169,28 @@ function shatterScreen(title){
     frame=requestAnimationFrame(draw)
   }
   draw(start)
+}
+
+function homeTools(){
+  const top=document.createElement("header");
+  top.id="homeTop";
+  $("menu").prepend(top);
+  top.append($("identity"),$("feelSettings"));
+  const sync=()=>{
+    const state=document.createElement("span");state.textContent=mute?"切":"入";$("homeAudio").replaceChildren("音",state);
+    $("homeAudio").setAttribute("aria-checked",String(!mute))
+  };
+  $("homeAudio").onclick=()=>$("snd").click();
+  new MutationObserver(sync).observe($("snd"),{childList:true,characterData:true,subtree:true});
+  sync();
+  const symbols={
+    mr:["順位","M7 3h10v5a5 5 0 0 1-10 0z M7 5H3v1q0 5 5 5m9-6h4v1q0 5-5 5M12 13v5m-4 2h8"],
+    share:["共有","M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"],
+    shop96:["ショップ","M4 11v10h16V11M2 9l3-6h14l3 6q-2 5-5 1-2 4-5 0-2 4-5 0-3 4-5-1ZM10 21v-6h4v6"],
+    feelSettings:["設定","M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1.4 2v3.6l1.4 2-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1.4-2v-3.6L3 8.2l2-3.5L7 5Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"]
+  };
+  for(const [id,[name,d]] of Object.entries(symbols)){
+    $(id).innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+name
+  }
+  $("journey").setAttribute("aria-description","ミッション")
 }
