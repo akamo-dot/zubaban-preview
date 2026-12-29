@@ -1772,8 +1772,8 @@
         [3631,"milkBox:-.8 banana:.78:3"],[3650,"basket"],[3672,"watermelon:.65 milkBox:-.68:3"],
         [3691,"banana"],[3710,"milkBox:-.96 basket:0:3 watermelon:.98:6"],[3733,"fruitCart"],
         [3761,"basket:-.65 milkBox:.71:2"],[3780,"banana:.55 watermelon:-.71:3"],
-        [3804,"tagRock"],[3829,"fruitCart:.42"],[3855,"milkBox:-.91 watermelon:0:2 banana:.94:4"],
-        [3878,"basket"],[3897,"tagRock:.71 banana:-.88:4"],[3916,"watermelon"],
+        [3804,"watermelon"],[3829,"fruitCart:.42"],[3855,"milkBox:-.91 watermelon:0:2 banana:.94:4"],
+        [3878,"basket"],[3897,"basket:.71 banana:-.88:4"],[3916,"watermelon"],
         [3936,"fruitCart:-.72 milkBox:.82:3"],[3962,"banana:.74 basket:-.75:3"],
         [3983,"milkBox"],[4003,"fruitCart:-.94 fruitCart:.94:6"],[4032,"milkBox"],
         [4051,"basket:-.66 watermelon:.76:4"],[4075,"fruitCart:.52 banana:-.89:3"],
@@ -1786,10 +1786,10 @@
         [4527,"berryRing"],[4554,"floss:-.8 cocoa:.81:4"],[4576,"sugarStar"],
         [4598,"berryRing:-.99 berryRing:.99:6"],[4627,"floss"],[4646,"cocoa:-.81 sugarStar:.8:3"],
         [4673,"berryRing:.76 floss:-.78:4"],
-        [4752,"cabinet"],[4771,"prize"],[4791,"radish:-.81 prize:.83:3"],[4814,"grabber"],
-        [4840,"cabinet:.76 radish:-.73:3"],[4861,"prize:-.95 radish:0:2 prize:.94:5"],
-        [4884,"grabber:.52"],[4909,"radish:-.94 radish:0:2 radish:.94:5"],
-        [4930,"cabinet:-.8 prize:.81:4"],[4951,"grabber:-.68 radish:.77:4"],[4979,"prize:.79 radish:-.76:3"]
+        [4752,"cabinet"],[4771,"prize"],[4791,"prize:-.81 cabinet:.83:3"],[4814,"grabber"],
+        [4840,"cabinet:.76 prize:-.73:3"],[4861,"prize:-.95 grabber:0:2 prize:.94:5"],
+        [4884,"grabber:.52"],[4909,"prize:-.94 cabinet:0:2 prize:.94:5"],
+        [4930,"cabinet:-.8 prize:.81:4"],[4951,"grabber:-.68 prize:.77:4"],[4979,"prize:.79 cabinet:-.76:3"]
       ].map(([at,n])=>[at-39,at,n])
     ],
   };

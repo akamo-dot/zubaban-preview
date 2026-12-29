@@ -17,7 +17,14 @@ const infinite157=(()=>{
    b.globalCompositeOperation="source-in";b.fillStyle="#fff1a2";b.fillRect(0,0,s.width,s.height);
    const aura=surface(s.width,s.height),a=aura.getContext("2d");a.shadowBlur=10;a.shadowColor="#ffae02";
    for(let i=0;i<8;i++)a.drawImage(s,3*Math.cos(i*PI/4),3*Math.sin(i*PI/4));
-   return {id,img,inside,aura,pixels,ratio:img.width/img.height}
+   // Sample once per asset, excluding translucent shadows and grazing contact.
+   const mask=new Uint8Array(s.width*s.height);
+   for(let i=0;i<mask.length;i++){
+     if(id==="bomb"){mask[i]=pixels[4*i+3]>55;continue}
+     const j=4*i+3,d=s.width*8;
+     mask[i]=pixels[j]>150&&pixels[j-8]>90&&pixels[j+8]>90&&pixels[j-d]>90&&pixels[j+d]>90
+   }
+   return {id,img,inside,aura,mask,ratio:img.width/img.height}
  }
  function prepare(run){
    const key=run?"road":"ink";
@@ -161,9 +168,14 @@ const infinite157=(()=>{
    // All enemies originate at depth. Each formation expands about the vanishing point.
    const enemyPool=[20,21,23,24,42,43,44,45,46,47,48,49,50,51];
    let nextGift=14,lifeAt=-500,bombLane=-1,bombAt=6;
-   const worldSpeed=()=>17+Math.min(5,Math.floor(score/250)*.5);
+   // Distance and depth share the same speed. Smooth acceleration into two rushes, then a lull.
+   function surge(){
+     const u=t%15;
+     return .5-.5*Math.cos(2*PI*(u<6?u/6:u<12?(u-6)/6:0))
+   }
+   const worldSpeed=()=>Math.min(25,18.5+4.8*surge()+Math.min(3,score/600));
    function assault(){
-     const level=Math.min(8,Math.floor(score/250)),breath=t%15>12.6;
+     const level=Math.min(8,Math.floor(score/250)),breath=t%15>12;
      if(t>=nextGift&&balls.length<cfg.cap){
        const heal=life<3&&score-lifeAt>=500;
        if(heal)lifeAt=score;
@@ -171,10 +183,16 @@ const infinite157=(()=>{
      }
      if(t<spawn||balls.length>cfg.cap-3)return;
      groupNo++;
-     const n=breath?1:groupNo%3===0?2:3;
-     const height=(groupNo%2?1:-1)*(.12+.105*(.5+.5*Math.cos(groupNo*2.3)));
-     for(let i=0;i<n;i++)runner((i-(n-1)/2)*(n===2?157:119),height);
-     spawn=t+(breath?1.01:.635-.021*level)+rnd()*.065;
+     const beat=groupNo%8,burst=surge();
+     const n=breath?1:[2,3,2,3,3,2,3,2][beat];
+     // Each formation remains on one slash line even while it opens out.
+     const height=(groupNo%2?1:-1)*[.18,.13,.21,.16,.12,.19,.14,.21][beat];
+     const slope=[0,.35,-.25,0,-.4,.25,.38,-.28][beat];
+     for(let i=0;i<n;i++){
+       const dx=(i-(n-1)/2)*(n===2?178:118);
+       runner(dx,height+dx*slope/H);
+     }
+     spawn=t+(breath?1.2:.78-.265*burst-.015*level)+rnd()*.045;
    }
    function runner(offset,height,bonus=""){
      const art=bonus?list[bonus==="life"?40:41]:list[enemyPool[(seq++*5+Math.floor(seq/14))%enemyPool.length]];
@@ -183,8 +201,8 @@ const infinite157=(()=>{
    }
    function approach(q,dt){
      q.z-=dt*worldSpeed();
-     const u=clamp(1-q.z/36,0,1),p=.055+.945*(.42*u+.58*u**3);
-     const angle=calm?0:.075*(t-q.born);
+     const u=clamp(1-q.z/36,0,1),p=.044+.956*(.47*u+.53*u**3);
+     const angle=calm?0:.065*Math.sin(q.born*.9)*u;
      const x=q.offset,y=q.height*H;
      q.x=W*.5+(x*Math.cos(angle)-y*Math.sin(angle))*p;
      q.y=H*.5+(x*Math.sin(angle)+y*Math.cos(angle))*p;
@@ -193,7 +211,7 @@ const infinite157=(()=>{
    }
    // Rain never waits for the previous group to be cut. Reserve a clear strip for skulls.
    function rain(){
-     const level=Math.min(9,Math.floor(score/50)),rush=t%8<2.4;
+     const level=Math.min(9,Math.floor(score/50)),rush=t%9<2.6;
      if(t<spawn||balls.length>=cfg.cap)return;
      if(bombLane!==-1&&t<bombAt&&!balls.some(q=>q.bomb))bombLane=-1;
      if(t>=bombAt&&balls.length<cfg.cap-1){
@@ -214,13 +232,13 @@ const infinite157=(()=>{
        drop(x+size/2,size,false,giant&&size>160);
        x+=size+free*.26;
      }
-     groupNo++;spawn=t+Math.max(.34,(rush?.41:.52)-.013*level)+rnd()*.05
+     groupNo++;spawn=t+Math.max(.34,(rush?.37:t%9>7.4?.76:.49)-.013*level)+rnd()*.05
    }
    function drop(x,size,bomb=false,giant=false){
      const span=(size*.5+4),sx=clamp(x,span,W-span);
      const tx=bomb?sx:clamp(sx+(rnd()-.5)*74,bombLane===36?90+span:span,bombLane===354?300-span:W-span);
      balls.push({art:bomb?list[40]:nextArt(size>118),size,sx,sy:-size*.51,tx,age:-.51,warning:.51,r:size*.5,bomb,giant,
-       duration:(giant?2.85:2.0+rnd()*.32)-Math.min(.46,Math.floor(score/50)*.046)})
+       duration:(giant?2.85:2.04-.23*Math.cos(t*2*PI/9)+rnd()*.22)-Math.min(.46,Math.floor(score/50)*.046)})
    }
    function update(q,dt){
      if(!q.seen){q.seen=true;if(q.warning)return}
@@ -285,13 +303,13 @@ const infinite157=(()=>{
        if(q.gone||q.age<0||q.r<4)continue;
        const {art,r}=q,w=r*Math.min(1,art.ratio),h=r*Math.min(1,1/art.ratio);
        let hit=false;
-       const steps=Math.ceil(n/3);
+       const steps=Math.ceil(n/2);
        for(let i=0;i<=steps;i++){
          const x=(a.x+dx*i/steps-q.x)/w,y=(a.y+dy*i/steps-q.y)/h;
          if(Math.abs(x)>1||Math.abs(y)>1)continue;
-         if(q.bonus){hit=true;break}
+         if(q.bonus){if(x*x+y*y<=1){hit=true;break}continue}
          const ix=Math.floor(13+(x+1)*(art.aura.width-26)/2),iy=Math.floor(13+(y+1)*(art.aura.height-26)/2);
-         if(art.pixels[(iy*art.aura.width+ix)*4+3]>55){hit=true;break}
+         if(art.mask[iy*art.aura.width+ix]){hit=true;break}
        }
        if(hit){q.gone=true;count=true;markHit(q,dx,dy,a)}
      }
@@ -388,7 +406,7 @@ const infinite157=(()=>{
      return {s,points:Array.from({length:275},()=>({a:random()*2*PI,z:random(),v:.7+random()*.6}))}
    }
    function flight(){
-     const travel=calm?0:score,angle=travel*.0075;
+     const travel=calm?0:score,angle=travel*.006+.07*Math.sin(travel*.031),boost=calm?0:surge();
      const R=Math.hypot(W,H)*.58;
      c.save();c.translate(W*.5,H*.5);c.rotate(angle);
      c.drawImage(sky.s,-R,-R,R*2,R*2);
@@ -396,16 +414,16 @@ const infinite157=(()=>{
      glint.addColorStop(0,"#95baf353");glint.addColorStop(.3,"#5a83e123");glint.addColorStop(1,"#15244800");
      c.fillStyle=glint;c.fillRect(-100,-100,200,200);
      for(const [i,e] of sky.points.entries()){
-       const z=1-(e.z+travel*.012*e.v)%1;
+       const z=1-(e.z+travel*.018*e.v)%1;
        const r=26/(z+.038)-15,dx=Math.cos(e.a),dy=Math.sin(e.a);
        if(Math.abs(r*dx)>R||Math.abs(r*dy)>R)continue;
        c.globalAlpha=Math.min(.82,.03+r/300);
-       const tail=calm?0:.00031*r*r;
+       const tail=calm?0:(.00052+.00072*boost)*r*r;
        c.beginPath();c.moveTo(r*dx,r*dy);c.lineTo((r+tail+1)*dx,(r+tail+1)*dy);
        c.lineWidth=Math.min(2,.55+r*.004);c.strokeStyle=i%4?"#d5eaff":"#888dc8";c.stroke()
      }
      for(let i=0;i<24;i++){
-       const p=sky.points[i],z=1-(p.z+travel*.006)%1;
+       const p=sky.points[i],z=1-(p.z+travel*.008)%1;
        const r=93/(z+.12),a=p.a+angle*.27,k=r*.28*p.v;
        c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r);c.rotate(a+i*3);
        c.globalAlpha=clamp((r-95)/95,0,.68);c.beginPath();c.moveTo(-k,-.32*k);c.lineTo(.2*k,-.56*k);c.lineTo(.8*k,.8*k);c.lineTo(-.5*k,.31*k);c.closePath();
