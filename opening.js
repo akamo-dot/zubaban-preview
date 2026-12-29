@@ -14,7 +14,6 @@ function setupHome() {
   $("musouStart").hidden = true;
   menu.querySelector("nav").prepend($("mr"));
   $("roomRow").hidden = true;
-  ledger.home(true);
   addEventListener("pageshow",e=>{if(e.persisted)ledger.home(true)});
   $("hint").textContent = "";
   box.insertBefore($("chooseGear"), $("begin"));
@@ -45,7 +44,7 @@ function setupHome() {
   let enter = $("maki").onclick;
   $("maki").onclick = () => go(enter);
   arcade.setup();reviewUI();
-  pathA.mount();infinite157.home();homeTools();daily.init();arcadeMusic.home();
+  pathA.mount();ledger.home(true);infinite157.home();homeTools();daily.init();arcadeMusic.home();
   $("m0").onclick=()=>arcade.choose("normal",i=>window.modeReady(i?"hard":"normal","斬り放題 ・ "+arcade.name,i?"白い光を斬る。ドクロは避ける":"光が消えるまで斬る"));
   prime.onclick = () =>arcade.choose("dash",()=>{
     box.querySelector("h2").textContent="疾走斬り ・ "+arcade.name;

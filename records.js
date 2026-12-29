@@ -110,7 +110,7 @@ const ledger=(()=>{
    refresh();
    function write(id,str,ks){
      const el=document.querySelector("#"+id+" small");if(!el||el.parentElement.classList.contains("sealed"))return;
-     el.innerHTML=str;el.parentElement.classList.toggle("fresh111",ks.some(k=>row(k).fresh)); if(consume)for(const k of ks)row(k).fresh=false
+     el.innerHTML=str;if(consume)for(const k of ks)row(k).fresh=false
    }
    const value=k=>{
      const b=best(k);

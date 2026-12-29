@@ -1918,7 +1918,7 @@
     $("ttl").textContent = title;
     $("tag").textContent = tag;
     $("sub").textContent = sub;
-    $("go").textContent = button;
+    $("go").classList.toggle("strike168",button==="ズバる");$("go").textContent = button;
     $("guide").hidden = state === "result";
     $("go").hidden = !button;
     $("quit2").hidden = state !== "pause";
@@ -3639,7 +3639,7 @@
       performance.mark("dash-ready");noteLoad(false);
       phase = "title";
       $("go").disabled = false;
-      $("go").textContent = "ズバる";
+      $("go").classList.add("strike168");$("go").textContent = "ズバる";
       zone = 0;
       newRun();
 
@@ -3667,7 +3667,7 @@
       noteLoad(true);phase = "failed";$("menu").hidden=false;$("hud").hidden=true;
       $("sub").textContent =
         "読み込めませんでした。通信状態を確認して再度お試しください。";
-      $("go").textContent = "もう一度読み込む";
+      $("go").classList.remove("strike168");$("go").textContent = "もう一度読み込む";
       $("go").disabled = false;
       $("go").onclick = () => location.reload();
     });
