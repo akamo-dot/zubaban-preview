@@ -105,12 +105,12 @@ const pathA=(()=>{
    const d=box("award129",L.level+p.level+"　"+rule().name);
    for(const item of got){const row=node("div");row.className="reward129";row.innerHTML=art(item)+"<b>"+item.reward+"</b>";if(item.notice)row.append(node("b",item.notice));d.append(row)}
    function choose(go){for(const r of got)friendTest.progress(go?"すぐ遊ぶ":"あとで",r.level);d.close();if(go)start((sword||last).play)}
-   d.append(button(sword?"すぐ斬る":L.nowPlay,()=>choose(true)),button(L.later,()=>choose(false)));
+   d.append(button(sword?.playLabel||L.nowPlay,()=>choose(true)),button(L.later,()=>choose(false)));
    d.oncancel=e=>{e.preventDefault();choose(false)};d.showModal();if(!mute)mix.dodon()
  }
  function start(action){
    audio();if(matGame.active)$("practiceHome").click();else if(state!=="menu")toMenu();
-   const table={workplace:["desk","katana"],kyuri:["kyuri","kitchen"],root:["root","kitchen"],challenge:["maki","kitchen"],katana:["maki","katana"],ken:["maki","katana",true],desk:["desk","katana",true]};
+   const table={kyuri:["kyuri","kitchen"],root:["root","kitchen"],challenge:["maki","kitchen"],katana:["maki","katana"],ken:["maki","katana",true],desk:["desk","katana",true]};
    if(table[action])return matGame.direct(...table[action]);
    if(action==="rooms")return matGame.enter();
    if(action==="weapons")return gear.choose(null);

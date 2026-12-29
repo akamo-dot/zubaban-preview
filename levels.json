@@ -47,7 +47,8 @@
         "desk"
       ],
       "action": "challenge",
-      "play": "workplace",
+      "play": "katana",
+      "playLabel": "日本刀で巻藁を斬る",
       "unit": "回",
       "lock": "包丁で巻藁に挑むと開く"
     },
