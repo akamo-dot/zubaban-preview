@@ -4,8 +4,8 @@ const infinite157=(()=>{
  const items="melon apple cabbage pine camera daruma neko clock egg guitar bread alien cake pumpkin burger log earth rock fridge onion".split(" ");
  const city="paperLamp:hoops kasa:hoops geta:timber tubspirit:oakIn speaker:microIn milkBox:milkIn kettle:microIn cocoa:crumbIn comet:geode solar:circuit eraser:pagesIn brief:pagesIn banana:fruitIn ricepot:microIn sugarStar:starIn satchel:pagesIn prize:prizeIn cabinet:circuit basket:fruitIn notebook:pagesIn".split(" ");
  const assets=new Map(),cache={},rnd=Math.random,clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),PI=Math.PI;
- const W=390,waves=["ぐるり","はさみ","どしゃ降り","大物行列","弾幕","爆弾まじり"];
- const cfg={attack:12,rest:3,cap:9,bits:54,sparks:72,runSpeed:17,dashLimit:500,timeLimit:120};
+ const W=390;
+ const cfg={cap:17,bits:54,sparks:72};
  const get=f=>{if(!assets.has(f))assets.set(f,assets99.image("./"+f).catch(e=>{assets.delete(f);throw e}));return assets.get(f)};
  const surface=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
  async function pair(id,infile){
@@ -21,7 +21,7 @@ const infinite157=(()=>{
  }
  function prepare(run){
    const key=run?"road":"ink";
-   if(!cache[key])cache[key]=Promise.all([get("city/"+key+"157.webp"),...items.map(id=>pair(id)),...city.map(spec=>pair(...spec.split(":"))),...(run?["heart","guard"].map(async id=>({id,img:await get("city/"+id+".svg"),ratio:1})):[pair("bomb")])]).then(([bg,...list])=>({bg,list})).catch(e=>{cache[key]=null;throw e});
+   if(!cache[key])cache[key]=Promise.all([get("city/"+key+"157.webp"),...items.map(id=>pair(id)),...city.map(spec=>pair(...spec.split(":"))),...(run?["heart","guard"].map(async id=>({id,img:await get("city/"+id+".svg"),ratio:1})).concat("oniLamp:hoops soulmirror:circuit curry:crumbIn copier:pagesIn saucer:circuit grabber:microIn mailbeast_out:mailbeast_in dispenser_out:dispenser_in berryRing:fruitIn fruitCart:fruitIn".split(" ").map(v=>pair(...v.split(":")))):[pair("bomb")])]).then(([bg,...list])=>({bg,list})).catch(e=>{cache[key]=null;throw e});
    return cache[key]
  }
  const started=()=>[0,1,2].filter(i=>Number(previewLocal.getItem(["zubaban-dash-city-best","zubaban-dash-hard","zubaban-dash-shura"][i]))>=5000);
@@ -64,16 +64,6 @@ const infinite157=(()=>{
    document.body.append(d);d.lastChild.onclick=()=>d.close();d.querySelector("button").onclick=()=>{d.close();offer(false)};
    d.onclose=()=>d.remove();d.showModal();mix.dodon()
  }
- function pattern(run,i){return [0,1,2,3,run?4:5][i%5]}
- // In each group the meeting points lie on one line. The skull occupies its own lane.
- function group(run,kind,index,n){
-    const pair=kind===1,angle=(index*PI/4+PI)% (PI*2);
-    return Array.from({length:n},(_,j)=>{
-      let a=pair?(j%2?0:PI):kind===2?PI*(1.2+.6*(j+.5)/n):kind===0?angle:(index%2?0:PI)+.32*(j-1);
-      if(Math.sin(a)>.91&&index%(run?16:8)!==6)a-=.83;
-      return {a,offset:(j-(n-1)*.5)*Math.min(96,260/n),depth:run&&kind!==1&&kind!==2&&index%4===0,bomb:kind===5&&j===n-1}
-    })
- }
  const area=p=>Math.abs(p.reduce((v,a,i)=>{const b=p[(i+1)%p.length];return v+a.x*b.y-b.x*a.y},0))/2;
  function half(poly,dist){
     const out=[];let a=poly.at(-1);
@@ -98,7 +88,7 @@ const infinite157=(()=>{
  h1{color:#ffe4ad;font-size:29px;margin:8px auto 14px}
  p{line-height:1.7}article button{width:100%;margin-top:8px}
  article button:first-of-type{background:linear-gradient(#a93620,#6d1815);border-color:#f4c572}
- #combo{position:absolute;top:21%;left:0;width:100%;font-size:20px;text-shadow:0 2px 4px black;color:#ffd575;pointer-events:none}
+ #combo{position:absolute;top:clamp(82px,11%,118px);left:0;width:100%;font-size:20px;text-shadow:0 2px 4px black;color:#ffd575;pointer-events:none}
  #combo small{display:block;font-size:13px}
  </style><main><section><canvas></canvas><header hidden><div id="hp"></div><div><b>無限の間</b><div id="num"></div><div id="wave"></div></div><button id="pause">一時停止</button></header><div id="combo"></div><div class="cover"><article></article></div></section></main>`;
 
@@ -112,13 +102,12 @@ const infinite157=(()=>{
    const host=document.createElement('div');host.id="hall157";document.body.append(host);
    const root=host.attachShadow({mode:"open"});root.innerHTML=tpl;
    const find=s=>root.querySelector(s),canvas=find('canvas'),c=canvas.getContext("2d"),top=find("header"),layer=find(".cover"),card=find("article"),mode=run?"dash":"normal";
-   const waveStart=run?(demo?Number(new URLSearchParams(location.search).get("wave"))%5||0:Math.floor(rnd()*5)):0;
-   const calm=flair.reduce,limit=run?cfg.dashLimit:cfg.timeLimit,key="hall157."+ (run?(through?"full":"direct")+tier:weapon==="claw"?"claw":"normal");
+   const calm=flair.reduce,key="hall157."+ (run?(through?"full":"direct")+tier:weapon==="claw"?"claw":"normal");
    let best=Number(previewLocal.getItem(key))||0;
    let bg,list,H,plate,t=0,phase="load",age=0,score=0,combo=through?opt.combo||0:0,life=3,shield=false,
    inv=0,hits=0,swings=0,used=!!opt.used,revives=0,elapsed=opt.seconds||0,
-   turn=-1,spawn=0,seq=0,groupNo=0,bag=[],balls=[],scraps=[],lines=[],sparks=[],history=[],shake=0,slow=0,
-   last=performance.now(),bestFlash=-3,notice="",until=0,lastScore="",pressed=null,stage=0,dead=false,raf,freeze=0;
+   spawn=0,seq=0,groupNo=0,bag=[],balls=[],scraps=[],lines=[],sparks=[],history=[],shake=0,slow=0,
+   last=performance.now(),bestFlash=-3,notice="",until=0,lastScore="",pressed=null,dead=false,raf,freeze=0;
    function close(){cancelAnimationFrame(raf);dead=true;window.removeEventListener("resize",resize);document.removeEventListener("visibilitychange",visibility);host.remove();mix.flush()}
    function leave(){close();location.replace("./?home=1"+(dev?"&dev=1":""))}
    function panel(title,sub,buttons){
@@ -169,47 +158,78 @@ const infinite157=(()=>{
      if(!bag.length){bag=Array.from({length:40},(_,i)=>i);for(let i=39;i;i--){const j=Math.floor(rnd()*(i+1));[bag[j],bag[i]]=[bag[i],bag[j]]}}
      return list[bag.pop()]
    }
-   function launch(kind,level,bonus=""){
-     const giant=kind===3&&groupNo%3===0,large=kind===3;
-     const n=bonus||large?1:kind===5?3:kind===4?3:kind===1?2:2+Number(groupNo%4<Math.min(3,level+1));
-     if(balls.length+n>cfg.cap)return false;
-     const groupId=++groupNo;
-     const row=group(run,kind,groupId,n);
-     const cx=W*.5,cy=H*(.50+.075*Math.sin(groupId*1.34));
-     for(const {a,offset,depth,bomb} of row){
-       const art=bonus?list[bonus==="life"?40:41]:bomb?list[40]:nextArt(large);
-       const size=bonus?65:bomb?60:large?(giant?186:139):kind===4?48:62+rnd()*20;
-       const x=cx+offset,y=cy+(bomb?Math.min(165,H*.21):0);
-       const dx=Math.cos(a),dy=Math.sin(a),r=size*.55;
-       const length=Math.min(Math.abs(dx)<1e-6?Infinity:(dx>0?W+r-x:-r-x)/dx,Math.abs(dy)<1e-6?Infinity:(dy>0?H+r-y:-r-y)/dy);
-       const sx=bomb?W+r:depth?cx:x+dx*length,sy=bomb?y:depth?H*.582:y+dy*length;
-       const warning=depth?0:run?.61:.51;
-       const duration=giant?2:Math.max(.82,1.19-.055*level)+(depth?.32:0);
-       balls.push({art,size,sx,sy,x:sx,y:sy,tx:x,ty:y,depth,bomb,bonus,giant,age:-warning,warning,duration,r:0,groupId});
+   // All enemies originate at depth. Each formation expands about the vanishing point.
+   const enemyPool=[20,21,23,24,42,43,44,45,46,47,48,49,50,51];
+   let nextGift=14,lifeAt=-500,bombLane=-1,bombAt=6;
+   const worldSpeed=()=>17+Math.min(5,Math.floor(score/250)*.5);
+   function assault(){
+     const level=Math.min(8,Math.floor(score/250)),breath=t%15>12.6;
+     if(t>=nextGift&&balls.length<cfg.cap){
+       const heal=life<3&&score-lifeAt>=500;
+       if(heal)lifeAt=score;
+       runner(0,0,heal?"life":"shield");nextGift=t+30;
      }
-     return true
+     if(t<spawn||balls.length>cfg.cap-3)return;
+     groupNo++;
+     const n=breath?1:groupNo%3===0?2:3;
+     const height=(groupNo%2?1:-1)*(.12+.105*(.5+.5*Math.cos(groupNo*2.3)));
+     for(let i=0;i<n;i++)runner((i-(n-1)/2)*(n===2?157:119),height);
+     spawn=t+(breath?1.01:.635-.021*level)+rnd()*.065;
    }
-   function director(dt){
-     const level=Math.floor(score/(run?250:50)),period=cfg.attack+cfg.rest,i=Math.floor(t/period),local=t%period;
-     if(turn!==i){turn=i;spawn=t;stage=pattern(run,i+waveStart);find("#wave").textContent=waves[stage];groupNo+=2}
-     if(local>=cfg.attack){find("#wave").textContent="息つぎ";
-       if(run&&!turnBonus){launch(1,0,life<3?"life":"shield");turnBonus=true}
-       return
-     }
-     
-     if(t>=spawn&&!(stage===5&&(balls.length||scraps.some(f=>f.risk)))&&local<cfg.attack-1.8){
-       if(launch(stage,level))spawn=t+(stage===3?1.42:stage===4?.8:run?1.1:.91)*Math.max(.72,1-level*.045)
-     }
+   function runner(offset,height,bonus=""){
+     const art=bonus?list[bonus==="life"?40:41]:list[enemyPool[(seq++*5+Math.floor(seq/14))%enemyPool.length]];
+     balls.push({art,bonus,age:0,warning:0,offset,height,r:0,z:36,born:t,
+       size:bonus?74:offset===0?139+rnd()*20:112+rnd()*15})
    }
-   let turnBonus=false;
+   function approach(q,dt){
+     q.z-=dt*worldSpeed();
+     const u=clamp(1-q.z/36,0,1),p=.055+.945*(.42*u+.58*u**3);
+     const angle=calm?0:.075*(t-q.born);
+     const x=q.offset,y=q.height*H;
+     q.x=W*.5+(x*Math.cos(angle)-y*Math.sin(angle))*p;
+     q.y=H*.5+(x*Math.sin(angle)+y*Math.cos(angle))*p;
+     q.r=q.size*.5*p;
+     if(q.z<=0){q.gone=true;if(!q.bonus)hurt()}
+   }
+   // Rain never waits for the previous group to be cut. Reserve a clear strip for skulls.
+   function rain(){
+     const level=Math.min(9,Math.floor(score/50)),rush=t%8<2.4;
+     if(t<spawn||balls.length>=cfg.cap)return;
+     if(bombLane!==-1&&t<bombAt&&!balls.some(q=>q.bomb))bombLane=-1;
+     if(t>=bombAt&&balls.length<cfg.cap-1){
+        if(bombLane===-1)bombLane=groupNo%2?36:354;
+        const edge=bombLane;
+        if(balls.every(q=>Math.min(Math.abs(q.sx-edge),Math.abs(q.tx-edge))>q.size*.5+51)&&scraps.every(f=>!f.risk||Math.abs(f.x-edge)>f.r+36)){
+           bombLane=edge;drop(edge,52,true);bombAt=t+6+rnd()*3;return
+        }
+     }
+     const low=bombLane===36?90:4,high=bombLane===354?300:386;
+     const large=groupNo%8===4,giant=large&&groupNo%24===12;
+     let sizes=large?[giant?177:123+rnd()*26,45+rnd()*15]:[40+rnd()*24,62+rnd()*40];
+     if(!large||rush)sizes.push(44+rnd()*29);
+     while(sizes.reduce((a,b)=>a+b,0)>high-low)sizes.pop();if(groupNo%2)sizes.reverse();
+     let free=high-low-sizes.reduce((a,b)=>a+b,0),x=low+rnd()*free*.45;
+     for(const size of sizes){
+       if(balls.length>=cfg.cap)break;
+       drop(x+size/2,size,false,giant&&size>160);
+       x+=size+free*.26;
+     }
+     groupNo++;spawn=t+Math.max(.34,(rush?.41:.52)-.013*level)+rnd()*.05
+   }
+   function drop(x,size,bomb=false,giant=false){
+     const span=(size*.5+4),sx=clamp(x,span,W-span);
+     const tx=bomb?sx:clamp(sx+(rnd()-.5)*74,bombLane===36?90+span:span,bombLane===354?300-span:W-span);
+     balls.push({art:bomb?list[40]:nextArt(size>118),size,sx,sy:-size*.51,tx,age:-.51,warning:.51,r:size*.5,bomb,giant,
+       duration:(giant?2.85:2.0+rnd()*.32)-Math.min(.46,Math.floor(score/50)*.046)})
+   }
    function update(q,dt){
-     if(!q.seen){q.seen=true;if(q.warning)return}q.age+=dt;if(q.age<0)return;
-     if(q.giant&&!q.frozen&&q.age>.95){q.frozen=true;slow=.65}
-     const v=Math.min(1.28,q.age/q.duration),u=Math.min(1,v),p=q.depth?u**2:1-(1-u)**1.6;
-     q.x=q.sx+(q.tx-q.sx)*p;q.y=q.sy+(q.ty-q.sy)*p;
-     q.r=q.size*.5*(q.depth?.16+p*.84:1);
-     if(v>1)q.y+=(v-1)*(q.depth?H*.9:95);
-     if(v>=1.26){q.gone=true;if(!q.bomb&&!q.bonus){if(!run){history.push({art:q.art,r:q.r,poly:poly(q)});if(history.length>64)history.shift()}hurt()}}
+     if(!q.seen){q.seen=true;if(q.warning)return}
+     q.age+=dt;if(q.age<0)return;
+     if(run){approach(q,dt);return}
+     const u=Math.min(1,q.age/q.duration);
+     q.x=q.sx+(q.tx-q.sx)*u;q.y=q.sy+(H-q.sy+q.r)*(.57*u+.43*u*u);
+     if(q.giant&&!q.frozen&&q.y>H*.38){q.frozen=true;slow=.42}
+     if(u>=1){q.gone=true;if(!q.bomb){history.push({art:q.art,r:q.r,poly:poly(q)});if(history.length>64)history.shift();hurt()}}
    }
    function poly(q){
      const x=q.r*Math.min(1,q.art.ratio),y=q.r*Math.min(1,1/q.art.ratio);
@@ -241,6 +261,11 @@ const infinite157=(()=>{
        const x=s.reduce((v,o)=>v+o.x,0)/s.length,y=s.reduce((v,o)=>v+o.y,0)/s.length,sign=Math.sign(nx*x+ny*y-d)||1;
        const risk=!run&&area(s)>3000&&area(s)>base*.3;
        const f={art:q.art,x:q.x,y:q.y,r:q.r,poly:s,rot:0,spin:sign*.83,vx:nx*sign*80+x,vy:ny*sign*84-115,risk,owner,ttl:risk?6:.78};
+       if(run){
+         f.vx=(q.x-W/2)*1.75+nx*sign*124+x;
+         f.vy=(q.y-H/2)*1.75+ny*sign*124+y;
+         f.ttl=.54
+       }
        scraps.push(f);history.push(f);if(history.length>64)history.shift()
      }
      hits++;if(!run)score++;
@@ -257,7 +282,7 @@ const infinite157=(()=>{
      let count=false;
      for(const q of balls){
        if(phase!=="play")break;
-       if(q.gone||q.age<0||q.r<6)continue;
+       if(q.gone||q.age<0||q.r<4)continue;
        const {art,r}=q,w=r*Math.min(1,art.ratio),h=r*Math.min(1,1/art.ratio);
        let hit=false;
        const steps=Math.ceil(n/3);
@@ -296,22 +321,26 @@ const infinite157=(()=>{
      if(freeze>0){freeze-=dt;return}
      elapsed+=dt;inv-=dt;shake-=dt;slow-=dt;if(slow>0)dt*=.24;
      t+=dt;
-     if(run)score=Math.min(cfg.dashLimit,score+dt*(cfg.runSpeed+Math.floor(score/250)*.5));
+     if(run){
+       const before=score;score+=dt*worldSpeed();
+       if(Math.floor(score/500)>Math.floor(before/500)){noticeFor(value(),1.4);mix.play("saya")}
+     }
      if(best>0&&score<=best&&score>=best-(run?100:20)&&!stageWarn){stageWarn=true;noticeFor("自己最高まであと "+Math.ceil(best-score)+(run?"m":"斬"),1.5)}
      if(best>0&&score>best&&bestFlash<0){bestFlash=t;noticeFor("自己新記録")}
-     if((run&&score>=limit)||(!run&&t>=limit)){if(run)mix.play("saya");finish(true);return}
-     director(dt);for(const q of balls){if(!q.gone)update(q,dt);if(phase!=="play")return}
-     balls=balls.filter(q=>!q.gone);
+
+     if(run)assault();else rain();for(const q of balls){if(!q.gone)update(q,dt);if(phase!=="play")return}
+     balls=balls.filter(q=>!q.gone);if(run)balls.sort((a,b)=>b.z-a.z);
      for(const f of scraps){
-       f.ttl-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=1050*dt;f.rot+=dt*f.spin;
+       f.ttl-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(!run)f.vy+=1050*dt;f.rot+=dt*f.spin;
        if(f.risk){
-         if(f.x<15||f.x>W-15)f.vx=(f.x<15?1:-1)*Math.abs(f.vx);
+         const lo=bombLane===36?76+f.r:15,hi=bombLane===354?314-f.r:W-15;
+         if(f.x<lo||f.x>hi)f.vx=(f.x<lo?1:-1)*Math.abs(f.vx);
          if(f.y>=H-f.r*.5){if(!f.owner.missed){f.owner.missed=true;hurt()}f.ttl=0;if(phase!=="play")return}
        }else if(f.y>H+f.r||f.x< -f.r||f.x>W+f.r)f.ttl=0
      }
      scraps=scraps.filter(f=>f.ttl>0);
      while(scraps.length>cfg.bits){let index=-1;for(let i=0;i<scraps.length;i++)if(!scraps[i].risk&&(index<0||scraps[i].r<scraps[index].r))index=i;if(index<0)break;scraps.splice(index,1)}
-     for(const p of sparks){p.ttl-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt}
+     for(const p of sparks){p.ttl-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!run)p.vy+=500*dt}
      sparks=sparks.filter(p=>p.ttl>0&&p.x>=0&&p.x<W&&p.y>=0&&p.y<H);
      lines=lines.filter(p=>(p.ttl-=dt)>0)
    }
@@ -329,18 +358,67 @@ const infinite157=(()=>{
    function text(str,y,size,color="#fff"){
      c.save();c.textAlign="center";c.shadowBlur=9;c.shadowColor="#05070a";c.font="900 "+size+"px serif";c.fillStyle=color;c.fillText(str,W/2,y);c.restore()
    }
+   // Static, seamless cloud texture. Stream depth separately from the slow bank of the sky.
+   const sky=run?cosmos():null;
+   function cosmos(){
+     let state=691;
+     const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+     const noise=Float32Array.from({length:65536},random);
+     const n=(x,y)=>{
+       const i=Math.floor(x),j=Math.floor(y),k=((i&255)+256*j)&65535;
+       let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);
+       return (noise[k]*(1-u)+noise[(k+1)&65535]*u)*(1-v)+(noise[(k+256)&65535]*(1-u)+noise[(k+257)&65535]*u)*v
+     };
+     const N=640,s=surface(N,N),g=s.getContext('2d'),image=g.createImageData(N,N);
+     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+       let X=x/N-.5,Y=y/N-.5,d=Math.hypot(X,Y),a=Math.atan2(Y,X);
+       let u=X*6+17+n(X*5,Y*5)*.76,v=Y*6+7+n(Y*5+90,X*5)*.75;
+       let f=0,amp=.54;
+       for(let i=0;i<7;i++){f+=amp*n(u,v);amp*=.56;let tmp=1.63*u-1.24*v;v=1.24*u+1.63*v;u=tmp}
+       const band=d-.23+.075*Math.sin(2*a+5*d)+.17*(f-.59);
+       const radiance=Math.exp(-band*band*86)*Math.max(0,f-.32)**2*500;
+       const light=(.52+.48*Math.sin(a*3+8*d));
+       let i=(y*N+x)*4;image.data[i]=3+radiance*(.48+.18*light);image.data[i+1]=5+radiance*(.58+.21*light);image.data[i+2]=13+radiance*.99;image.data[i+3]=255
+     }
+     g.putImageData(image,0,0);
+     for(let i=0;i<4500;i++){
+       const x=random()*N,y=random()*N,r=random()**5;
+       g.fillStyle="rgba(212,232,255,"+(.18+r*.8)+")";g.fillRect(x,y,.48+r,.48+r)
+     }
+     return {s,points:Array.from({length:275},()=>({a:random()*2*PI,z:random(),v:.7+random()*.6}))}
+   }
+   function flight(){
+     const travel=calm?0:score,angle=travel*.0075;
+     const R=Math.hypot(W,H)*.58;
+     c.save();c.translate(W*.5,H*.5);c.rotate(angle);
+     c.drawImage(sky.s,-R,-R,R*2,R*2);
+     const glint=c.createRadialGradient(0,0,1,0,0,100);
+     glint.addColorStop(0,"#95baf353");glint.addColorStop(.3,"#5a83e123");glint.addColorStop(1,"#15244800");
+     c.fillStyle=glint;c.fillRect(-100,-100,200,200);
+     for(const [i,e] of sky.points.entries()){
+       const z=1-(e.z+travel*.012*e.v)%1;
+       const r=26/(z+.038)-15,dx=Math.cos(e.a),dy=Math.sin(e.a);
+       if(Math.abs(r*dx)>R||Math.abs(r*dy)>R)continue;
+       c.globalAlpha=Math.min(.82,.03+r/300);
+       const tail=calm?0:.00031*r*r;
+       c.beginPath();c.moveTo(r*dx,r*dy);c.lineTo((r+tail+1)*dx,(r+tail+1)*dy);
+       c.lineWidth=Math.min(2,.55+r*.004);c.strokeStyle=i%4?"#d5eaff":"#888dc8";c.stroke()
+     }
+     for(let i=0;i<24;i++){
+       const p=sky.points[i],z=1-(p.z+travel*.006)%1;
+       const r=93/(z+.12),a=p.a+angle*.27,k=r*.28*p.v;
+       c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r);c.rotate(a+i*3);
+       c.globalAlpha=clamp((r-95)/95,0,.68);c.beginPath();c.moveTo(-k,-.32*k);c.lineTo(.2*k,-.56*k);c.lineTo(.8*k,.8*k);c.lineTo(-.5*k,.31*k);c.closePath();
+       c.strokeStyle="#b7c7e5a0";c.lineWidth=1;c.stroke();c.clip();
+       c.drawImage(plate,plate.width*(i%3)*.28,plate.height*(i%5)*.16,plate.width*.31,plate.height*.18,-k,-k,2*k,2*k);c.restore()
+     }
+     c.restore()
+   }
    function background(){
      const clock=calm?0:t;
-     c.fillStyle="#040408";c.fillRect(0,0,W,H);
-     c.save();c.translate(W/2,H/2);c.rotate(Math.sin(clock*.17)*(run?.008:.023));c.drawImage(plate,-W*.53,-H*.52,W*1.06,H*1.04);c.restore();
-     if(run){
-       for(let i=0;i<14;i++){
-         const k=((clock*.56+i/14)%1)**2;
-         for(const d of [-1,1]){
-           c.fillStyle="rgba(206,218,231,"+(.11+k*.15)+")";
-           c.fillRect(195+d*k*300,H*(.582+.42*k),Math.max(1,k*6),1+22*k*k)
-         }
-       }
+     if(run){flight();return}else{
+       c.fillStyle="#040408";c.fillRect(0,0,W,H);
+       c.save();c.translate(W/2,H/2);c.rotate(Math.sin(clock*.17)*.023);c.drawImage(plate,-W*.53,-H*.52,W*1.06,H*1.04);c.restore()
      }
      for(let i=0;i<9;i++){
        const x=i%2?W-10:12,y=(.2+i*.078)*H+Math.sin(clock*.4+i)*10;
@@ -373,7 +451,7 @@ const infinite157=(()=>{
      }
      c.save();if(shake>0&&!calm)c.translate(Math.sin(shake*110)*shake*14,0);
      for(const f of scraps){
-       c.save();c.translate(f.x,f.y);c.rotate(f.rot);clip(f.poly);c.globalAlpha=f.risk?1:Math.min(1,f.ttl*2);
+       c.save();c.translate(f.x,f.y);c.rotate(f.rot);if(run){const grow=1+(.54-f.ttl)*1.6;c.scale(grow,grow)}clip(f.poly);c.globalAlpha=f.risk?1:Math.min(1,f.ttl*2);
        c.clip();sprite(f);
        c.lineWidth=weapon==="beam"?7:5;c.strokeStyle=weapon==="beam"?"#ff5626":c.createPattern(f.art.inside,"repeat");c.stroke();if(f.risk){c.strokeStyle="#ffc443";c.lineWidth=2;c.stroke()}c.restore()
      }
@@ -382,10 +460,10 @@ const infinite157=(()=>{
          if(q.age<0){
            const v=1+q.age/q.warning;
            c.save();c.translate(clamp(q.sx,5,W-5),clamp(q.sy,6,H-6));
-           if(q.sx<0||q.sx>W)c.rotate(PI/2);
+
            c.fillStyle=q.bomb?"#ff4646":"#ffdb70";c.globalAlpha=.55+.45*v;c.shadowBlur=15;c.shadowColor=c.fillStyle;c.fillRect(-19-v*15,-4,38+30*v,8);c.restore();continue
          }
-         c.save();c.translate(q.x,q.y);sprite(q);c.restore()
+         c.save();if(!run)c.globalAlpha=clamp((q.y+q.r)/(H*.22),.14,1);c.translate(q.x,q.y);sprite(q);c.restore()
        }
        c.fillStyle="#ffe4a7";for(const p of sparks)c.fillRect(p.x,p.y,2,3);
        for(const l of lines){
@@ -399,8 +477,8 @@ const infinite157=(()=>{
        if(t<until)text(notice,H*.325,21,"#ffde91");
        const v=value()+":"+life+":"+combo+":"+shield;
        if(v!==lastScore){lastScore=v;find("#hp").textContent="♥".repeat(life)+"♡".repeat(3-life)+(shield?" 🛡":"");find("#num").textContent=value();find("#combo").innerHTML=combo>1?combo+"連斬り"+(run?"":"<small>あと"+(50-combo%50)+"で回復</small>"):""}
-       const busy=balls.some(q=>q.age>=0&&q.y-q.r<H*.26);
-       top.style.opacity=busy?".5":"1";find("#combo").style.opacity=busy?".22":"1";
+       const busy=balls.some(q=>q.age>=0&&q.y+q.r>H*.085&&q.y-q.r<H*.26&&Math.abs(q.x-195)<80+q.r);
+       top.style.background="linear-gradient(#050610b0,transparent)";find("#combo").style.opacity=busy?".88":"1";find("#combo").style.textShadow="0 2px 4px #000,0 0 10px #000,0 0 6px #000";
        if(shake>0){c.strokeStyle="#fb785778";c.lineWidth=7;c.strokeRect(0,0,W,H)}
      }
      c.restore()
@@ -423,5 +501,5 @@ const infinite157=(()=>{
    mix.enter(mode);arcadeMusic.play(mode);if(through)mix.dodon();enter(through?"clear":"count");
    raf=requestAnimationFrame(frame)
  }
- return {prepare,menu,home,start,unlock,eligible,demo,group,pattern}
+ return {prepare,menu,home,start,unlock,eligible,demo}
 })();
