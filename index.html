@@ -49,7 +49,30 @@
       content="https://akamo-dot.github.io/zubaban-preview/preview.png?v=51"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="manifest" href="./app.webmanifest?v=159" />
+    <script>
+    // Choose the launch URL before Safari reads any manifest. Only the
+    // invitation code crosses the installation boundary, never consent or IDs.
+    window.invite174=(()=>{
+      const q=new URLSearchParams(location.search),valid=v=>/^[af](0[1-9]|10)$/.test(v);
+      const read=k=>{try{return JSON.parse(previewLocal.getItem("friends2."+k))}catch{return null}};
+      const app=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+      const dev=q.get("dev")==="1"||read("developer")===true;
+      let code="";
+      if(!dev){
+        const stored=read("source"),raw=q.get("src");
+        code=valid(stored)?stored:valid(raw)?raw:"";
+        try{
+          if(app&&!code)code=document.cookie.match(/(?:^|; *)zbInvite174=([af](?:0[1-9]|10))(?:;|$)/)?.[1]||"";
+          if(code&&!app&&location.protocol==="https:"){
+            document.cookie="zbInvite174="+code+"; Path="+new URL("./",location.href).pathname+"; Max-Age=604800; Secure; SameSite=Lax";
+          }
+        }catch{}
+      }
+      const link=document.createElement("link");link.rel="manifest";
+      link.href=code?"./test-"+code+".webmanifest":"./app.webmanifest?v=159";
+      document.head.append(link);return code;
+    })();
+    </script>
     <link rel="apple-touch-icon" href="./app159-180.png" />
     <link rel="icon" href="./app159-192.png" />
     <link rel="apple-touch-startup-image" href="./launch.png?v=51" />
@@ -185,7 +208,7 @@
     <script src="./core.js"></script>
     <script src="./art.js"></script>
     <script src="./sprites.js"></script>
-    <script src="assets.js"></script><script src="arcade.js?rev=157"></script><script src="playstats.js?rev=150"></script><script src="friends.js?rev=170"></script><script src="records.js?rev=168"></script><script src="catalog.js?rev=170"></script><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="practice150.css"><link rel="stylesheet" href="design151.css"><link rel="stylesheet" href="./home165.css?rev=166"><script src="screens.js?rev=166"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script src="./sound.js"></script>
+    <script src="assets.js"></script><script src="arcade.js?rev=157"></script><script src="playstats.js?rev=150"></script><script src="friends.js?rev=174"></script><script src="records.js?rev=168"></script><script src="catalog.js?rev=170"></script><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="practice150.css"><link rel="stylesheet" href="design151.css"><link rel="stylesheet" href="./home165.css?rev=166"><script src="screens.js?rev=166"></script><script src="mix.js"></script><script src="music.js"></script><script src="flair.js"></script><script src="./sound.js"></script>
     <script src="./feedback.js"></script>
     <script src="./gallery.js"></script>
     <script src="./matter.js"></script>

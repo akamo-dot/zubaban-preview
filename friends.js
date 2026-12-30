@@ -8,7 +8,7 @@ const friendTest=(()=>{
  if(q.get("dev")==="1")put(dk,true);
  const dev=q.get("dev")==="1"||read(dk,false);
  const stored=read(pk,""),raw=q.get("src");
- const src=dev?"":valid(stored)?stored:valid(raw)?raw:"";
+ const src=dev?"":valid(stored)?stored:valid(raw)?raw:valid(window.invite174)?window.invite174:"";
  if(src&&!dev)put(pk,src);
  const family=src.startsWith("f"),base=prefix+src+".",get=(k,f)=>read(base+k,f),set=(k,v)=>put(base+k,v);
  const endpoint=location.origin==="https://akamo-dot.github.io"&&location.pathname.startsWith("/zubaban-preview/")?"https://zubaban-test.akamo.workers.dev":"";
@@ -21,7 +21,7 @@ const friendTest=(()=>{
  const names={solo:"大人だけ",adult:"大人",child:"子ども",unknown:"未選択"};
  const modes={normal:"斬り放題",hard:"斬り放題",dash:"疾走斬り",setsuna:"刹那斬り",spot:"指定斬り",sen:"千枚斬り",practice:"試し斬り",daily:"今日の一太刀"};
  const url=path=>{const u=new URL(path,location.href);if(src)u.searchParams.set("src",src);return u.href};
- if(src&&document.querySelector('link[rel=manifest]'))document.querySelector('link[rel=manifest]').href="./test-"+src+".webmanifest";
+
  const uid=()=>crypto.randomUUID();
  let user,session,screen="ホーム",clock=performance.now(),until=0,elapsed=0,firstCut=false,played=0;
  let ended=null,mode="",run="",cuts=0,ms=0,retry=false,score=null,started=false,hidden=false;
@@ -182,17 +182,37 @@ const friendTest=(()=>{
    set("player",{date:day(),role});paint();enter()
  }
  async function consent(){
-   const ok=await choice(family?"おうちの方へ":"友達テスト", "ゲームをよくするため、遊んだ記録を名前なしで集めています。モードや時間、ショップの反応などを90日間保存します。設定でいつでも停止・削除できます。",[[true,"OK"],[false,"集めない"]],"consent125",null);
+   const ok=await choice(family?"おうちの方へ":"友達テスト", "ゲームをよくするため、招待番号「"+src+"」ごとに遊んだ記録を名前なしで集めています。モードや時間、ショップの反応などを90日間保存します。設定でいつでも停止・削除できます。",[[true,"OK"],[false,"集めない"]],"consent125",null);
    if(ok===null)return;
    if(ok)set("consent",true);else stop()
+ }
+ function restoreInvite(){
+   const d=box("友達テストの招待番号","restore125");
+   const list=node("select","");
+   list.setAttribute("aria-label","招待番号");
+   list.style.cssText="width:100%;min-height:46px;font-size:18px;border-radius:9px;padding:6px;color:#13273c;background:white";
+   list.add(new Option("番号を選ぶ",""));
+   for(const a of ["a","f"])for(let i=1;i<=10;i++)list.add(new Option(a+String(i).padStart(2,"0")));
+   const go=btn("この番号で開く",()=>{
+     if(!valid(list.value))return;
+     location.replace("./?home=1&src="+list.value)
+   });
+   go.disabled=true;go.style.opacity=".5";
+   list.onchange=()=>{go.disabled=!valid(list.value);go.style.opacity=go.disabled?".5":"1"};
+   d.append(node("p","LINEで届いたURLの末尾を確認して、src= の後の番号を選んでください。"),list,go,
+     btn("番号なしで遊ぶ",()=>d.close()),node("p","送信するかは次の画面で選べます。番号はあとから設定でも選べます。"));
+   return new Promise(resolve=>{d.addEventListener("close",()=>resolve(),{once:true});d.showModal()})
  }
  async function start(){
    if(!src){
      const settings=document.getElementById("feelDialog");
      if(!dev&&settings&&!document.getElementById("test125")){
-       const b=btn("友達テストの記号を引き継ぐ",()=>{const d=box("招待URLの記号","restore125");
-       const list=node("select","");for(const a of ["a","f"])for(let i=1;i<=10;i++)list.add(new Option(a+String(i).padStart(2,"0")));
-       d.append(node("p","招待URLの末尾と同じ記号を選んでください。"),list,btn("この記号で開く",()=>location.replace("./?src="+list.value)),btn("戻る",()=>d.close()));d.showModal()});b.id="test125";settings.querySelector("details").before(b)
+       const b=btn("友達テストの招待番号を選ぶ",restoreInvite);
+       b.id="test125";settings.querySelector("details").before(b);
+       if(standalone&&!read(prefix+"asked174",false)){
+         put(prefix+"asked174",true);
+         await restoreInvite()
+       }
      }
      return
    }
@@ -210,14 +230,14 @@ const friendTest=(()=>{
    }
    const settings=document.getElementById("feelDialog");
    if(settings&&!document.getElementById("test125")){
-     const b=btn("友達テスト",options);b.id="test125";settings.querySelector("details").before(b);
+     const b=btn("友達テスト　"+src+" ・ "+(standalone?"ホーム画面":"ブラウザ"),options);b.id="test125";settings.querySelector("details").before(b);
      const link=settings.querySelector("a[href='./stats.html']");if(link)link.href="./stats.html?src="+src
    }
  }
 
  function options(){
    const d=box("友達テスト　"+src,"options125");
-   d.append(node("p",names[role]+"　・　"+(dev?"開発用（集計対象外）":!allowed()?"集計なし":endpoint?"集計中":"接続前")));
+   d.append(node("p",names[role]+" ・ "+(standalone?"ホーム画面":"ブラウザ")+" ・ "+(dev?"開発用（集計対象外）":!allowed()?"集計なし":endpoint?"集計中":"接続前")));
    if(!dev){
      d.append(btn("集計の設定",async()=>{d.close();await consent();if(!started&&allowed())enter();options()}));
      if(get("user",null)||get("erase",null))d.append(btn("この端末の送信記録を消す",async()=>{

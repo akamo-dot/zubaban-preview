@@ -225,7 +225,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
       function loadScript(file, attempts = 0) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = file + (["friends.js","catalog.js"].includes(file)?"?rev=170":["dash.js","infinite157.js"].includes(file)?"?rev=169":file==="combo.js"?"?rev=168":file==="street.js"?"?rev=162":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
+          script.src = file + (["friends.js","catalog.js"].includes(file)?"?rev=174":["dash.js","infinite157.js"].includes(file)?"?rev=169":file==="combo.js"?"?rev=168":file==="street.js"?"?rev=162":"?rev=design151") + (attempts ? "&retry=" + attempts : "");
           script.onload = resolve;
           script.onerror = () => {
             if (attempts === 2) return reject(new Error(file));
@@ -246,7 +246,7 @@ html body dialog#tea156[open]{max-height:none!important}body dialog#tea156 #teaT
       const scripts155=["assets","impact","glass","combo","swipe-guard","arcade","playstats","friends","guide","records","catalog","screens","mix","music","flair","street","shuriken","odachi","infinite157","dash"];
       for(const name of scripts155){
         const link=document.createElement('link');link.rel="preload";link.as="script";
-        link.href=name+".js?rev="+(["friends","catalog"].includes(name)?"170":["dash","infinite157"].includes(name)?"169":name==="combo"?"168":name==="street"?"162":"design151");document.head.append(link)
+        link.href=name+".js?rev="+(["friends","catalog"].includes(name)?"174":["dash","infinite157"].includes(name)?"169":name==="combo"?"168":name==="street"?"162":"design151");document.head.append(link)
       }
       scripts155.reduce((p,f)=>p.then(()=>loadScript(f+".js")),Promise.resolve()).catch(failedStart);
     </script>
